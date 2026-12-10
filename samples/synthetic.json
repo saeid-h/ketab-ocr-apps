@@ -1,0 +1,10 @@
+{
+  "synth_zwnj": {"font": "naskh", "style": "plain", "lines": ["می‌خواهم این کتاب را امروز بخوانم."]},
+  "synth_digits": {"font": "naskh", "style": "plain", "lines": ["شمارهٔ صفحه ۱۲۳ است و کتاب در سال ۱۳۹۹ چاپ شد."]},
+  "synth_mixed": {"font": "vazirmatn", "style": "plain", "lines": ["برنامهٔ Android را از GitHub دریافت کنید."]},
+  "synth_vowels": {"font": "naskh", "style": "plain", "lines": ["دانِش، توانایی است و کِتاب، دوستِ خوب."]},
+  "synth_brackets": {"font": "vazirmatn", "style": "plain", "lines": ["این نسخه (نسخهٔ نخست) رایگان است."]},
+  "synth_inverted": {"font": "vazirmatn", "style": "inverted", "lines": ["متن روشن روی زمینهٔ تیره."]},
+  "synth_shaded": {"font": "naskh", "style": "shaded", "lines": ["نور صفحه یکنواخت نیست."]},
+  "synth_three_lines": {"font": "naskh", "style": "plain", "lines": ["کتاب‌ها پنجره‌ای به جهان‌اند.", "هر روز چند صفحه بخوانید.", "خواندن را به فرزندانتان بیاموزید."]}
+}
