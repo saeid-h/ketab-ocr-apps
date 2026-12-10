@@ -22,7 +22,7 @@ val packName = "ketab-book-models-${(lock["revision"] as String).take(10)}.zip"
 val appVersion = "0.1.0"
 // -PbookPackUrl=http://localhost:8000/<pack> (with `adb reverse tcp:8000 tcp:8000`) tests the download before a release
 val packUrl = providers.gradleProperty("bookPackUrl")
-  .getOrElse("https://github.com/saeid-h/ketab-apps/releases/download/android-v$appVersion/$packName")
+  .getOrElse("https://github.com/saeid-h/ketab-ocr-apps/releases/download/android-v$appVersion/$packName")
 
 abstract class CopyModels : DefaultTask() {
   @get:InputFiles

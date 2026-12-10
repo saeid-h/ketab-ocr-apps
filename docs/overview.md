@@ -23,7 +23,7 @@ exported to ONNX (and Core ML). On scanned books it makes 0.68% character errors
 multi-billion-parameter vision-language model on a GPU; full tables are on the
 [model page](https://huggingface.co/iw4p/ketab-ocr#benchmarks).
 
-## What ketab-apps adds
+## What ketab-ocr-apps adds
 
 The same reader, as native apps, offline:
 

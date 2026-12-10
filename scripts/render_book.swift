@@ -205,7 +205,7 @@ let pdfURL = bookDir.appendingPathComponent("test_book.pdf")
 var box = CGRect(origin: .zero, size: pagePt)
 let pdf = CGContext(pdfURL as CFURL, mediaBox: &box, [
     kCGPDFContextTitle as String: book["title"] as! String,
-    kCGPDFContextCreator as String: "ketab-apps scripts/render_book.swift",
+    kCGPDFContextCreator as String: "ketab-ocr-apps scripts/render_book.swift",
 ] as CFDictionary)!
 for image in images {
     pdf.beginPDFPage(nil)

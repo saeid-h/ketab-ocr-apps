@@ -3,7 +3,7 @@
 ## Everyone
 
 ```bash
-git clone --recurse-submodules https://github.com/saeid-h/ketab-apps && cd ketab-apps
+git clone --recurse-submodules https://github.com/saeid-h/ketab-ocr-apps && cd ketab-ocr-apps
 uv run scripts/fetch_models.py
 ```
 

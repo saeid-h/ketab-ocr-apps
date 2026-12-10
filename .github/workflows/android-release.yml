@@ -62,7 +62,7 @@ jobs:
             echo
             echo "**Which file?** Almost every phone: \`ketab-ocr-android-$VERSION-arm64-v8a.apk\`. Older 32-bit phones: \`armeabi-v7a\`. Emulators: \`x86_64\`."
             echo "\`ketab-book-models-*.zip\` is the book models pack (Apache-2.0): the app downloads it when you first convert a book; you don't need to download it yourself."
-            echo "How to install: [user manual](https://github.com/saeid-h/ketab-apps/blob/$GITHUB_REF_NAME/docs/manuals/android/en.md) · [راهنمای فارسی](https://github.com/saeid-h/ketab-apps/blob/$GITHUB_REF_NAME/docs/manuals/android/fa.md)"
+            echo "How to install: [user manual](https://github.com/saeid-h/ketab-ocr-apps/blob/$GITHUB_REF_NAME/docs/manuals/android/en.md) · [راهنمای فارسی](https://github.com/saeid-h/ketab-ocr-apps/blob/$GITHUB_REF_NAME/docs/manuals/android/fa.md)"
             echo
             echo "Built on [Ketab OCR](https://github.com/iw4p/ketab-ocr) $UPSTREAM by Nima Akbarzadeh ([@iw4p](https://github.com/iw4p)); models from [huggingface.co/iw4p/ketab-ocr](https://huggingface.co/iw4p/ketab-ocr) at revision \`${REVISION:0:10}\`. Thank you!"
             echo

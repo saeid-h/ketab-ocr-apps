@@ -20,7 +20,7 @@ import androidx.compose.ui.unit.dp
 import io.github.saeidh.ketab.BuildConfig
 import io.github.saeidh.ketab.R
 
-const val REPO = "https://github.com/saeid-h/ketab-apps"
+const val REPO = "https://github.com/saeid-h/ketab-ocr-apps"
 
 @Composable
 fun HelpScreen(modifier: Modifier) {
@@ -34,6 +34,7 @@ fun HelpScreen(modifier: Modifier) {
     Text(stringResource(R.string.help_1))
     Text(stringResource(R.string.help_2))
     Text(stringResource(R.string.help_3))
+    Text(stringResource(R.string.help_4))
     Text(stringResource(R.string.help_tips_title), style = MaterialTheme.typography.titleMedium)
     Text(stringResource(R.string.help_tip_1))
     Text(stringResource(R.string.help_tip_2))
@@ -69,7 +70,7 @@ fun AboutScreen(modifier: Modifier) {
     }
     Text(stringResource(R.string.about_privacy))
     Text(stringResource(R.string.about_app))
-    TextButton(onClick = { openUrl(context, REPO) }) { Text("github.com/saeid-h/ketab-apps") }
+    TextButton(onClick = { openUrl(context, REPO) }) { Text("github.com/saeid-h/ketab-ocr-apps") }
     Text(
       stringResource(
         R.string.about_versions,
