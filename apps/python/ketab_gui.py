@@ -39,6 +39,9 @@ MODELS = {  # name -> (size, sha256)
 }
 READER = ["models/v9.onnx", "book/lines.onnx"]
 BOOK = ["book/layout.onnx", "book/couplets.onnx", "book/english.onnx", "book/tables.onnx"]
+BOOK_NEEDS = READER + BOOK  # book mode reads the lines with the reader too
+# the files ketab-ocr's build_outputs writes; the ones not chosen are deleted after it
+FORMATS = {"pdf": "searchable.pdf", "docx": "book.docx", "epub": "book.epub", "md": "book.md", "html": "book.html"}
 LOW_CONFIDENCE = 0.85  # lines below this are marked for checking, as in the other apps
 MANUAL = "https://github.com/saeid-h/ketab-ocr-apps/blob/main/docs/manuals/python/"
 
@@ -149,7 +152,14 @@ EN = {
     "book_pages": "Pages",
     "book_all_pages": "All ({0} pages), or e.g. 1-20, 25",
     "book_pages_bad": "Write pages like 1-20, 25 (the book has {0})",
-    "book_makes": "Makes a Word document, an EPUB, Markdown, HTML, and a searchable PDF of the scanned pages.",
+    "book_make": "Make",
+    "book_format_pdf": "Searchable PDF",
+    "book_format_docx": "Word document",
+    "book_format_epub": "EPUB e-book",
+    "book_format_md": "Markdown",
+    "book_format_html": "HTML",
+    "book_makes": "The searchable PDF is made from scanned pages; a PDF with real text needs none.",
+    "book_formats_none": "Choose at least one format.",
     "book_output": "Save to: {0}",
     "book_start": "Start",
     "cancel": "Cancel",
@@ -253,7 +263,14 @@ FA_TEXT = {
     "book_pages": "صفحه‌ها",
     "book_all_pages": "همه ({0} صفحه)، یا مثلاً ۱-۲۰، ۲۵",
     "book_pages_bad": "صفحه‌ها را این‌طور بنویسید: ۱-۲۰، ۲۵ (کتاب {0} صفحه دارد)",
-    "book_makes": "سندِ Word، EPUB، مارک‌داون، HTML، و PDF جست‌وجوپذیرِ صفحه‌های اسکن‌شده ساخته می‌شود.",
+    "book_make": "ساختن",
+    "book_format_pdf": "PDF جست‌وجوپذیر",
+    "book_format_docx": "سندِ Word",
+    "book_format_epub": "کتابِ الکترونیکیِ EPUB",
+    "book_format_md": "مارک‌داون",
+    "book_format_html": "HTML",
+    "book_makes": "از صفحه‌های اسکن‌شده PDF جست‌وجوپذیر ساخته می‌شود؛ PDFی که متنِ واقعی دارد به آن نیازی ندارد.",
+    "book_formats_none": "دست‌کم یک قالب را انتخاب کنید.",
     "book_output": "ذخیره در: {0}",
     "book_start": "شروع",
     "cancel": "لغو",
@@ -450,6 +467,7 @@ class Conversion:
     title: str
     pages: list[int]  # 1-based
     out: str
+    formats: list[str] = field(default_factory=lambda: list(FORMATS))  # keys of FORMATS
     state: str = "waiting"  # waiting, running, writing, stopped, failed, done
     done: int = 0
     seconds_per_page: float = field(default=0.0, repr=False)
@@ -496,6 +514,9 @@ def convert(c: Conversion, models, stop: threading.Event, changed) -> None:
     changed()
     pages = [Page.from_dict(json.loads(c.page_file(n).read_text(encoding="utf-8"))) for n in c.pages]
     build_outputs(pages, out, c.title)
+    for key, name in FORMATS.items():
+        if key not in c.formats:
+            (out / name).unlink(missing_ok=True)
 
 
 class Conversions:
@@ -512,6 +533,7 @@ class Conversions:
         if file.exists():
             for item in json.loads(file.read_text(encoding="utf-8")):
                 c = Conversion(**{k: item[k] for k in ("pdf", "title", "pages", "out", "state")})
+                c.formats = item.get("formats", c.formats)
                 c.done = c.count_done()
                 if c.state != "done":
                     c.state = "stopped"
@@ -604,6 +626,7 @@ if __name__ == "__main__" or os.environ.get("KETAB_GUI_IMPORT"):
     )
     from PySide6.QtWidgets import (
         QApplication,
+        QCheckBox,
         QFileDialog,
         QFrame,
         QHBoxLayout,
@@ -1076,8 +1099,8 @@ if __name__ == "__main__" or os.environ.get("KETAB_GUI_IMPORT"):
 
         def show_models(self):
             self.clear(self.models_box)
-            ready = installed(BOOK)
-            size = sum(MODELS[n][0] for n in BOOK)
+            ready = installed(BOOK_NEEDS)
+            size = sum(MODELS[n][0] for n in BOOK_NEEDS if not installed([n])) or sum(MODELS[n][0] for n in BOOK)
             self.choose.setEnabled(ready)
             self.choose_hint.setText("" if ready else T("book_need_models"))
             self.models_box.addWidget(label(T("book_models"), bold=True))
@@ -1114,8 +1137,9 @@ if __name__ == "__main__" or os.environ.get("KETAB_GUI_IMPORT"):
         def download(self):
             self.download_stop.clear()
             self.failed = False
-            self.progress = (0, sum(MODELS[n][0] for n in BOOK))
-            task = Task(lambda report: download(BOOK, lambda d, t: report((d, t)), self.download_stop), self)
+            missing = [n for n in BOOK_NEEDS if not installed([n])]  # the reader too, if nothing was read yet
+            self.progress = (0, sum(MODELS[n][0] for n in missing))
+            task = Task(lambda report: download(missing, lambda d, t: report((d, t)), self.download_stop), self)
             self.download_task = task
 
             def progress(p):
@@ -1152,6 +1176,10 @@ if __name__ == "__main__" or os.environ.get("KETAB_GUI_IMPORT"):
             error.setStyleSheet("color: #C62828;")
             error.hide()
             where = label("", faint=True)
+            checks = {}
+            for key in FORMATS:
+                checks[key] = QCheckBox(T(f"book_format_{key}"))
+                checks[key].setChecked(key in ("pdf", "docx"))
 
             def show_where():
                 where.setText(T("book_output", self.folder(title.text())))
@@ -1168,8 +1196,13 @@ if __name__ == "__main__" or os.environ.get("KETAB_GUI_IMPORT"):
                     error.setText(T("book_pages_bad", count))
                     error.show()
                     return
+                formats = [k for k, box in checks.items() if box.isChecked()]
+                if not formats:
+                    error.setText(T("book_formats_none"))
+                    error.show()
+                    return
                 name = title.text().strip() or Path(path).stem
-                self.conversions.add(Conversion(path, name, sorted(set(chosen)), str(self.folder(name))))
+                self.conversions.add(Conversion(path, name, sorted(set(chosen)), str(self.folder(name)), formats))
                 self.setup_card.hide()
 
             start.clicked.connect(go)
@@ -1179,10 +1212,15 @@ if __name__ == "__main__" or os.environ.get("KETAB_GUI_IMPORT"):
                 title,
                 label(T("book_pages")),
                 pages,
-                error,
-                label(T("book_makes")),
-                where,
+                label(T("book_make")),
             ):
+                self.setup_box.addWidget(w)
+            formats_row = QHBoxLayout()
+            for box in checks.values():
+                formats_row.addWidget(box)
+            formats_row.addStretch()
+            self.setup_box.addLayout(formats_row)
+            for w in (label(T("book_makes"), faint=True), error, where):
                 self.setup_box.addWidget(w)
             row = QHBoxLayout()
             row.addWidget(start)
@@ -1231,7 +1269,7 @@ if __name__ == "__main__" or os.environ.get("KETAB_GUI_IMPORT"):
                     b = button("book_stop")
                     b.clicked.connect(lambda _=False, c=c: self.conversions.stop_one(c))
                     row.addWidget(b)
-                if c.state in ("stopped", "failed") and installed(BOOK):
+                if c.state in ("stopped", "failed") and installed(BOOK_NEEDS):
                     b = button("book_resume", accent=True)
                     b.clicked.connect(lambda _=False, c=c: self.conversions.start(c))
                     row.addWidget(b)

@@ -38,8 +38,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/).
 - Read tab: open an image or a PDF page, paste a screenshot (Ctrl+V) or drop a file; drag to select and read the
   selection, or read the whole page line by line in reading order; lines outlined (red: check), click a line to copy
   it; editable text with copy and save as .txt.
-- Books tab: convert a PDF book, or chosen pages of it, to a searchable PDF, Word, EPUB, Markdown and HTML (ketab-ocr's
-  book mode), one book at a time; stop and continue, also after closing the app.
+- Books tab: convert a PDF book, or chosen pages of it, to any of a searchable PDF, Word, EPUB, Markdown and HTML
+  (ketab-ocr's book mode), one book at a time; stop and continue, also after closing the app.
 - The reader (28 MB) is downloaded on first use and the book models (195 MB) on request, from Hugging Face at the pinned
   revision, each file checked against its sha256.
 - English and Farsi interface (right to left), Help and About with credits to Ketab OCR.

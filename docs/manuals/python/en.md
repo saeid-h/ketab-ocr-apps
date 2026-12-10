@@ -108,7 +108,7 @@ read as with an image. To read many pages, convert the PDF as a book instead.
 
 ## 6. Convert a book
 
-The **Books** tab turns a PDF book, or chosen pages of it, into:
+The **Books** tab turns a PDF book, or chosen pages of it, into any of:
 
 | format | file | for |
 |---|---|---|
@@ -125,7 +125,8 @@ headers and page numbers are left out. These are the files Ketab OCR's own book 
 
 <img src="images/en/06-models.png" width="640" alt="The Books tab before the book models are downloaded">
 
-Book conversion needs extra models (195 MB). Click **Download**: they come from the models' home on
+Book conversion needs extra models (195 MB; 28 MB more if you haven't read anything on the Read tab yet, for
+the reader). Click **Download**: they come from the models' home on
 [Hugging Face](https://huggingface.co/iw4p/ketab-ocr), at the version this app was tested with, and every file is
 checked before it is used. You can go on reading images on the Read tab meanwhile.
 
@@ -136,13 +137,14 @@ them again later.
 
 ### Start a conversion
 
-<img src="images/en/08-setup.png" width="640" alt="A new conversion: title and pages">
+<img src="images/en/08-setup.png" width="640" alt="A new conversion: title, pages and formats">
 
 1. Click **Choose a PDF book…** and pick the PDF.
 2. Check the **Book title**. It is used for the folder and inside the files.
 3. **Pages:** leave it empty for the whole book, or write the pages you want, such as `1-20, 25`. Persian digits work
    too.
-4. Click **Start**. Where the files will go is shown above the button: `Documents/Ketab OCR/<title>`.
+4. Under **Make**, tick the formats you want (searchable PDF and Word are ticked at first).
+5. Click **Start**. Where the files will go is shown above the button: `Documents/Ketab OCR/<title>`.
 
 ### While it runs
 

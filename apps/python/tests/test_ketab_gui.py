@@ -73,6 +73,7 @@ def test_book_stops_and_goes_on_to_the_reference_markdown(gui, tmp_path):
 
     models = load_models(model_dir=CACHE)
     c = gui.Conversion(str(REPO / "samples/book/test_book.pdf"), "گلستان", list(range(1, 7)), str(tmp_path / "out"))
+    c.formats = ["md", "docx", "pdf"]
     stop = threading.Event()
 
     def changed():
@@ -86,8 +87,26 @@ def test_book_stops_and_goes_on_to_the_reference_markdown(gui, tmp_path):
     assert c.count_done() == 6
     markdown = (tmp_path / "out/book.md").read_text(encoding="utf-8")
     assert markdown == (REPO / "samples/expected/book/book.md").read_text(encoding="utf-8")
-    for name in ("book.epub", "book.docx", "book.html", "searchable.pdf"):
+    for name in ("book.docx", "searchable.pdf"):
         assert (tmp_path / "out" / name).stat().st_size > 1000, name
+    for name in ("book.epub", "book.html"):  # not chosen
+        assert not (tmp_path / "out" / name).exists(), name
+
+
+def test_book_models_include_the_reader(gui, tmp_path, monkeypatch):
+    """Book mode reads with the reader too: with only the book models in place, they are not ready."""
+    for name in gui.BOOK:
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / name).symlink_to(CACHE / name)
+    monkeypatch.setattr(gui, "MODEL_DIR", tmp_path)
+    assert gui.installed(gui.BOOK) and not gui.installed(gui.BOOK_NEEDS)
+    from ketab_ocr.book.convert import load_models
+
+    for name in gui.READER:
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / name).symlink_to(CACHE / name)
+    assert gui.installed(gui.BOOK_NEEDS)
+    load_models(model_dir=tmp_path)  # everything book mode loads is in BOOK_NEEDS
 
 
 def test_window_in_both_languages(gui):
