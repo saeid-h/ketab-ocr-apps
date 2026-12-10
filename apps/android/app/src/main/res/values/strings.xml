@@ -56,7 +56,6 @@
   <string name="book_models_notice">About %1$s MB from this app\'s release page on GitHub (github.com/saeid-h/ketab-apps). Wi-Fi is recommended.\n\nThis is the only thing the app uses the internet for. Nothing of yours is sent: your books, images and text stay on your phone.</string>
   <string name="book_models_network">The download failed. Check your internet connection and try again.</string>
   <string name="book_models_bad">The downloaded models were damaged or incomplete. Please try again.</string>
-  <string name="book_coming">Converting books comes in the next version of this test build.</string>
   <string name="cancel">Cancel</string>
   <string name="retry">Try again</string>
   <string name="ok">OK</string>
@@ -111,4 +110,42 @@
   <string name="book_models_from_file">From a file</string>
   <string name="wallpaper_colors">Wallpaper colours</string>
   <string name="wallpaper_colors_detail">Use your phone\'s wallpaper colours instead of Ketab\'s teal and amber.</string>
+  <string name="book_choose">Choose a PDF book</string>
+  <string name="book_not_pdf">This file could not be opened as a PDF.</string>
+  <string name="book_setup">Convert this book</string>
+  <string name="book_name">Book title</string>
+  <string name="book_pages">Pages</string>
+  <plurals name="book_all_pages">
+    <item quantity="one">All (%d page)</item>
+    <item quantity="other">All (%d pages), or e.g. 1-20, 25</item>
+  </plurals>
+  <string name="book_pages_bad">Write pages like 1-20, 25 (the book has %1$d)</string>
+  <string name="book_formats">Make</string>
+  <string name="book_format_pdf">Searchable PDF</string>
+  <string name="book_format_docx">Word document</string>
+  <string name="book_format_epub">EPUB e-book</string>
+  <string name="book_format_markdown">Markdown</string>
+  <string name="book_format_text">Plain text</string>
+  <string name="book_start">Start</string>
+  <string name="book_queued">Waiting · page %1$d of %2$d</string>
+  <string name="book_running">Page %1$d of %2$d</string>
+  <plurals name="book_minutes_left">
+    <item quantity="one">about %d minute left</item>
+    <item quantity="other">about %d minutes left</item>
+  </plurals>
+  <string name="book_writing">Writing the files…</string>
+  <string name="book_stopped">Stopped at page %1$d of %2$d</string>
+  <string name="book_failed">The conversion failed. Try again: it goes on from the last page.</string>
+  <string name="book_stop">Stop</string>
+  <string name="book_resume">Continue</string>
+  <string name="book_open">Open</string>
+  <string name="book_no_app">No app on this phone opens this kind of file. Share or save it instead.</string>
+  <string name="book_delete_confirm">Delete “%1$s” and its converted files?</string>
+  <string name="book_notify_channel">Book conversion</string>
+  <string name="book_notify_title">Converting a book</string>
+  <string name="book_notify_starting">Starting…</string>
+  <string name="book_notify_page">%1$s: page %2$d of %3$d</string>
+  <string name="book_notify_writing">%1$s: writing the files…</string>
+  <string name="book_notify_done">Converted. Tap to open.</string>
+  <string name="book_notify_failed">The conversion failed.</string>
 </resources>

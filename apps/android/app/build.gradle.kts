@@ -145,4 +145,5 @@ dependencies {
   implementation(libs.androidx.compose.ui)
   implementation(libs.androidx.core)
   implementation(libs.androidx.lifecycle.viewmodel.compose)
+  implementation(libs.androidx.work.runtime)
 }

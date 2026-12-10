@@ -17,6 +17,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/).
   strip; editable text with copy, share and save as .txt; Vazirmatn typeface in Persian; light/dark theme; new icon;
   a short introduction on first start.
 - The line finder separates lines whose ink touches; light text on dark backgrounds and uneven light are handled.
+- Book conversion (Books tab): turn a PDF book, or chosen pages of it, into a searchable PDF, a Word document, an
+  EPUB, Markdown or plain text, with headings, poems, footnotes, tables and pictures. It runs in the background with a
+  notification and can be stopped and continued; open, share or save the finished files. The book models (195 MB)
+  are downloaded once on request, from GitHub or Hugging Face, or installed from a file. The results match the
+  Python ketab-ocr book mode on the test book.
 - Farsi and English interface (Farsi by default), Help and About screens with credits to Ketab OCR.
 - Ketab OCR reader `v9` and the PP-OCRv5 line finder (ketab-ocr 1.6.1), bundled: works offline.
 
