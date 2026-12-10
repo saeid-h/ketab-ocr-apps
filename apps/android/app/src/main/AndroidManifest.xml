@@ -18,11 +18,12 @@
         <action android:name="android.intent.action.MAIN" />
         <category android:name="android.intent.category.LAUNCHER" />
       </intent-filter>
-      <!-- "Share" an image from the gallery, a browser or a chat to read its text -->
+      <!-- "Share" an image or a PDF from the gallery, a browser, a file manager or a chat to read its text -->
       <intent-filter>
         <action android:name="android.intent.action.SEND" />
         <category android:name="android.intent.category.DEFAULT" />
         <data android:mimeType="image/*" />
+        <data android:mimeType="application/pdf" />
       </intent-filter>
     </activity>
 

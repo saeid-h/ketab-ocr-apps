@@ -4,7 +4,11 @@
   <string name="tagline">متن چاپی فارسی را از عکس و اسکرین‌شات بخوانید؛ روی گوشی و بدون اینترنت.</string>
   <string name="choose_image">انتخاب تصویر</string>
   <string name="take_photo">گرفتن عکس</string>
-  <string name="share_hint">می‌توانید از هر برنامه‌ای تصویری را با «کتاب OCR» به اشتراک بگذارید.</string>
+  <string name="share_hint">می‌توانید از هر برنامه‌ای تصویر یا PDF را با «کتاب OCR» به اشتراک بگذارید.</string>
+  <string name="open_pdf">باز کردن PDF</string>
+  <string name="page_of">صفحهٔ %1$d از %2$d</string>
+  <string name="previous_page">صفحهٔ قبل</string>
+  <string name="next_page">صفحهٔ بعد</string>
   <string name="select_hint">روی تصویر بکشید تا بخشِ متن را انتخاب کنید، سپس «خواندن» را بزنید.</string>
   <string name="read">خواندن</string>
   <string name="read_all">کل تصویر</string>
@@ -21,6 +25,7 @@
   <string name="nothing_found">متنی پیدا نشد. بخش کوچک‌تری از تصویر را دورِ متن انتخاب کنید یا عکس واضح‌تری بگیرید.</string>
   <string name="low_confidence">اطمینان کم است: متن را بررسی کنید یا بخش کوچک‌تری از تصویر را انتخاب کنید.</string>
   <string name="error_open">این تصویر باز نشد.</string>
+  <string name="error_pdf">این PDF باز نشد. شاید آسیب دیده یا رمز داشته باشد.</string>
   <string name="help">راهنما</string>
   <string name="about">درباره</string>
   <string name="language">زبان</string>
@@ -35,7 +40,7 @@
   <string name="help_tip_2">• گوشی را صاف و روبه‌روی صفحه بگیرید، با نور یکنواخت و بدون سایه؛ متن باید واضح باشد.</string>
   <string name="help_tip_3">• اسکرین‌شات و اسکن بسیار خوب خوانده می‌شوند. متن روشن روی زمینهٔ تیره هم مشکلی ندارد.</string>
   <string name="help_limits_title">محدودیت‌ها</string>
-  <string name="help_limits">فقط متن چاپی (نه دست‌نویس یا خوشنویسی). این نسخه سطر و بند را می‌خواند؛ چیدمان کامل صفحه و کتاب‌های PDF در نسخه‌های بعدی می‌آیند.</string>
+  <string name="help_limits">فقط متن چاپی (نه دست‌نویس یا خوشنویسی). این نسخه سطر و بند را می‌خواند و از PDF هر بار یک صفحه را؛ چیدمان کامل صفحه و تبدیل کل کتاب PDF در نسخه‌های بعدی می‌آیند.</string>
   <string name="about_credit_title">ساخته‌شده بر پایهٔ «کتاب OCR»</string>
   <string name="about_credit">خوانندهٔ متن، «کتاب OCR» ساختهٔ نیما اکبرزاده (@iw4p) است: مدل‌ها و کدِ متن‌باز OCR فارسی با پروانهٔ Apache-2.0. از او برای ساختن و به اشتراک گذاشتنش سپاسگزاریم.</string>
   <string name="about_links">پروژه: github.com/iw4p/ketab-ocr\nمدل‌ها: huggingface.co/iw4p/ketab-ocr\nمقاله: «\u2068I Solved Persian OCR (Here’s the Proof)\u2069»</string>
