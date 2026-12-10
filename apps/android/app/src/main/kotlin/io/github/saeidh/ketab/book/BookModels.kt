@@ -40,13 +40,14 @@ class BookModels private constructor(context: Context) {
     data class Failed(val message: Int) : State
   }
 
-  private class Spec(val url: String, val files: Map<String, Pair<Long, String>>)  // name -> (size, sha256)
+  private class Spec(val url: String, val mirror: String, val files: Map<String, Pair<Long, String>>)  // name -> (size, sha256)
 
   private val spec: Spec = context.assets.open("book-pack.json").use { input ->
     val json = JSONObject(input.readBytes().decodeToString())
     val files = json.getJSONObject("files")
     Spec(
       json.getString("url"),
+      json.getString("mirror"),
       files.keys().asSequence().associateWith { name ->
         files.getJSONObject(name).let { it.getLong("size") to it.getString("sha256") }
       },
@@ -73,15 +74,64 @@ class BookModels private constructor(context: Context) {
 
   private fun fingerprint() = spec.files.entries.sortedBy { it.key }.joinToString("\n") { "${it.key} ${it.value.second}" }
 
+  /** The pack from the app's GitHub Release; if that fails, the same models one by one from Hugging Face. */
   fun download() = install { dir ->
-    val connection = URL(spec.url).openConnection() as HttpURLConnection
+    try {
+      get(spec.url) { input, length -> unpack(input, length.takeIf { it > 0 } ?: size, dir) }
+    } catch (e: IOException) {
+      if (e is BadPack) throw e
+      Log.w("KetabOCR", "book pack download failed, trying Hugging Face", e)
+      dir.deleteRecursively()
+      dir.mkdirs()
+      fromMirror(dir)
+    }
+  }
+
+  private suspend fun fromMirror(dir: File) {
+    var done = 0L
+    _state.value = State.Downloading(0, size)
+    for ((name, expected) in spec.files) {
+      val out = File(dir, name)
+      out.parentFile?.mkdirs()
+      get(spec.mirror + name) { input, _ ->
+        val base = done
+        val counted = Counted(input) { _state.value = State.Downloading(base + it, size) }
+        copyChecked(counted.buffered(1 shl 16), out, name, expected)
+      }
+      done += expected.first
+    }
+  }
+
+  private inline fun <T> get(url: String, read: (InputStream, Long) -> T): T {
+    val connection = URL(url).openConnection() as HttpURLConnection
     connection.connectTimeout = 20_000
     connection.readTimeout = 30_000
     try {
-      if (connection.responseCode != HttpURLConnection.HTTP_OK) throw IOException("HTTP ${connection.responseCode}")
-      unpack(connection.inputStream, connection.contentLengthLong.takeIf { it > 0 } ?: size, dir)
+      if (connection.responseCode != HttpURLConnection.HTTP_OK) throw IOException("HTTP ${connection.responseCode} for $url")
+      return connection.inputStream.use { read(it, connection.contentLengthLong) }
     } finally {
       connection.disconnect()
+    }
+  }
+
+  /** Writes [input] to [out]; throws [BadPack] unless size and sha256 match [expected] (when given). */
+  private suspend fun copyChecked(input: InputStream, out: File, name: String, expected: Pair<Long, String>?) {
+    val buffer = ByteArray(1 shl 16)
+    val digest = MessageDigest.getInstance("SHA-256")
+    var written = 0L
+    out.outputStream().use { o ->
+      while (true) {
+        coroutineContext.ensureActive()
+        val n = input.read(buffer)
+        if (n < 0) break
+        o.write(buffer, 0, n)
+        digest.update(buffer, 0, n)
+        written += n
+      }
+    }
+    if (expected != null) {
+      val hash = digest.digest().joinToString("") { "%02x".format(it) }
+      if (written != expected.first || hash != expected.second) throw BadPack("$name does not match")
     }
   }
 
@@ -137,7 +187,6 @@ class BookModels private constructor(context: Context) {
       val seen = mutableSetOf<String>()
       val counted = Counted(input) { _state.value = State.Downloading(it, total) }
       ZipInputStream(counted.buffered(1 shl 16)).use { zip ->
-        val buffer = ByteArray(1 shl 16)
         while (true) {
           val entry = zip.nextEntry ?: break
           if (entry.isDirectory) continue
@@ -147,23 +196,8 @@ class BookModels private constructor(context: Context) {
           val out = File(dir, name).canonicalFile
           if (!out.path.startsWith(dir.canonicalPath + File.separator)) throw BadPack("bad path $name")
           out.parentFile?.mkdirs()
-          val digest = MessageDigest.getInstance("SHA-256")
-          var written = 0L
-          out.outputStream().use { o ->
-            while (true) {
-              coroutineContext.ensureActive()
-              val n = zip.read(buffer)
-              if (n < 0) break
-              o.write(buffer, 0, n)
-              digest.update(buffer, 0, n)
-              written += n
-            }
-          }
-          if (expected != null) {
-            val hash = digest.digest().joinToString("") { "%02x".format(it) }
-            if (written != expected.first || hash != expected.second) throw BadPack("$name does not match")
-            seen += name
-          }
+          copyChecked(zip, out, name, expected)
+          if (expected != null) seen += name
         }
       }
       if (seen != spec.files.keys) throw BadPack("missing ${spec.files.keys - seen}")

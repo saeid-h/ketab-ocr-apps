@@ -55,7 +55,12 @@ abstract class CopyModels : DefaultTask() {
 val copyModels = tasks.register<CopyModels>("copyModels") {
   cacheDir.set(repoRoot.resolve("models/.cache"))
   models.from(bundledModels.map { repoRoot.resolve("models/.cache/$it") })
-  packJson.set(JsonOutput.prettyPrint(JsonOutput.toJson(mapOf("url" to packUrl, "files" to packFiles))))
+  packJson.set(JsonOutput.prettyPrint(JsonOutput.toJson(mapOf(
+    "url" to packUrl,
+    // fallback: the same files, one by one, from the model's own home on Hugging Face at the pinned revision
+    "mirror" to "https://huggingface.co/${lock["hf_repo"]}/resolve/${lock["revision"]}/",
+    "files" to packFiles,
+  ))))
   outputDir.set(layout.buildDirectory.dir("generated/models"))
 }
 
