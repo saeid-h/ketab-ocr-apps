@@ -59,11 +59,22 @@ When upstream releases, one script moves all three ([upstream-updates.md](upstre
 - **APKs**: one per ABI (`arm64-v8a`, `armeabi-v7a`, `x86_64`), R8-shrunk, native libraries compressed; about 55 MB
   for arm64, of which 28 MB are the models.
 
+## Windows app
+
+| part | what |
+|---|---|
+| `apps/windows/src/Ketab.Core` | the port: reader, line finder, bidi, page reading and book mode (layout, rules, footnotes, couplets, tables, exports), C# / .NET 10 with `Microsoft.ML.OnnxRuntime`, OpenCvSharp5 (OpenCV 5.1, [ADR 0005](decisions/0005-opencv-for-ports.md)) and PDFium for PDF pages (as pypdfium2 renders them) |
+| `apps/windows/src/Ketab.App` | the interface: Avalonia ([ADR 0007](decisions/0007-avalonia-for-windows.md)), Read, Books and Help tabs, English and Farsi |
+| `apps/windows/tests` | golden tests against the Python reference: contrast, line boxes, crops, text, the book golden test |
+| `apps/windows/tools` | the bidi table generator, the icon, the manual's screenshots (headless) |
+
+The reader and the line finder are bundled next to the program; the book models are the pack of
+[ADR 0006](decisions/0006-book-model-pack-on-release.md), downloaded in the app.
+
 ## Planned apps
 
 | app | stack | models | pipeline |
 |---|---|---|---|
-| Windows | C# / .NET 9, WinUI 3, `Microsoft.ML.OnnxRuntime`, OpenCvSharp | ONNX, bundled | port, like Android |
 | Python | one file, PySide6, run with `uv run`; imports `ketab-ocr` | downloaded and cached by `ketab-ocr` from Hugging Face, pinned revision | the package itself: no port |
 | macOS, iOS | Swift, SwiftUI, Core ML (`coreml/*.mlpackage` from the Hub) | Core ML, bundled | port; image steps with vImage / Core Image or OpenCV |
 

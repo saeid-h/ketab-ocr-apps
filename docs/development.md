@@ -52,7 +52,24 @@ carry the read grant for the image, so the app shows "This image could not be op
 `swift scripts/render_synthetic.swift` (macOS, uses Core Text for Persian shaping) re-renders `samples/lines/synth_*`
 from `samples/synthetic.json`. The PNGs are committed; other platforms never need this.
 
-## Windows, Python, macOS, iOS
+## Windows
 
-Set-up notes arrive with each app ([ROADMAP](../ROADMAP.md)): .NET 9 SDK and Windows App SDK for Windows; only uv for
-Python; Xcode for macOS and iOS.
+The [.NET 10 SDK](https://dotnet.microsoft.com/download) on Windows, macOS or Linux (the app is Avalonia:
+[ADR 0007](decisions/0007-avalonia-for-windows.md)). Fetch the models first (`uv run scripts/fetch_models.py`), then
+from `apps/windows`:
+
+```sh
+dotnet test                                   # golden tests, book golden test, whole-page reading
+dotnet run --project src/Ketab.App            # the app
+dotnet publish src/Ketab.App -c Release -r win-x64 --self-contained \
+  -p:PublishSingleFile=true -p:IncludeAllContentForSelfExtract=true -p:EnableCompressionInSingleFile=true -o dist
+```
+
+The tests and the app run on macOS (arm64) and Windows (x64); the release `.exe` is built on Windows by CI. The
+manual's screenshots come from the real app, rendered headless, one language per empty data folder:
+`KETAB_OCR_DATA=<empty folder> dotnet run --project tools/Screenshots -- en` (then `fa`). It downloads the book models
+into that folder.
+
+## Python, macOS, iOS
+
+Set-up notes arrive with each app ([ROADMAP](../ROADMAP.md)): only uv for Python; Xcode for macOS and iOS.

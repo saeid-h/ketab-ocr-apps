@@ -28,7 +28,7 @@ iPhone app.
 | platform | status | download | manual |
 |---|---|---|---|
 | **Android** 9+ | ✅ 0.1: photos, screenshots and PDF pages; whole PDF books to searchable PDF, Word, EPUB, Markdown and text | [APK](https://github.com/saeid-h/ketab-ocr-apps/releases?q=android) | [English](docs/manuals/android/en.md) · [فارسی](docs/manuals/android/fa.md) |
-| **Windows** 10/11 | 🔜 Phase 2 | – | – |
+| **Windows** 10/11 | 🧪 0.1 in testing: images, screenshots, PDF pages and whole PDF books, like Android | soon | [English](docs/manuals/windows/en.md) · [فارسی](docs/manuals/windows/fa.md) |
 | **Python** (Windows, macOS, Linux) | 🔜 Phase 3 | – | – |
 | **macOS** | 🔜 Phase 4 | – | – |
 | **iPhone / iPad** | 🔜 Phase 5 | – | – |

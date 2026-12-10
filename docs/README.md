@@ -18,6 +18,7 @@
 | app | English | فارسی |
 |---|---|---|
 | Android | [manuals/android/en.md](manuals/android/en.md) | [manuals/android/fa.md](manuals/android/fa.md) |
-| Windows, Python, macOS, iOS | with each app's first release | |
+| Windows | [manuals/windows/en.md](manuals/windows/en.md) | [manuals/windows/fa.md](manuals/windows/fa.md) |
+| Python, macOS, iOS | with each app's first release | |
 
 New here? Read the [README](../README.md), this page's first three files, then [CONTRIBUTING.md](../CONTRIBUTING.md).

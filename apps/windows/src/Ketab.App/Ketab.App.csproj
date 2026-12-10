@@ -1,0 +1,46 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>KetabOCR</AssemblyName>
+    <RootNamespace>Ketab.App</RootNamespace>
+    <Version>0.1.0</Version>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets/ketab.ico</ApplicationIcon>
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Ketab.Core/Ketab.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="Assets/*.ttf" />
+    <AvaloniaResource Include="Assets/*.ico;Assets/*.png" />
+    <!-- the model pack's file list and hashes (the book models are downloaded in the app: docs/decisions/0006) -->
+    <EmbeddedResource Include="../../../../models/models.lock.json" LogicalName="models.lock.json" />
+  </ItemGroup>
+
+  <!-- The reader and the line finder are bundled, so the app reads offline from the first start. They are pinned in
+       models/models.lock.json and fetched (sha256-checked) into models/.cache by `uv run scripts/fetch_models.py`. -->
+  <ItemGroup>
+    <None Include="../../../../models/.cache/models/v9.onnx" Link="models/models/v9.onnx" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="../../../../models/.cache/book/lines.onnx" Link="models/book/lines.onnx" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="../../../../LICENSE;../../../../NOTICE;../../../../LICENSES/Apache-2.0.txt;../../../../LICENSES/OFL-1.1.txt" Link="licenses/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <Target Name="CheckModels" BeforeTargets="Build">
+    <Error Condition="!Exists('../../../../models/.cache/models/v9.onnx') Or !Exists('../../../../models/.cache/book/lines.onnx')"
+           Text="The models are missing: run `uv run scripts/fetch_models.py` in the repository root." />
+  </Target>
+
+</Project>
