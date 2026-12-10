@@ -31,6 +31,11 @@ This repository and the apps built from it use Ketab OCR in these ways:
      apps/android/ocr-core/src/main/kotlin/io/github/saeidh/ketab/core/Preprocess.kt
    LineFinder.kt also follows Clipper's ClipperOffset (Angus Johnson, Boost
    Software License 1.0) for the polygon offset pyclipper performs.
+   The Windows app's port, likewise (C#, with the same headers):
+     apps/windows/src/Ketab.Core/*.cs (Bidi, Ctc, KetabOcr, LineFinder, Lines,
+       Numerics, Preprocess)
+     apps/windows/src/Ketab.Core/Book/*.cs (the book pipeline)
+   LineFinder.cs follows ClipperOffset in the same way.
 
 4. Sample images copied from Ketab OCR (Apache-2.0):
      samples/lines/upstream_line.png, upstream_line_numbers.png  (tests/data/)
@@ -53,3 +58,9 @@ Other third-party material
   SIL Open Font License 1.1, Copyright 2015 The Vazirmatn Project Authors,
   https://github.com/rastikerdar/vazirmatn) in
   apps/android/app/src/main/res/font/. Licence: LICENSES/OFL-1.1.txt.
+- The Windows app links .NET (MIT, Microsoft), Avalonia (MIT, the
+  AvaloniaUI contributors), ONNX Runtime (MIT, Microsoft), OpenCV (Apache-2.0)
+  through OpenCvSharp (Apache-2.0, shimat) and PDFium (Apache-2.0 and
+  BSD-3-Clause, the PDFium Authors; binaries from bblanchon/pdfium-binaries).
+  It bundles the Vazirmatn typeface (Regular, Bold; SIL OFL 1.1, as above) in
+  apps/windows/src/Ketab.App/Assets/.

@@ -1,0 +1,71 @@
+# Push a tag windows-vX.Y.Z → the app as one KetabOCR .exe, checksums and manuals on a GitHub Release.
+name: Windows release
+
+on:
+  push:
+    tags: [windows-v*]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - uses: astral-sh/setup-uv@v6
+      - run: uv run scripts/fetch_models.py
+
+      - name: Check the tag matches the app version
+        run: |
+          V="${GITHUB_REF_NAME#windows-v}"
+          grep -q "<Version>$V</Version>" apps/windows/src/Ketab.App/Ketab.App.csproj \
+            || { echo "::error::tag $GITHUB_REF_NAME does not match <Version> in Ketab.App.csproj"; exit 1; }
+          echo "VERSION=$V" >> "$GITHUB_ENV"
+
+      - name: Tests
+        run: dotnet test apps/windows/Ketab.slnx -c Release
+
+      - name: Build the app
+        run: >
+          dotnet publish apps/windows/src/Ketab.App -c Release -r win-x64 --self-contained
+          -p:PublishSingleFile=true -p:IncludeAllContentForSelfExtract=true -p:EnableCompressionInSingleFile=true
+          -o build
+
+      - name: Collect the release files
+        run: |
+          mkdir -p dist
+          cp build/KetabOCR.exe "dist/KetabOCR-$VERSION-windows-x64.exe"
+          (cd docs/manuals && 7z a -bd "../../dist/ketab-ocr-windows-$VERSION-manual.zip" windows > /dev/null)
+          (cd dist && sha256sum * > SHA256SUMS.txt)
+
+      - name: Write the release notes
+        run: |
+          UPSTREAM=$(jq -r .upstream_tag models/models.lock.json)
+          REVISION=$(jq -r .revision models/models.lock.json)
+          {
+            echo "Ketab OCR for Windows $VERSION."
+            echo
+            echo "**Download** \`KetabOCR-$VERSION-windows-x64.exe\` and run it: nothing to install (Windows 10 or 11, 64-bit)."
+            echo "Windows may warn that the app is from an unknown publisher (it is not code-signed): choose **More info → Run anyway**."
+            echo "The book models (195 MB) are downloaded in the app when you first convert a book."
+            echo "How to use: [user manual](https://github.com/saeid-h/ketab-ocr-apps/blob/$GITHUB_REF_NAME/docs/manuals/windows/en.md) · [راهنمای فارسی](https://github.com/saeid-h/ketab-ocr-apps/blob/$GITHUB_REF_NAME/docs/manuals/windows/fa.md)"
+            echo
+            echo "Built on [Ketab OCR](https://github.com/iw4p/ketab-ocr) $UPSTREAM by Nima Akbarzadeh ([@iw4p](https://github.com/iw4p)); models from [huggingface.co/iw4p/ketab-ocr](https://huggingface.co/iw4p/ketab-ocr) at revision \`${REVISION:0:10}\`. Thank you!"
+            echo
+            echo "### Changes"
+            # the "### [<version>]" section under "## Windows"
+            awk -v v="[$VERSION]" '/^## /{a=($2=="Windows")} a && /^### /{f=(index($0, v)>0); next} /^## /{f=0} f' CHANGELOG.md
+          } > notes.md
+          cat notes.md
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --title "Windows $VERSION" --notes-file notes.md

@@ -8,7 +8,7 @@ workflow, which builds the files and attaches them to a GitHub Release.
 | app | tag | release files | workflow |
 |---|---|---|---|
 | Android | `android-v0.1.0` | `ketab-ocr-android-<v>-arm64-v8a.apk`, `-armeabi-v7a.apk`, `-x86_64.apk`, `SHA256SUMS.txt`, the manuals | `.github/workflows/android-release.yml` |
-| Windows | `windows-v…` | `.exe` installer / portable `.zip` | Phase 2 |
+| Windows | `windows-v0.1.0` | `KetabOCR-<v>-windows-x64.exe` (one file, nothing to install), `SHA256SUMS.txt`, the manuals | `.github/workflows/windows-release.yml` |
 | Python | `python-v0.1.0` | `ketab_gui.py`, `SHA256SUMS.txt`, the manuals | `.github/workflows/python-release.yml` |
 | macOS | `macos-v…` | `.dmg` | Phase 4 |
 | iOS | `ios-v…` | TestFlight / `.ipa` | Phase 5 |
@@ -26,6 +26,19 @@ Release notes name the ketab-ocr release and model revision used and thank Ketab
    ```
 4. The workflow fetches the models, runs the unit tests, builds the signed release APKs and publishes the release.
    Check the release page, install the arm64 APK on a phone, read a sample.
+
+### Windows release
+
+1. Set `<Version>` in `apps/windows/src/Ketab.App/Ketab.App.csproj` and write the `## Windows` section of the
+   CHANGELOG.
+2. Test the `KetabOCR.exe` from the Windows CI run (its artifact) on a Windows PC: read an image, a PDF page, convert
+   a book.
+3. Tag `windows-v<version>` on `main` and push the tag. The workflow runs the tests on Windows, builds the `.exe` and
+   publishes the release. The `.exe` is not code-signed: Windows SmartScreen asks once (More info → Run anyway); the
+   manuals say so.
+
+The app downloads the book models from the pack attached to the Android release of the same model revision
+(`ModelPack.ReleaseTag` in `apps/windows/src/Ketab.App/ModelPack.cs`), or from Hugging Face.
 
 ### Signing
 
