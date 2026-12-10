@@ -22,6 +22,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/).
   notification and can be stopped and continued; open, share or save the finished files. The book models (195 MB)
   are downloaded once on request, from GitHub or Hugging Face, or installed from a file. The results match the
   Python ketab-ocr book mode on the test book.
+- "Read page" (nothing selected) reads a whole page line by line in reading order, columns right to left, as book
+  mode does; it found no text on pages with columns, pictures or a dark border.
+- Book conversion needs about half the memory (ONNX Runtime without its memory arena and pre-packing), so it isn't
+  stopped on phones with 2 GB of memory.
 - Farsi and English interface (Farsi by default), Help and About screens with credits to Ketab OCR.
 - Ketab OCR reader `v9` and the PP-OCRv5 line finder (ketab-ocr 1.6.1), bundled: works offline.
 

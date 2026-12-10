@@ -26,7 +26,18 @@ internal fun session(env: OrtEnvironment, model: String, threads: Int): OrtSessi
   env.createSession(model, OrtSession.SessionOptions().apply {
     setSessionLogLevel(ai.onnxruntime.OrtLoggingLevel.ORT_LOGGING_LEVEL_ERROR)
     if (threads > 0) setIntraOpNumThreads(threads)
+    lowMemory()
   })
+
+/**
+ * Keeps a session's memory near its weights, for phones with 2-3 GB: no arena that keeps its peak, no memory plan,
+ * no second (pre-packed) copy of the weights. The results are the same; a page takes a little longer.
+ */
+fun OrtSession.SessionOptions.lowMemory() {
+  setCPUArenaAllocator(false)
+  setMemoryPatternOptimization(false)
+  addConfigEntry("session.disable_prepacking", "1")
+}
 
 private fun OrtSession.run1(env: OrtEnvironment, inputs: Map<String, Pair<FloatArray, LongArray>>): List<Pair<FloatArray, LongArray>> {
   val tensors = inputs.mapValues { (_, v) -> OnnxTensor.createTensor(env, FloatBuffer.wrap(v.first), v.second) }

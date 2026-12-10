@@ -298,7 +298,8 @@ class OcrViewModel(app: Application) : AndroidViewModel(app) {
         val input = area?.let { Bitmap.createBitmap(image, it.left, it.top, it.width(), it.height()) } ?: image
         val dx = area?.left ?: 0
         val dy = area?.top ?: 0
-        val lines = ocr.readLines(input).map {
+        // a selection is read as a paragraph; the whole page line by line, in reading order
+        val lines = (if (area == null) ocr.readPage(input) else ocr.readLines(input)).map {
           LineBox(it.recognition.text, it.recognition.confidence, it.left + dx, it.top + dy, it.right + dx, it.bottom + dy)
         }
         val seconds = (SystemClock.elapsedRealtime() - start) / 1000.0
