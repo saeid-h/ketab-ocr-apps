@@ -1,5 +1,6 @@
 package io.github.saeidh.ketab.ui
 
+import android.os.Build
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -50,6 +51,7 @@ fun SettingsScreen(model: OcrViewModel, modifier: Modifier, onInfo: (Info) -> Un
   val settings = remember { Settings.get(context) }
   val theme by settings.theme.collectAsState()
   val history by settings.history.collectAsState()
+  val wallpaper by settings.wallpaper.collectAsState()
   val recent by model.recent.collectAsState()
   val persian = LocalConfiguration.current.locales[0].language == "fa"
   var historyBytes by remember { mutableLongStateOf(0L) }
@@ -68,6 +70,13 @@ fun SettingsScreen(model: OcrViewModel, modifier: Modifier, onInfo: (Info) -> Un
         listOf(R.string.theme_system, R.string.theme_light, R.string.theme_dark),
         selected = theme.ordinal,
       ) { i -> settings.setTheme(ThemeMode.entries[i]) }
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        ListItem(
+          headlineContent = { Text(stringResource(R.string.wallpaper_colors)) },
+          supportingContent = { Text(stringResource(R.string.wallpaper_colors_detail)) },
+          trailingContent = { Switch(checked = wallpaper, onCheckedChange = settings::setWallpaper) },
+        )
+      }
     }
 
     Section(R.string.settings_privacy) {

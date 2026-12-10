@@ -108,4 +108,7 @@
   <string name="next">بعدی</string>
   <string name="get_started">شروع</string>
   <string name="just_now">همین حالا</string>
+  <string name="book_models_from_file">از فایل</string>
+  <string name="wallpaper_colors">رنگ‌های والپیپر</string>
+  <string name="wallpaper_colors_detail">به جای رنگ‌های فیروزه‌ای و کهربایی کتاب، رنگ‌های والپیپر گوشی به کار برود.</string>
 </resources>

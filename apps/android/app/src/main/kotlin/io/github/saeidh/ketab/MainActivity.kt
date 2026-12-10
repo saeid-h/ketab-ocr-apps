@@ -45,7 +45,8 @@ class MainActivity : AppCompatActivity() {
         enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
         onDispose {}
       }
-      KetabTheme(theme) {
+      val wallpaper by Settings.get(this).wallpaper.collectAsStateWithLifecycle()
+      KetabTheme(theme, wallpaper) {
         KetabApp(model)
       }
     }

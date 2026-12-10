@@ -14,6 +14,10 @@ class Settings private constructor(context: Context) {
   private val _theme = MutableStateFlow(ThemeMode.entries[prefs.getInt("theme", 0).coerceIn(0, 2)])
   val theme: StateFlow<ThemeMode> = _theme.asStateFlow()
 
+  /** Use the phone's wallpaper colours (Android 12+) instead of Ketab's own. */
+  private val _wallpaper = MutableStateFlow(prefs.getBoolean("wallpaper_colors", false))
+  val wallpaper: StateFlow<Boolean> = _wallpaper.asStateFlow()
+
   /** Keep opened images, PDFs and their text under Recent (on the phone only). */
   private val _history = MutableStateFlow(prefs.getBoolean("history", true))
   val history: StateFlow<Boolean> = _history.asStateFlow()
@@ -24,6 +28,11 @@ class Settings private constructor(context: Context) {
   fun setTheme(mode: ThemeMode) {
     prefs.edit().putInt("theme", mode.ordinal).apply()
     _theme.value = mode
+  }
+
+  fun setWallpaper(on: Boolean) {
+    prefs.edit().putBoolean("wallpaper_colors", on).apply()
+    _wallpaper.value = on
   }
 
   fun setHistory(keep: Boolean) {

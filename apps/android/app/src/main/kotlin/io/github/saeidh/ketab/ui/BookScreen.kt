@@ -1,5 +1,7 @@
 package io.github.saeidh.ketab.ui
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -56,6 +58,9 @@ fun BookModelsCard(title: Boolean = true) {
   var notice by rememberSaveable { mutableStateOf(false) }
   var confirmDelete by rememberSaveable { mutableStateOf(false) }
   val size = megabytes(models.size)
+  val pickPack = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+    if (uri != null) models.installFile(context, uri)
+  }
 
   run {
     Card(Modifier.fillMaxWidth()) {
@@ -64,7 +69,12 @@ fun BookModelsCard(title: Boolean = true) {
         when (val s = state) {
           BookModels.State.Missing -> {
             Text(stringResource(R.string.book_models_missing, size))
-            Button(onClick = { notice = true }) { Text(stringResource(R.string.book_models_download)) }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+              Button(onClick = { notice = true }) { Text(stringResource(R.string.book_models_download)) }
+              OutlinedButton(onClick = { pickPack.launch(arrayOf("application/zip", "application/octet-stream")) }) {
+                Text(stringResource(R.string.book_models_from_file))
+              }
+            }
           }
           is BookModels.State.Downloading -> {
             LinearProgressIndicator(

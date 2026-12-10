@@ -108,4 +108,7 @@
   <string name="next">Next</string>
   <string name="get_started">Get started</string>
   <string name="just_now">Just now</string>
+  <string name="book_models_from_file">From a file</string>
+  <string name="wallpaper_colors">Wallpaper colours</string>
+  <string name="wallpaper_colors_detail">Use your phone\'s wallpaper colours instead of Ketab\'s teal and amber.</string>
 </resources>

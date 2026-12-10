@@ -1,6 +1,7 @@
 package io.github.saeidh.ketab.book
 
 import android.content.Context
+import android.net.Uri
 import android.util.Log
 import io.github.saeidh.ketab.R
 import kotlinx.coroutines.CoroutineScope
@@ -72,12 +73,36 @@ class BookModels private constructor(context: Context) {
 
   private fun fingerprint() = spec.files.entries.sortedBy { it.key }.joinToString("\n") { "${it.key} ${it.value.second}" }
 
-  fun download() {
+  fun download() = install { dir ->
+    val connection = URL(spec.url).openConnection() as HttpURLConnection
+    connection.connectTimeout = 20_000
+    connection.readTimeout = 30_000
+    try {
+      if (connection.responseCode != HttpURLConnection.HTTP_OK) throw IOException("HTTP ${connection.responseCode}")
+      unpack(connection.inputStream, connection.contentLengthLong.takeIf { it > 0 } ?: size, dir)
+    } finally {
+      connection.disconnect()
+    }
+  }
+
+  /** Installs the same pack from a file the user picked (e.g. downloaded on a computer); the same checks apply. */
+  fun installFile(context: Context, uri: Uri) {
+    val resolver = context.applicationContext.contentResolver
+    install { dir ->
+      val total = resolver.openAssetFileDescriptor(uri, "r")?.use { it.length }?.takeIf { it > 0 } ?: size
+      val input = resolver.openInputStream(uri) ?: throw IOException("cannot open $uri")
+      input.use { unpack(it, total, dir) }
+    }
+  }
+
+  private fun install(fetch: suspend (File) -> Unit) {
     if (job?.isActive == true || _state.value == State.Ready) return
     _state.value = State.Downloading(0, size)
     job = scope.launch {
       val tmp = File(root.parentFile, "book-models.part")
       _state.value = try {
+        tmp.deleteRecursively()
+        tmp.mkdirs()
         fetch(tmp)
         root.deleteRecursively()
         if (!tmp.renameTo(root)) throw IOException("cannot move the models into place")
@@ -107,17 +132,10 @@ class BookModels private constructor(context: Context) {
   private class BadPack(message: String) : IOException(message)
 
   /** Streams the zip into [dir], checking each model's size and sha256 on the way. */
-  private suspend fun fetch(dir: File) {
-    dir.deleteRecursively()
-    dir.mkdirs()
-    val connection = URL(spec.url).openConnection() as HttpURLConnection
-    connection.connectTimeout = 20_000
-    connection.readTimeout = 30_000
-    try {
-      if (connection.responseCode != HttpURLConnection.HTTP_OK) throw IOException("HTTP ${connection.responseCode}")
-      val total = connection.contentLengthLong.takeIf { it > 0 } ?: size
+  private suspend fun unpack(input: InputStream, total: Long, dir: File) {
+    run {
       val seen = mutableSetOf<String>()
-      val counted = Counted(connection.inputStream) { _state.value = State.Downloading(it, total) }
+      val counted = Counted(input) { _state.value = State.Downloading(it, total) }
       ZipInputStream(counted.buffered(1 shl 16)).use { zip ->
         val buffer = ByteArray(1 shl 16)
         while (true) {
@@ -149,8 +167,6 @@ class BookModels private constructor(context: Context) {
         }
       }
       if (seen != spec.files.keys) throw BadPack("missing ${spec.files.keys - seen}")
-    } finally {
-      connection.disconnect()
     }
   }
 
