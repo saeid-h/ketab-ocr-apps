@@ -52,7 +52,22 @@ carry the read grant for the image, so the app shows "This image could not be op
 `swift scripts/render_synthetic.swift` (macOS, uses Core Text for Persian shaping) re-renders `samples/lines/synth_*`
 from `samples/synthetic.json`. The PNGs are committed; other platforms never need this.
 
-## Windows, Python, macOS, iOS
+## Python
 
-Set-up notes arrive with each app ([ROADMAP](../ROADMAP.md)): .NET 9 SDK and Windows App SDK for Windows; only uv for
-Python; Xcode for macOS and iOS.
+Only uv. The app is `apps/python/ketab_gui.py` (dependencies in its PEP 723 header); `apps/python/pyproject.toml` adds
+pytest and ruff for development and must list the same dependencies (a test checks).
+
+```bash
+uv run apps/python/ketab_gui.py                                   # the app
+uv run scripts/fetch_models.py                                    # the models the tests use
+uv run --project apps/python pytest apps/python/tests             # tests, against samples/expected
+uv run --project apps/python ruff check apps/python && uv run --project apps/python ruff format apps/python
+```
+
+The tests load the app without a screen (`QT_QPA_PLATFORM=offscreen`) and point it at `models/.cache` with
+`KETAB_OCR_MODELS`. `KETAB_OCR_DATA` moves the app's data folder (models, list of conversions, `Documents/Ketab OCR`)
+to a scratch folder.
+
+## Windows, macOS, iOS
+
+Set-up notes arrive with each app ([ROADMAP](../ROADMAP.md)): .NET SDK for Windows; Xcode for macOS and iOS.

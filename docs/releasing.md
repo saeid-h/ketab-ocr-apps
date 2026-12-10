@@ -9,7 +9,7 @@ workflow, which builds the files and attaches them to a GitHub Release.
 |---|---|---|---|
 | Android | `android-v0.1.0` | `ketab-ocr-android-<v>-arm64-v8a.apk`, `-armeabi-v7a.apk`, `-x86_64.apk`, `SHA256SUMS.txt`, the manuals | `.github/workflows/android-release.yml` |
 | Windows | `windows-v…` | `.exe` installer / portable `.zip` | Phase 2 |
-| Python | `python-v…` | `ketab_gui.py` | Phase 3 |
+| Python | `python-v0.1.0` | `ketab_gui.py`, `SHA256SUMS.txt`, the manuals | `.github/workflows/python-release.yml` |
 | macOS | `macos-v…` | `.dmg` | Phase 4 |
 | iOS | `ios-v…` | TestFlight / `.ipa` | Phase 5 |
 
@@ -45,6 +45,15 @@ base64 -i ketab-release.jks | gh secret set ANDROID_KEYSTORE_BASE64
 gh secret set ANDROID_KEYSTORE_PASSWORD; gh secret set ANDROID_KEY_ALIAS; gh secret set ANDROID_KEY_PASSWORD
 ```
 
+## Python release, step by step
+
+1. On `main`, with Python CI green: set `APP_VERSION` in `apps/python/ketab_gui.py`; move the `CHANGELOG.md` entry
+   under `## Python` from *unreleased* to the date.
+2. Update the manual's screenshots if the UI changed (see below).
+3. Commit (`chore(python): release 0.1.0`), then tag and push: `git tag python-v0.1.0 && git push origin python-v0.1.0`.
+4. The workflow checks that the tag matches `APP_VERSION`, runs the tests and publishes `ketab_gui.py` with the
+   checksums and the manuals. Check it with `uv run https://github.com/saeid-h/ketab-ocr-apps/releases/download/python-v0.1.0/ketab_gui.py`.
+
 ## Manual screenshots
 
 Each app's manual (`docs/manuals/<app>/en.md`, `fa.md`) shows the app in English and in Farsi. For Android, use an
@@ -55,6 +64,14 @@ adb shell settings put global sysui_demo_allowed 1
 adb shell am broadcast -a com.android.systemui.demo -e command enter
 adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1000
 adb exec-out screencap -p > docs/manuals/android/images/en/01-home.png
+```
+
+For the Python app, `apps/python/tools/screenshots.py` renders the real window with no screen (Qt's offscreen
+platform). Give each language its own empty data folder, so the downloads are shown (and tested):
+
+```bash
+KETAB_OCR_DATA=$(mktemp -d) uv run --project apps/python apps/python/tools/screenshots.py en
+KETAB_OCR_DATA=$(mktemp -d) uv run --project apps/python apps/python/tools/screenshots.py fa
 ```
 
 Keep the file names the manuals use; replace both languages together.

@@ -1,0 +1,39 @@
+name: Python CI
+
+on:
+  push:
+    branches: [main]
+    paths: [apps/python/**, samples/**, models/**, .github/workflows/python.yml]
+  pull_request:
+    paths: [apps/python/**, samples/**, models/**, .github/workflows/python.yml]
+  workflow_dispatch:
+
+concurrency:
+  group: python-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      UV_PYTHON: "3.12"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v6
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libegl1 libxkbcommon0  # Qt's offscreen platform
+      - uses: actions/cache@v4
+        with:
+          path: models/.cache
+          key: models-${{ runner.os }}-all-${{ hashFiles('models/models.lock.json') }}
+      - run: uv run scripts/fetch_models.py
+      - name: Lint
+        run: |
+          uv run --project apps/python ruff check apps/python
+          uv run --project apps/python ruff format --check apps/python
+      - name: Tests (reference text, whole page, book stop-and-continue, the window)
+        run: uv run --project apps/python pytest apps/python/tests -v
