@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- An open book with three text lines on its right page (108dp adaptive icon, art inside the 66dp safe zone) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+  android:width="108dp"
+  android:height="108dp"
+  android:viewportWidth="108"
+  android:viewportHeight="108">
+  <path
+    android:fillColor="#FFFFFF"
+    android:pathData="M54,38 C47,33 38,32 30,34 L30,72 C38,70 47,71 54,76 Z" />
+  <path
+    android:fillColor="#FFFFFF"
+    android:pathData="M54,38 C61,33 70,32 78,34 L78,72 C70,70 61,71 54,76 Z" />
+  <path
+    android:fillColor="#0F5257"
+    android:pathData="M58,44 L73,42 L73,45 L58,47 Z M58,51 L73,49 L73,52 L58,54 Z M62,58 L73,56 L73,59 L62,61 Z" />
+</vector>

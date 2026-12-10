@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app_name">کتاب OCR</string>
+  <string name="tagline">متن چاپی فارسی را از عکس و اسکرین‌شات بخوانید؛ روی گوشی و بدون اینترنت.</string>
+  <string name="choose_image">انتخاب تصویر</string>
+  <string name="take_photo">گرفتن عکس</string>
+  <string name="share_hint">می‌توانید از هر برنامه‌ای تصویری را با «کتاب OCR» به اشتراک بگذارید.</string>
+  <string name="select_hint">روی تصویر بکشید تا بخشِ متن را انتخاب کنید، سپس «خواندن» را بزنید.</string>
+  <string name="read">خواندن</string>
+  <string name="read_all">کل تصویر</string>
+  <string name="reading">در حال خواندن…</string>
+  <string name="loading_model">در حال بارگذاری مدل…</string>
+  <string name="result">متن</string>
+  <string name="copy">کپی</string>
+  <string name="share">اشتراک‌گذاری</string>
+  <string name="copied">کپی شد</string>
+  <string name="new_image">تصویر تازه</string>
+  <string name="confidence">اطمینان %1$d٪</string>
+  <string name="time_taken">%1$.1f ثانیه</string>
+  <string name="lines_found">%1$d سطر</string>
+  <string name="nothing_found">متنی پیدا نشد. بخش کوچک‌تری از تصویر را دورِ متن انتخاب کنید یا عکس واضح‌تری بگیرید.</string>
+  <string name="low_confidence">اطمینان کم است: متن را بررسی کنید یا بخش کوچک‌تری از تصویر را انتخاب کنید.</string>
+  <string name="error_open">این تصویر باز نشد.</string>
+  <string name="help">راهنما</string>
+  <string name="about">درباره</string>
+  <string name="language">زبان</string>
+  <string name="back">بازگشت</string>
+  <string name="full_manual">باز کردن راهنمای کامل</string>
+  <string name="help_title">راهنمای «کتاب OCR»</string>
+  <string name="help_1">۱. تصویری انتخاب کنید، عکس بگیرید، یا از برنامهٔ دیگری تصویر را با «کتاب OCR» به اشتراک بگذارید.</string>
+  <string name="help_2">۲. روی تصویر بکشید تا بند یا سطرهای دلخواه را انتخاب کنید. بدون انتخاب، کل تصویر خوانده می‌شود.</string>
+  <string name="help_3">۳. «خواندن» را بزنید. متن زیر تصویر نمایش داده می‌شود؛ آن را کپی یا به اشتراک بگذارید.</string>
+  <string name="help_tips_title">نکته‌هایی برای نتیجهٔ بهتر</string>
+  <string name="help_tip_1">• فقط متن را انتخاب کنید؛ چند سطر تا یک بند بهترین نتیجه را می‌دهد. تصویر و لبهٔ صفحه در انتخاب ممکن است خواننده را گیج کند.</string>
+  <string name="help_tip_2">• گوشی را صاف و روبه‌روی صفحه بگیرید، با نور یکنواخت و بدون سایه؛ متن باید واضح باشد.</string>
+  <string name="help_tip_3">• اسکرین‌شات و اسکن بسیار خوب خوانده می‌شوند. متن روشن روی زمینهٔ تیره هم مشکلی ندارد.</string>
+  <string name="help_limits_title">محدودیت‌ها</string>
+  <string name="help_limits">فقط متن چاپی (نه دست‌نویس یا خوشنویسی). این نسخه سطر و بند را می‌خواند؛ چیدمان کامل صفحه و کتاب‌های PDF در نسخه‌های بعدی می‌آیند.</string>
+  <string name="about_credit_title">ساخته‌شده بر پایهٔ «کتاب OCR»</string>
+  <string name="about_credit">خوانندهٔ متن، «کتاب OCR» ساختهٔ نیما اکبرزاده (@iw4p) است: مدل‌ها و کدِ متن‌باز OCR فارسی با پروانهٔ Apache-2.0. از او برای ساختن و به اشتراک گذاشتنش سپاسگزاریم.</string>
+  <string name="about_links">پروژه: github.com/iw4p/ketab-ocr\nمدل‌ها: huggingface.co/iw4p/ketab-ocr\nمقاله: «\u2068I Solved Persian OCR (Here’s the Proof)\u2069»</string>
+  <string name="about_app">این برنامه: github.com/saeid-h/ketab-apps (پروانهٔ MIT)</string>
+  <string name="about_versions">برنامه \u2068%1$s\u2069 · خواننده \u2068%2$s\u2069 · \u2068ketab-ocr %3$s\u2069 · مدل‌ها \u2068%4$s\u2069</string>
+  <string name="about_privacy">همه‌چیز روی گوشی شما اجرا می‌شود. تصویرها و متن‌ها هرگز از گوشی خارج نمی‌شوند؛ برنامه اجازهٔ اینترنت ندارد.</string>
+  <string name="about_licenses_title">پروانه‌های متن‌باز</string>
+  <string name="about_licenses">مدل‌ها و کدِ «کتاب OCR»: Apache-2.0 (نیما اکبرزاده)\nآشکارساز سطرِ PP-OCRv5: Apache-2.0 (PaddlePaddle)\nONNX Runtime: MIT (Microsoft)\nOpenCV: Apache-2.0\nAndroidX و Jetpack Compose: Apache-2.0 (Google)</string>
+</resources>

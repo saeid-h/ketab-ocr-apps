@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- AppCompat parent: needed for the in-app language switch; Compose draws everything else -->
+  <style name="Theme.Ketab" parent="Theme.AppCompat.DayNight.NoActionBar">
+    <item name="android:windowBackground">@android:color/transparent</item>
+  </style>
+  <color name="ic_launcher_background">#0F5257</color>
+</resources>
