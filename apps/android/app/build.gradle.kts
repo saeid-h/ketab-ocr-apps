@@ -1,3 +1,4 @@
+import groovy.json.JsonOutput
 import groovy.json.JsonSlurper
 
 plugins {
@@ -12,12 +13,26 @@ val repoRoot = rootProject.file("../..")
 val lock = JsonSlurper().parse(repoRoot.resolve("models/models.lock.json")) as Map<String, Any>
 val bundledModels = listOf("models/v9.onnx", "book/lines.onnx")
 
+// The book models are not bundled: they are the model pack (scripts/make_model_pack.py), attached to the app's GitHub
+// Release and downloaded in the app (docs/decisions/0006). The app checks each file against these hashes.
+@Suppress("UNCHECKED_CAST")
+val packFiles = (lock["files"] as Map<String, Map<String, Any>>).filterValues { it["pack"] == "book" }
+  .mapValues { (_, spec) -> mapOf("size" to spec["size"], "sha256" to spec["sha256"]) }
+val packName = "ketab-book-models-${(lock["revision"] as String).take(10)}.zip"
+val appVersion = "0.1.0"
+// -PbookPackUrl=http://localhost:8000/<pack> (with `adb reverse tcp:8000 tcp:8000`) tests the download before a release
+val packUrl = providers.gradleProperty("bookPackUrl")
+  .getOrElse("https://github.com/saeid-h/ketab-apps/releases/download/android-v$appVersion/$packName")
+
 abstract class CopyModels : DefaultTask() {
   @get:InputFiles
   abstract val models: ConfigurableFileCollection
 
   @get:Internal
   abstract val cacheDir: DirectoryProperty
+
+  @get:Input
+  abstract val packJson: Property<String>
 
   @get:OutputDirectory
   abstract val outputDir: DirectoryProperty
@@ -33,12 +48,14 @@ abstract class CopyModels : DefaultTask() {
       }
       model.copyTo(out.resolve(model.relativeTo(cache).path))
     }
+    out.resolve("book-pack.json").writeText(packJson.get())
   }
 }
 
 val copyModels = tasks.register<CopyModels>("copyModels") {
   cacheDir.set(repoRoot.resolve("models/.cache"))
   models.from(bundledModels.map { repoRoot.resolve("models/.cache/$it") })
+  packJson.set(JsonOutput.prettyPrint(JsonOutput.toJson(mapOf("url" to packUrl, "files" to packFiles))))
   outputDir.set(layout.buildDirectory.dir("generated/models"))
 }
 
@@ -55,7 +72,7 @@ android {
     minSdk = libs.versions.minSdk.get().toInt()
     targetSdk = libs.versions.targetSdk.get().toInt()
     versionCode = 1
-    versionName = "0.1.0"
+    versionName = appVersion
     buildConfigField("String", "MODEL_VERSION", "\"v9\"")
     buildConfigField("String", "UPSTREAM_VERSION", "\"${lock["upstream_tag"]}\"")
     buildConfigField("String", "MODEL_REVISION", "\"${(lock["revision"] as String).take(10)}\"")

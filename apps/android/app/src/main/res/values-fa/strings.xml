@@ -46,7 +46,23 @@
   <string name="about_links">پروژه: github.com/iw4p/ketab-ocr\nمدل‌ها: huggingface.co/iw4p/ketab-ocr\nمقاله: «\u2068I Solved Persian OCR (Here’s the Proof)\u2069»</string>
   <string name="about_app">این برنامه: github.com/saeid-h/ketab-apps (پروانهٔ MIT)</string>
   <string name="about_versions">برنامه \u2068%1$s\u2069 · خواننده \u2068%2$s\u2069 · \u2068ketab-ocr %3$s\u2069 · مدل‌ها \u2068%4$s\u2069</string>
-  <string name="about_privacy">همه‌چیز روی گوشی شما اجرا می‌شود. تصویرها و متن‌ها هرگز از گوشی خارج نمی‌شوند؛ برنامه اجازهٔ اینترنت ندارد.</string>
+  <string name="about_privacy">همه‌چیز روی گوشی شما اجرا می‌شود. تصویرها، کتاب‌ها و متن‌ها هرگز از گوشی خارج نمی‌شوند. برنامه فقط برای بارگیریِ مدل‌های کتاب، آن هم به خواستِ شما، از اینترنت استفاده می‌کند.</string>
   <string name="about_licenses_title">پروانه‌های متن‌باز</string>
   <string name="about_licenses">مدل‌ها و کدِ «کتاب OCR»: Apache-2.0 (نیما اکبرزاده)\nآشکارساز سطرِ PP-OCRv5: Apache-2.0 (PaddlePaddle)\nONNX Runtime: MIT (Microsoft)\nOpenCV: Apache-2.0\nAndroidX و Jetpack Compose: Apache-2.0 (Google)</string>
+  <string name="book_title">تبدیل کتاب</string>
+  <string name="book_intro">کلِ یک کتابِ PDF را با عنوان‌ها، شعرها و پانویس‌هایش به PDFِ جست‌وجوپذیر، سندِ Word، EPUB یا متن تبدیل کنید. تبدیل روی گوشیِ خودتان انجام می‌شود.</string>
+  <string name="book_models">مدل‌های کتاب</string>
+  <string name="book_models_missing">حالتِ کتاب مدل‌های بیشتری لازم دارد (%1$s مگابایت) که یک بار و هر وقت بخواهید بارگیری می‌شوند.</string>
+  <string name="book_models_download">بارگیری</string>
+  <string name="book_models_progress">%1$s از %2$s مگابایت</string>
+  <string name="book_models_ready">نصب شده (%1$s مگابایت).</string>
+  <string name="book_models_delete">حذفِ مدل‌ها</string>
+  <string name="book_models_delete_confirm">مدل‌های کتاب (%1$s مگابایت) حذف شوند؟ بعداً می‌توانید دوباره بارگیری‌شان کنید.</string>
+  <string name="book_models_notice_title">مدل‌های کتاب بارگیری شوند؟</string>
+  <string name="book_models_notice">حدودِ %1$s مگابایت از صفحهٔ انتشارِ همین برنامه در گیت‌هاب (\u2068github.com/saeid-h/ketab-apps\u2069). وای‌فای توصیه می‌شود.\n\nبرنامه فقط برای همین کار از اینترنت استفاده می‌کند و چیزی از شما فرستاده نمی‌شود: کتاب‌ها، تصویرها و متن‌هایتان روی گوشی می‌مانند.</string>
+  <string name="book_models_network">بارگیری انجام نشد. اتصالِ اینترنت را بررسی کنید و دوباره امتحان کنید.</string>
+  <string name="book_models_bad">مدل‌های بارگیری‌شده خراب یا ناقص بودند. لطفاً دوباره امتحان کنید.</string>
+  <string name="book_coming">تبدیلِ کتاب در نسخهٔ بعدیِ این نسخهٔ آزمایشی می‌آید.</string>
+  <string name="cancel">لغو</string>
+  <string name="retry">دوباره امتحان کنید</string>
 </resources>

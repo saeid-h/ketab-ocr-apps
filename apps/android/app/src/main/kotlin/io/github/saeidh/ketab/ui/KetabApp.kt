@@ -27,6 +27,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.AddPhotoAlternate
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Info
@@ -77,7 +78,7 @@ import io.github.saeidh.ketab.R
 import java.io.File
 import kotlin.math.roundToInt
 
-enum class Screen { HOME, HELP, ABOUT }
+enum class Screen { HOME, HELP, ABOUT, BOOK }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -98,6 +99,7 @@ fun KetabApp(model: OcrViewModel) {
               Screen.HOME -> stringResource(R.string.app_name)
               Screen.HELP -> stringResource(R.string.help)
               Screen.ABOUT -> stringResource(R.string.about)
+              Screen.BOOK -> stringResource(R.string.book_title)
             },
           )
         },
@@ -120,9 +122,10 @@ fun KetabApp(model: OcrViewModel) {
   ) { padding ->
     val modifier = Modifier.padding(padding).fillMaxSize()
     when (screen) {
-      Screen.HOME -> HomeScreen(model, modifier)
+      Screen.HOME -> HomeScreen(model, modifier, onBook = { screen = Screen.BOOK })
       Screen.HELP -> HelpScreen(modifier)
       Screen.ABOUT -> AboutScreen(modifier)
+      Screen.BOOK -> BookScreen(modifier)
     }
   }
 
@@ -144,7 +147,7 @@ private fun toggleLanguage() {
 }
 
 @Composable
-private fun HomeScreen(model: OcrViewModel, modifier: Modifier) {
+private fun HomeScreen(model: OcrViewModel, modifier: Modifier, onBook: () -> Unit) {
   val state by model.state.collectAsStateWithLifecycle()
   val context = LocalContext.current
   var photoUri by rememberSaveable { mutableStateOf<Uri?>(null) }
@@ -200,6 +203,11 @@ private fun HomeScreen(model: OcrViewModel, modifier: Modifier) {
         Icon(Icons.Filled.PictureAsPdf, null)
         Spacer(Modifier.size(8.dp))
         Text(stringResource(R.string.open_pdf))
+      }
+      OutlinedButton(onClick = onBook, modifier = Modifier.fillMaxWidth().height(56.dp)) {
+        Icon(Icons.AutoMirrored.Filled.MenuBook, null)
+        Spacer(Modifier.size(8.dp))
+        Text(stringResource(R.string.book_title))
       }
       Text(
         stringResource(R.string.share_hint),

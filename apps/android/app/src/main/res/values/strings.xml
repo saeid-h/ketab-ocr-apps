@@ -46,7 +46,23 @@
   <string name="about_links">Project: github.com/iw4p/ketab-ocr\nModels: huggingface.co/iw4p/ketab-ocr\nArticle: “I Solved Persian OCR (Here’s the Proof)”</string>
   <string name="about_app">This app: github.com/saeid-h/ketab-apps (MIT licence)</string>
   <string name="about_versions">App %1$s · reader %2$s · ketab-ocr %3$s · models %4$s</string>
-  <string name="about_privacy">Everything runs on your phone. Images and text never leave it; the app has no internet permission.</string>
+  <string name="about_privacy">Everything runs on your phone. Images, books and text never leave it. The app uses the internet only to download the book models, when you ask.</string>
   <string name="about_licenses_title">Open-source licences</string>
   <string name="about_licenses">Ketab OCR models and code: Apache-2.0 (Nima Akbarzadeh)\nPP-OCRv5 line detector: Apache-2.0 (PaddlePaddle)\nONNX Runtime: MIT (Microsoft)\nOpenCV: Apache-2.0\nAndroidX and Jetpack Compose: Apache-2.0 (Google)</string>
+  <string name="book_title">Convert a book</string>
+  <string name="book_intro">Turn a whole PDF book into a searchable PDF, a Word document, an EPUB or text, with its headings, poems and footnotes. The conversion runs on your phone.</string>
+  <string name="book_models">Book models</string>
+  <string name="book_models_missing">Book mode needs extra models (%1$s MB). They are downloaded once, when you ask.</string>
+  <string name="book_models_download">Download</string>
+  <string name="book_models_progress">%1$s of %2$s MB</string>
+  <string name="book_models_ready">Installed (%1$s MB).</string>
+  <string name="book_models_delete">Delete models</string>
+  <string name="book_models_delete_confirm">Delete the book models (%1$s MB)? You can download them again later.</string>
+  <string name="book_models_notice_title">Download the book models?</string>
+  <string name="book_models_notice">About %1$s MB from this app\'s release page on GitHub (github.com/saeid-h/ketab-apps). Wi-Fi is recommended.\n\nThis is the only thing the app uses the internet for. Nothing of yours is sent: your books, images and text stay on your phone.</string>
+  <string name="book_models_network">The download failed. Check your internet connection and try again.</string>
+  <string name="book_models_bad">The downloaded models were damaged or incomplete. Please try again.</string>
+  <string name="book_coming">Converting books comes in the next version of this test build.</string>
+  <string name="cancel">Cancel</string>
+  <string name="retry">Try again</string>
 </resources>
