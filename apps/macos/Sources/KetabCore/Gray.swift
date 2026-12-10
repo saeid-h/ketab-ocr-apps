@@ -1,7 +1,10 @@
+// SPDX-License-Identifier: Apache-2.0
+// Derived from OpenCV 5.1 (Apache-2.0, https://github.com/opencv/opencv): imgproc's resize, box filter, median,
+// threshold and morphology, and geometry's convex hull and rotating calipers. Modified: ported from C++ to Swift.
+// See NOTICE in the repository root.
 // The OpenCV operations the Ketab OCR pipeline uses, rewritten in Swift so the app needs no OpenCV. Each one follows
-// OpenCV 4's own algorithm (imgproc: resize, box filter, median, threshold, morphology; Apache-2.0,
-// https://github.com/opencv/opencv), including its fixed-point arithmetic and rounding, so the results equal
-// cv2's; Tests/KetabCoreTests/OpenCvTests.swift checks them against cv2 output (tools/opencv_fixtures.py).
+// OpenCV's own algorithm, including its fixed-point arithmetic and rounding, so the results equal cv2's;
+// Tests/KetabCoreTests/OpenCvTests.swift checks them against cv2 output (tools/opencv_fixtures.py).
 import Foundation
 
 /// An 8-bit gray image, row-major.

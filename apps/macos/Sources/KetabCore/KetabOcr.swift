@@ -56,6 +56,21 @@ public final class KetabOcr: @unchecked Sendable {
         }
     }
 
+    /// A whole page: its lines found by the line finder, read, and put in reading order (columns, right to left) by
+    /// the book rules. Lines with no text are left out; without lines found, as `readLines`.
+    public func readPage(_ gray: Gray) throws -> [ReadLine] {
+        let found = try detectLines(gray)
+        if found.isEmpty { return try readLines(gray) }
+        let boxes = found.map { [$0.x0, $0.y0, $0.x1, $0.y1] }
+        let reads = try recognize(boxes.map { Analyze.lineCrop(gray, $0) }, crop: true, split: false)
+        let texts = reads.map(\.text)
+        let order = Rules.run(boxes, texts, Double(gray.width), Double(gray.height), [:], []).order
+        let inOrder = Set(order)
+        return (order + boxes.indices.filter { !inOrder.contains($0) }).filter { !texts[$0].isEmpty }.map { i in
+            ReadLine(recognition: reads[i], left: Int(boxes[i][0]), top: Int(boxes[i][1]), right: Int(boxes[i][2]), bottom: Int(boxes[i][3]))
+        }
+    }
+
     /// The line crops an image is cut into (what `recognize` reads), for display and tests.
     public func crops(_ gray: Gray, split: Bool = true) throws -> [Gray] {
         try Preprocess.lineCrops(gray, split: split, finder: split ? finder.map { f in { try f.detect($0) } } : nil)

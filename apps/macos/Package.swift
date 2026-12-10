@@ -30,12 +30,12 @@ let package = Package(
         .executableTarget(
             name: "KetabOCR",
             dependencies: ["KetabCore"],
-            resources: [.copy("Resources")],
             swiftSettings: [.unsafeFlags(["-Xcc", "-I\(root)/vendor/onnxruntime/include", "-Xcc", "-I\(root)/vendor/pdfium/include"])]
         ),
         .testTarget(
             name: "KetabCoreTests",
             dependencies: ["KetabCore"],
+            exclude: ["Fixtures"],  // read from the source folder
             swiftSettings: [.unsafeFlags(["-Xcc", "-I\(root)/vendor/onnxruntime/include", "-Xcc", "-I\(root)/vendor/pdfium/include"])]
         ),
     ]
