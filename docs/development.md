@@ -52,6 +52,24 @@ carry the read grant for the image, so the app shows "This image could not be op
 `swift scripts/render_synthetic.swift` (macOS, uses Core Text for Persian shaping) re-renders `samples/lines/synth_*`
 from `samples/synthetic.json`. The PNGs are committed; other platforms never need this.
 
+## Windows
+
+The [.NET 10 SDK](https://dotnet.microsoft.com/download) on Windows, macOS or Linux (the app is Avalonia:
+[ADR 0007](decisions/0007-avalonia-for-windows.md)). Fetch the models first (`uv run scripts/fetch_models.py`), then
+from `apps/windows`:
+
+```sh
+dotnet test                                   # golden tests, book golden test, whole-page reading
+dotnet run --project src/Ketab.App            # the app
+dotnet publish src/Ketab.App -c Release -r win-x64 --self-contained \
+  -p:PublishSingleFile=true -p:IncludeAllContentForSelfExtract=true -p:EnableCompressionInSingleFile=true -o dist
+```
+
+The tests and the app run on macOS (arm64) and Windows (x64); the release `.exe` is built on Windows by CI. The
+manual's screenshots come from the real app, rendered headless, one language per empty data folder:
+`KETAB_OCR_DATA=<empty folder> dotnet run --project tools/Screenshots -- en` (then `fa`). It downloads the book models
+into that folder.
+
 ## Python
 
 Only uv. The app is `apps/python/ketab_gui.py` (dependencies in its PEP 723 header); `apps/python/pyproject.toml` adds
@@ -85,6 +103,6 @@ With only the Command Line Tools, `swift test` needs the Swift Testing plugin fo
 fixtures are made by `uv run apps/macos/tools/opencv_fixtures.py` (cv2 from the pinned ketab-ocr); the bidi table by
 `uv run apps/macos/tools/make_bidi_table.py`. More in [apps/macos/README.md](../apps/macos/README.md).
 
-## Windows, iOS
+## iOS
 
-Set-up notes arrive with each app ([ROADMAP](../ROADMAP.md)): .NET SDK for Windows; Xcode for iOS.
+Set-up notes arrive with the app ([ROADMAP](../ROADMAP.md)): Xcode.

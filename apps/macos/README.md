@@ -22,7 +22,7 @@ tools/                   fetch_native.py · make_app.sh · screenshots.sh · mak
 VERSION                  the app version (the release tag must match)
 ```
 
-Why a Swift port on ONNX Runtime rather than Core ML or OpenCV: [ADR 0007](../../docs/decisions/0007-macos-swift-port-onnx.md).
+Why a Swift port on ONNX Runtime rather than Core ML or OpenCV: [ADR 0008](../../docs/decisions/0008-macos-swift-port-onnx.md).
 
 ## Build, test, run
 

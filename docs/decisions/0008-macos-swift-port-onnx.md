@@ -1,4 +1,4 @@
-# 0007 – macOS: a Swift port on ONNX Runtime, with OpenCV's routines rewritten in Swift
+# 0008 – macOS: a Swift port on ONNX Runtime, with OpenCV's routines rewritten in Swift
 
 Status: accepted, 2026-12-10. Changes the Apple part of [0001](0001-native-app-per-platform.md) (Core ML) and of
 [0005](0005-opencv-for-ports.md) (OpenCV).
