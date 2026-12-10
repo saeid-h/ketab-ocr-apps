@@ -1,0 +1,63 @@
+# Push a tag macos-vX.Y.Z → the app as a .dmg, checksums and manuals on a GitHub Release.
+name: macOS release
+
+on:
+  push:
+    tags: [macos-v*]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v6
+      - run: uv run scripts/fetch_models.py
+      - run: uv run apps/macos/tools/fetch_native.py
+
+      - name: Check the tag matches the app version
+        run: |
+          V="${GITHUB_REF_NAME#macos-v}"
+          [ "$V" = "$(cat apps/macos/VERSION)" ] \
+            || { echo "::error::tag $GITHUB_REF_NAME does not match apps/macos/VERSION"; exit 1; }
+          echo "VERSION=$V" >> "$GITHUB_ENV"
+
+      - name: Tests
+        run: swift test --package-path apps/macos
+
+      - name: Build the app
+        run: apps/macos/tools/make_app.sh
+
+      - name: Collect the release files
+        run: |
+          mkdir -p dist
+          cp "apps/macos/dist/KetabOCR-$VERSION-macos-arm64.dmg" dist/
+          (cd docs/manuals && zip -qr "../../dist/ketab-ocr-macos-$VERSION-manual.zip" macos)
+          (cd dist && shasum -a 256 * > SHA256SUMS.txt)
+
+      - name: Write the release notes
+        run: |
+          UPSTREAM=$(jq -r .upstream_tag models/models.lock.json)
+          REVISION=$(jq -r .revision models/models.lock.json)
+          {
+            echo "Ketab OCR for macOS $VERSION."
+            echo
+            echo "**Download** \`KetabOCR-$VERSION-macos-arm64.dmg\`, open it and drag **Ketab OCR** to Applications (a Mac with Apple silicon, macOS 14 or newer)."
+            echo "The app is not notarized by Apple, so macOS stops it the first time: open **System Settings → Privacy & Security** and click **Open Anyway** (details in the manual)."
+            echo "The book models (195 MB) are downloaded in the app when you first convert a book."
+            echo "How to use: [user manual](https://github.com/saeid-h/ketab-ocr-apps/blob/$GITHUB_REF_NAME/docs/manuals/macos/en.md) · [راهنمای فارسی](https://github.com/saeid-h/ketab-ocr-apps/blob/$GITHUB_REF_NAME/docs/manuals/macos/fa.md)"
+            echo
+            echo "Built on [Ketab OCR](https://github.com/iw4p/ketab-ocr) $UPSTREAM by Nima Akbarzadeh ([@iw4p](https://github.com/iw4p)); models from [huggingface.co/iw4p/ketab-ocr](https://huggingface.co/iw4p/ketab-ocr) at revision \`${REVISION:0:10}\`. Thank you!"
+            echo
+            echo "### Changes"
+            # the "### [<version>]" section under "## macOS"
+            awk -v v="[$VERSION]" '/^## /{a=($2=="macOS")} a && /^### /{f=(index($0, v)>0); next} /^## /{f=0} f' CHANGELOG.md
+          } > notes.md
+          cat notes.md
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --title "macOS $VERSION" --notes-file notes.md

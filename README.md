@@ -2,6 +2,8 @@
 
 [![Android release](https://img.shields.io/github/v/release/saeid-h/ketab-ocr-apps?filter=android-*&label=android)](https://github.com/saeid-h/ketab-ocr-apps/releases?q=android)
 [![Android CI](https://github.com/saeid-h/ketab-ocr-apps/actions/workflows/android.yml/badge.svg)](https://github.com/saeid-h/ketab-ocr-apps/actions/workflows/android.yml)
+[![macOS release](https://img.shields.io/github/v/release/saeid-h/ketab-ocr-apps?filter=macos-*&label=macos)](https://github.com/saeid-h/ketab-ocr-apps/releases?q=macos)
+[![macOS CI](https://github.com/saeid-h/ketab-ocr-apps/actions/workflows/macos.yml/badge.svg)](https://github.com/saeid-h/ketab-ocr-apps/actions/workflows/macos.yml)
 [![Samples CI](https://github.com/saeid-h/ketab-ocr-apps/actions/workflows/samples.yml/badge.svg)](https://github.com/saeid-h/ketab-ocr-apps/actions/workflows/samples.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![Ketab OCR](https://img.shields.io/badge/built%20on-Ketab%20OCR-brightgreen)](https://github.com/iw4p/ketab-ocr)
@@ -30,7 +32,7 @@ iPhone app.
 | **Android** 9+ | ✅ 0.1: photos, screenshots and PDF pages; whole PDF books to searchable PDF, Word, EPUB, Markdown and text | [APK](https://github.com/saeid-h/ketab-ocr-apps/releases?q=android) | [English](docs/manuals/android/en.md) · [فارسی](docs/manuals/android/fa.md) |
 | **Windows** 10/11 | ✅ 0.1: images, screenshots and PDF pages; whole PDF books to searchable PDF, Word, EPUB, Markdown and text | [`.exe`](https://github.com/saeid-h/ketab-ocr-apps/releases?q=windows), nothing to install | [English](docs/manuals/windows/en.md) · [فارسی](docs/manuals/windows/fa.md) |
 | **Python** (Windows, macOS, Linux) | ✅ 0.1: images, screenshots and PDF pages; whole PDF books to searchable PDF, Word, EPUB, Markdown and HTML | [`ketab_gui.py`](https://github.com/saeid-h/ketab-ocr-apps/releases?q=python), run with `uv run` | [English](docs/manuals/python/en.md) · [فارسی](docs/manuals/python/fa.md) |
-| **macOS** | 🔜 Phase 4 | – | – |
+| **macOS** 14+ (Apple silicon) | ✅ 0.1: images, screenshots and PDF pages; whole PDF books to searchable PDF, Word, EPUB, Markdown and text | [`.dmg`](https://github.com/saeid-h/ketab-ocr-apps/releases?q=macos) | [English](docs/manuals/macos/en.md) · [فارسی](docs/manuals/macos/fa.md) |
 | **iPhone / iPad** | 🔜 Phase 5 | – | – |
 
 The other apps follow, each with image reading and book conversion, as the [roadmap](ROADMAP.md) shows.
@@ -61,6 +63,31 @@ tab converts whole PDF books after a one-time download of the book models (195 M
   <img src="docs/manuals/windows/images/en/03-result.png" width="640" alt="Ketab OCR on Windows: a page read, every line outlined">
 </p>
 
+### Python (Windows, macOS, Linux)
+
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) once, then start the app straight from its
+release (it brings its own Python and packages; the first start takes a minute or two):
+
+```bash
+uv run https://github.com/saeid-h/ketab-ocr-apps/releases/download/python-v0.1.0/ketab_gui.py
+```
+
+It runs the `ketab-ocr` package itself, so it reads exactly as the reference does. The reader (28 MB) is downloaded
+on first use and the book models (195 MB) when you ask.
+
+### macOS
+
+Download `KetabOCR-<version>-macos-arm64.dmg` from the [latest macOS release](https://github.com/saeid-h/ketab-ocr-apps/releases?q=macos),
+open it and drag **Ketab OCR** to Applications (a Mac with Apple silicon, macOS 14 or newer). The app isn't notarized
+by Apple: the first time, allow it in **System Settings → Privacy & Security → Open Anyway**
+([how](docs/manuals/macos/en.md#1-install-and-start)). Then open an image or PDF, paste a screenshot (⌘V) or drop a
+file, drag over the text and click **Read selection**, or **Read page**. The **Books** tab converts whole PDF books
+after a one-time download of the book models (195 MB).
+
+<p align="center">
+  <img src="docs/manuals/macos/images/en/02-result.png" width="640" alt="Ketab OCR on macOS: a newspaper page read, every line outlined">
+</p>
+
 ## How it works
 
 ```
@@ -79,7 +106,7 @@ image ──► gray, contrast evened out ──► line finder (PP-OCRv5 DBNet)
 
 The reader is Ketab OCR's; its accuracy is measured and published by its author on the
 [model page](https://huggingface.co/iw4p/ketab-ocr#benchmarks) (for example 0.68% character error on scanned books,
-on a laptop CPU). What these apps add is checked here: on our [16 samples](samples/MANIFEST.md) the Android port reads
+on a laptop CPU). What these apps add is checked here: on our [16 samples](samples/MANIFEST.md) the Android and macOS ports read
 exactly what the Python reference reads, at every step (contrast, line boxes, crops and text), and the reference
 reads all 13 samples with a known text without a single wrong character.
 
@@ -98,7 +125,8 @@ docs/          architecture, porting spec, testing, releasing, decisions and the
 git clone --recurse-submodules https://github.com/saeid-h/ketab-ocr-apps && cd ketab-ocr-apps
 uv run scripts/fetch_models.py           # the pinned models, sha256-checked
 uv run scripts/make_golden.py            # the Python reference on samples/ (optional: the results are committed)
-cd apps/android && ./gradlew assembleDebug
+(cd apps/android && ./gradlew assembleDebug)                # Android
+uv run apps/macos/tools/fetch_native.py && swift run --package-path apps/macos KetabOCR   # macOS
 ```
 
 Start with [docs/README.md](docs/README.md); to help, read [CONTRIBUTING.md](CONTRIBUTING.md).

@@ -26,6 +26,9 @@ apps/windows/**/AppPackages/
 *.user
 
 # Xcode (macOS / iOS apps)
+apps/macos/.build/
+apps/macos/vendor/
+apps/macos/dist/
 apps/macos/**/xcuserdata/
 apps/ios/**/xcuserdata/
 DerivedData/

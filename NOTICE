@@ -36,6 +36,13 @@ This repository and the apps built from it use Ketab OCR in these ways:
        Numerics, Preprocess)
      apps/windows/src/Ketab.Core/Book/*.cs (the book pipeline)
    LineFinder.cs follows ClipperOffset in the same way.
+   The macOS app's Swift port (apps/macos/Sources/KetabCore) has the same kind
+   of files, each with a header naming its source:
+     KetabOcr.swift, LineFinder.swift, Preprocess.swift, Text.swift
+     Book/*.swift (book mode: analyze, rules, footnotes, models, render,
+       export, the searchable PDF and the conversion job)
+   LineFinder.swift also follows Clipper's ClipperOffset (Boost Software
+   License 1.0).
 
 4. Sample images copied from Ketab OCR (Apache-2.0):
      samples/lines/upstream_line.png, upstream_line_numbers.png  (tests/data/)
@@ -64,3 +71,10 @@ Other third-party material
   BSD-3-Clause, the PDFium Authors; binaries from bblanchon/pdfium-binaries).
   It bundles the Vazirmatn typeface (Regular, Bold; SIL OFL 1.1, as above) in
   apps/windows/src/Ketab.App/Assets/.
+- The macOS app links ONNX Runtime (MIT, Microsoft) and PDFium (Apache-2.0 /
+  BSD-3-Clause, Google; binaries from bblanchon/pdfium-binaries), and bundles
+  their licence files in the app (Contents/Resources/licenses).
+- apps/macos/Sources/KetabCore/Gray.swift ports parts of OpenCV 5.1 (resize,
+  box and median blur, Otsu threshold, morphology, convex hull, rotating
+  calipers) from C++ to Swift: Apache-2.0, Copyright the OpenCV authors,
+  https://github.com/opencv/opencv. Modified (ported to Swift).
