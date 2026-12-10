@@ -116,7 +116,8 @@ half-space), and so do vowel marks such as `حقّ`.
 
 The three buttons at the top:
 
-- **Language (文A)** switches the app between English and Persian. On Android 13 and later, you can also set it under
+- **Language (文A)** switches the app between Persian and English. The app starts in Persian; the language you
+  choose is kept. On Android 13 and later, you can also set it under
   *Settings → Apps → Ketab OCR → Language*.
 - **Help (?)** gives short instructions and a link to this manual.
 - **About (i)** shows the credits, the privacy note, the versions of the app and the model, and the open-source licences.
