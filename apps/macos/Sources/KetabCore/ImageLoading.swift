@@ -1,6 +1,7 @@
 import CoreGraphics
 import Foundation
 import ImageIO
+import UniformTypeIdentifiers
 
 extension Gray {
     /// An image file as Pillow's `Image.open(path).convert("L")` gives it: L = (19595 R + 38470 G + 7471 B + 0x8000)
@@ -83,4 +84,53 @@ extension Gray {
         }
         return Gray(width: w, height: h, pixels: px)
     }
+}
+
+
+/// PNG and JPEG files from pixels, with ImageIO.
+enum ImageFile {
+    static func encode(width: Int, height: Int, components: Int, pixels: [UInt8], type: UTType, quality: Double? = nil) -> Data {
+        let space = components == 1 ? CGColorSpaceCreateDeviceGray() : CGColorSpaceCreateDeviceRGB()
+        let provider = CGDataProvider(data: Data(pixels) as CFData)!
+        let image = CGImage(width: width, height: height, bitsPerComponent: 8, bitsPerPixel: 8 * components,
+                            bytesPerRow: width * components, space: space, bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.none.rawValue),
+                            provider: provider, decode: nil, shouldInterpolate: false, intent: .defaultIntent)!
+        let out = NSMutableData()
+        let dest = CGImageDestinationCreateWithData(out as CFMutableData, type.identifier as CFString, 1, nil)!
+        var options: [CFString: Any] = [:]
+        if let quality { options[kCGImageDestinationLossyCompressionQuality] = quality }
+        CGImageDestinationAddImage(dest, image, options as CFDictionary)
+        CGImageDestinationFinalize(dest)
+        return out as Data
+    }
+}
+
+extension ColorImage {
+    public func png() -> Data { ImageFile.encode(width: width, height: height, components: 3, pixels: rgb, type: .png) }
+    public func jpeg(quality: Double = 0.8) -> Data {
+        ImageFile.encode(width: width, height: height, components: 3, pixels: rgb, type: .jpeg, quality: quality)
+    }
+
+    /// An image file in colour (8-bit RGB), drawn without colour management, like the gray reader.
+    public init(contentsOf url: URL) throws {
+        guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
+              let image = CGImageSourceCreateImageAtIndex(source, 0, nil) else {
+            throw CocoaError(.fileReadCorruptFile, userInfo: [NSFilePathErrorKey: url.path])
+        }
+        let w = image.width, h = image.height
+        let space = image.colorSpace?.model == .rgb ? image.colorSpace! : CGColorSpaceCreateDeviceRGB()
+        var rgba = [UInt8](repeating: 0, count: w * h * 4)
+        rgba.withUnsafeMutableBytes { buf in
+            let ctx = CGContext(data: buf.baseAddress, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4, space: space,
+                                bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
+            ctx.draw(image, in: CGRect(x: 0, y: 0, width: w, height: h))
+        }
+        var rgb = [UInt8](repeating: 0, count: w * h * 3)
+        for i in 0..<(w * h) { rgb[3 * i] = rgba[4 * i]; rgb[3 * i + 1] = rgba[4 * i + 1]; rgb[3 * i + 2] = rgba[4 * i + 2] }
+        self.init(width: w, height: h, rgb: rgb)
+    }
+}
+
+extension Gray {
+    public func png() -> Data { ImageFile.encode(width: width, height: height, components: 1, pixels: pixels, type: .png) }
 }
