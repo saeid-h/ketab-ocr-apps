@@ -70,6 +70,22 @@ manual's screenshots come from the real app, rendered headless, one language per
 `KETAB_OCR_DATA=<empty folder> dotnet run --project tools/Screenshots -- en` (then `fa`). It downloads the book models
 into that folder.
 
-## Python, macOS, iOS
+## Python
 
-Set-up notes arrive with each app ([ROADMAP](../ROADMAP.md)): only uv for Python; Xcode for macOS and iOS.
+Only uv. The app is `apps/python/ketab_gui.py` (dependencies in its PEP 723 header); `apps/python/pyproject.toml` adds
+pytest and ruff for development and must list the same dependencies (a test checks).
+
+```bash
+uv run apps/python/ketab_gui.py                                   # the app
+uv run scripts/fetch_models.py                                    # the models the tests use
+uv run --project apps/python pytest apps/python/tests             # tests, against samples/expected
+uv run --project apps/python ruff check apps/python && uv run --project apps/python ruff format apps/python
+```
+
+The tests load the app without a screen (`QT_QPA_PLATFORM=offscreen`) and point it at `models/.cache` with
+`KETAB_OCR_MODELS`. `KETAB_OCR_DATA` moves the app's data folder (models, list of conversions, `Documents/Ketab OCR`)
+to a scratch folder.
+
+## macOS, iOS
+
+Set-up notes arrive with each app ([ROADMAP](../ROADMAP.md)): Xcode for macOS and iOS.

@@ -28,8 +28,8 @@ iPhone app.
 | platform | status | download | manual |
 |---|---|---|---|
 | **Android** 9+ | ✅ 0.1: photos, screenshots and PDF pages; whole PDF books to searchable PDF, Word, EPUB, Markdown and text | [APK](https://github.com/saeid-h/ketab-ocr-apps/releases?q=android) | [English](docs/manuals/android/en.md) · [فارسی](docs/manuals/android/fa.md) |
-| **Windows** 10/11 | 🧪 0.1 in testing: images, screenshots, PDF pages and whole PDF books, like Android | soon | [English](docs/manuals/windows/en.md) · [فارسی](docs/manuals/windows/fa.md) |
-| **Python** (Windows, macOS, Linux) | 🔜 Phase 3 | – | – |
+| **Windows** 10/11 | ✅ 0.1: images, screenshots and PDF pages; whole PDF books to searchable PDF, Word, EPUB, Markdown and text | [`.exe`](https://github.com/saeid-h/ketab-ocr-apps/releases?q=windows), nothing to install | [English](docs/manuals/windows/en.md) · [فارسی](docs/manuals/windows/fa.md) |
+| **Python** (Windows, macOS, Linux) | ✅ 0.1: images, screenshots and PDF pages; whole PDF books to searchable PDF, Word, EPUB, Markdown and HTML | [`ketab_gui.py`](https://github.com/saeid-h/ketab-ocr-apps/releases?q=python), run with `uv run` | [English](docs/manuals/python/en.md) · [فارسی](docs/manuals/python/fa.md) |
 | **macOS** | 🔜 Phase 4 | – | – |
 | **iPhone / iPad** | 🔜 Phase 5 | – | – |
 
@@ -47,6 +47,18 @@ You can also share an image or PDF to *Ketab OCR* from the gallery or any chat a
   <img src="docs/manuals/android/images/en/03-result.png" width="260" alt="Ketab OCR on Android: a scanned paragraph and the text read from it">
   &nbsp;
   <img src="docs/manuals/android/images/fa/09-done.png" width="260" alt="کتاب OCR روی اندروید: کتابی تبدیل‌شده در رابط فارسی">
+</p>
+
+### Windows
+
+Download `KetabOCR-<version>-windows-x64.exe` from the [latest Windows release](https://github.com/saeid-h/ketab-ocr-apps/releases?q=windows)
+and run it: it is one file, nothing to install (Windows 10 or 11, 64-bit). The app isn't code-signed, so the first time
+Windows may show *Windows protected your PC*: click **More info → Run anyway**. Then open an image or PDF, paste a
+screenshot (Ctrl+V) or drop a file, drag over the text and click **Read selection**, or **Read page**. The **Books**
+tab converts whole PDF books after a one-time download of the book models (195 MB).
+
+<p align="center">
+  <img src="docs/manuals/windows/images/en/03-result.png" width="640" alt="Ketab OCR on Windows: a page read, every line outlined">
 </p>
 
 ## How it works

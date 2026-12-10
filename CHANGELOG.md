@@ -31,7 +31,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## Windows
 
-### [0.1.0] – unreleased
+### [0.1.0] – 2026-12-10
 
 - First release: one `KetabOCR.exe` for Windows 10/11 (64-bit), nothing to install.
 - Read printed Persian text from an image, a screenshot pasted with Ctrl+V, a dropped file or a PDF page: drag over
@@ -46,6 +46,21 @@ The format follows [Keep a Changelog](https://keepachangelog.com/).
 - English and Farsi interface, Help and About with credits to Ketab OCR; the Vazirmatn typeface; light and dark
   follow Windows.
 - Ketab OCR reader `v9` and the PP-OCRv5 line finder (ketab-ocr 1.6.1), bundled: works offline.
+
+## Python
+
+### [0.1.0] – 2026-12-10
+
+- First release: one file, `ketab_gui.py`, run with `uv run` on Windows, macOS and Linux. It runs the ketab-ocr
+  1.6.1 package itself (no port), so it reads exactly as the reference does.
+- Read tab: open an image or a PDF page, paste a screenshot (Ctrl+V) or drop a file; drag to select and read the
+  selection, or read the whole page line by line in reading order; lines outlined (red: check), click a line to copy
+  it; editable text with copy and save as .txt.
+- Books tab: convert a PDF book, or chosen pages of it, to any of a searchable PDF, Word, EPUB, Markdown and HTML
+  (ketab-ocr's book mode), one book at a time; stop and continue, also after closing the app.
+- The reader (28 MB) is downloaded on first use and the book models (195 MB) on request, from Hugging Face at the pinned
+  revision, each file checked against its sha256.
+- English and Farsi interface (right to left), Help and About with credits to Ketab OCR.
 
 ## Repository
 

@@ -10,8 +10,8 @@ Each phase is a GitHub milestone; its parts are issues.
 | 1a | Android | image OCR: lines and paragraphs, line finder, crop selection, share sheet, camera, English/Farsi UI | ✅ `android-v0.1.0` |
 | 1b | Android | page mode: a whole page in reading order (columns, footnotes) | ✅ `android-v0.1.0` ("Read page": the book rules without the layout model; book mode uses the layout model too) |
 | 1c | Android | book mode: PDF books → EPUB, Word, Markdown, text, searchable PDF (the user picks which) | ✅ `android-v0.1.0` |
-| 2 | Windows | Avalonia app (C#/.NET + ONNX Runtime + OpenCvSharp + PDFium; [ADR 0007](docs/decisions/0007-avalonia-for-windows.md)): image, page and book mode; `.exe` release | in progress: `windows-v0.1.0` waits for testing on Windows |
-| 3 | Python | one-file PySide6 app run with `uv run`, on top of the `ketab-ocr` package; all modes | planned |
+| 2 | Windows | Avalonia app (C#/.NET + ONNX Runtime + OpenCvSharp + PDFium; [ADR 0007](docs/decisions/0007-avalonia-for-windows.md)): image, page and book mode; `.exe` release | ✅ `windows-v0.1.0` |
+| 3 | Python | one-file PySide6 app run with `uv run`, on top of the `ketab-ocr` package; all modes | ✅ `python-v0.1.0` |
 | 4 | macOS | SwiftUI app with the Core ML models; `.dmg` release | planned |
 | 5 | iOS | SwiftUI app with the Core ML models; TestFlight / `.ipa` | planned |
 
