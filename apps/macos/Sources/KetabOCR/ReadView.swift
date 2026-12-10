@@ -144,9 +144,11 @@ struct LineBox: Sendable {
         case .success(let found):
             lines = found
             text = found.map(\.text).joined(separator: "\n")
-            let confidence = found.isEmpty ? 0 : Int((100 * found.map { Double($0.confidence) }.reduce(0, +) / Double(found.count)).rounded())
+            let total = found.reduce(0.0) { $0 + Double($1.confidence) }
+            let confidence = found.isEmpty ? 0 : Int((100 * total / Double(found.count)).rounded())
             summary = S.t("text_summary", found.count, confidence, seconds)
-            warning = found.isEmpty ? "nothing_found" : found.contains { $0.confidence < Self.lowConfidence } ? "low_confidence" : ""
+            let unsure = found.contains { $0.confidence < Self.lowConfidence }
+            warning = found.isEmpty ? "nothing_found" : (unsure ? "low_confidence" : "")
             status = ""
         case .failure(let error):
             status = error.localizedDescription

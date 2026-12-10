@@ -98,23 +98,23 @@ import Observation
         if state == .downloading || state == .ready { return }
         set(.downloading, 0, size)
         let (root, marker, fingerprint) = (root, marker, fingerprint())
-        task = Task.detached { [weak self] in
+        task = Task.detached { [self] in  // the pack lives as long as the app
             let tmp = root.appendingPathExtension("part")
             let fm = FileManager.default
             do {
                 try? fm.removeItem(at: tmp)
                 try fm.createDirectory(at: tmp, withIntermediateDirectories: true)
-                try await fetch(tmp) { done, total in Task { @MainActor in self?.progress(done, total) } }
+                try await fetch(tmp) { done, total in Task { @MainActor in self.progress(done, total) } }
                 try Task.checkCancellation()
                 try? fm.removeItem(at: root)
                 try fm.moveItem(at: tmp, to: root)
                 try fingerprint.write(to: marker, atomically: true, encoding: .utf8)
-                await MainActor.run { self?.set(.ready) }
+                await set(.ready)
             } catch {
                 try? fm.removeItem(at: tmp)
                 let cancelled = error is CancellationError || (error as? URLError)?.code == .cancelled
                 let key = error is BadPack ? "book_models_bad" : "book_models_network"
-                await MainActor.run { cancelled ? self?.set(.missing) : self?.set(.failed, error: key) }
+                await set(cancelled ? .missing : .failed, error: key)
             }
         }
     }

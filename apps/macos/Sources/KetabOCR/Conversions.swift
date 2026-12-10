@@ -120,7 +120,7 @@ final class BookModelCache: @unchecked Sendable {
         c.state = .running
         let pack = Dictionary(uniqueKeysWithValues: ModelPack.shared.files.keys.map { ($0, ModelPack.shared.file($0)) })
         let (dir, pdfURL, pages, title, formats, output) = (c.dir, c.pdf, c.pages, c.title, Set(c.formats), c.output)
-        task = Task.detached { [weak self] in
+        task = Task.detached { [self] in  // the queue lives as long as the app
             var result = Conversion.Status.done
             do {
                 let models = try BookModelCache.shared.get(pack: pack)
@@ -148,12 +148,14 @@ final class BookModelCache: @unchecked Sendable {
                 NSLog("Ketab OCR: conversion failed: %@", String(describing: error))
                 result = .failed
             }
-            await MainActor.run {
-                c.state = result
-                if result == .done { c.save() }
-                self?.running = nil
-                self?.next()
-            }
+            await finished(c, result)
         }
+    }
+
+    private func finished(_ c: Conversion, _ result: Conversion.Status) {
+        c.state = result
+        if result == .done { c.save() }
+        running = nil
+        next()
     }
 }
