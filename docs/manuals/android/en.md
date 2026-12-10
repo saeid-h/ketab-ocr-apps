@@ -16,7 +16,7 @@ Python package. See [credits](../../credits.md).
 2. [Read text from an image](#2-read-text-from-an-image)
 3. [Select part of the image](#3-select-part-of-the-image)
 4. [The result](#4-the-result)
-5. [Other ways to open an image](#5-other-ways-to-open-an-image)
+5. [PDFs and other ways to open an image](#5-pdfs-and-other-ways-to-open-an-image)
 6. [Language, help and about](#6-language-help-and-about)
 7. [Tips for good results](#7-tips-for-good-results)
 8. [Limits](#8-limits)
@@ -103,11 +103,21 @@ half-space), and so do vowel marks such as `حقّ`.
 
 <br clear="right">
 
-## 5. Other ways to open an image
+## 5. PDFs and other ways to open an image
 
+<img src="images/en/07-pdf.png" width="240" align="right" alt="A PDF page with the page bar">
+
+- **Open PDF:** opens the system file picker. Pick a PDF; if the list is empty, tap **☰** at the top left and choose
+  **Downloads** or another folder or cloud drive. The PDF opens on page 1. Use the page bar above the page (the arrows
+  or the slider) to go to the page you want, then select and read it as you would a photo. **Whole image** reads the
+  whole page.
 - **Take photo:** opens the camera. The photo goes straight to Ketab OCR and isn't saved in your gallery.
-- **Share to Ketab OCR:** in your gallery, a messaging app or a browser, share an image and choose **Ketab OCR**. The
-  image opens in the app, ready to read.
+- **Share or "Open with":** in your gallery, a file manager, a PDF reader, a messaging app or a browser, share an image
+  or a PDF and choose **Ketab OCR**, or choose **Open with → Ketab OCR**. It opens in the app, ready to read.
+
+The app reads only the file you pick or share; it has no access to your other files.
+
+<br clear="right">
 
 ## 6. Language, help and about
 
@@ -116,7 +126,8 @@ half-space), and so do vowel marks such as `حقّ`.
 
 The three buttons at the top:
 
-- **Language (文A)** switches the app between English and Persian. On Android 13 and later, you can also set it under
+- **Language (文A)** switches the app between Persian and English. The app starts in Persian; the language you
+  choose is kept. On Android 13 and later, you can also set it under
   *Settings → Apps → Ketab OCR → Language*.
 - **Help (?)** gives short instructions and a link to this manual.
 - **About (i)** shows the credits, the privacy note, the versions of the app and the model, and the open-source licences.
@@ -136,9 +147,12 @@ The three buttons at the top:
 ## 8. Limits
 
 - Printed text only. Handwriting and calligraphy (nastaliq) are not supported.
-- This version reads lines and paragraphs. It doesn't work out the layout of a full page (columns, headings, tables)
-  and doesn't convert PDF books. Both are planned: see the [roadmap](../../../ROADMAP.md).
-- Large images are scaled down to 2400 pixels on the longest side before reading.
+- This version reads lines and paragraphs, and a PDF one page at a time. It doesn't work out the layout of a full page
+  (columns, headings, tables) and doesn't convert whole PDF books. Both are planned: see the
+  [roadmap](../../../ROADMAP.md).
+- Large images are scaled down to 2400 pixels on the longest side before reading. PDF pages are drawn at 200 dpi, at
+  most 2200 pixels on the longest side.
+- PDFs protected with a password can't be opened.
 
 ## 9. FAQ and troubleshooting
 
@@ -148,6 +162,9 @@ The three buttons at the top:
 
 **"This image could not be opened."** The file may not be an image, or the app that shared it didn't give access.
 Save the image to your gallery first and use **Choose image**.
+
+**"This PDF could not be opened."** The file may be damaged or protected with a password. Check that it opens in a PDF
+reader; a protected PDF has to be saved without its password first.
 
 **The text has mistakes.** Select a smaller area that holds only text, or take a sharper, straighter photo (see
 [tips](#7-tips-for-good-results)). If a clear printed line still reads wrong, please

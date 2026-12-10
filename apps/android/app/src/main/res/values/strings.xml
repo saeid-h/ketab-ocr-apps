@@ -4,7 +4,11 @@
   <string name="tagline">Read printed Persian text from photos and screenshots, on your phone, offline.</string>
   <string name="choose_image">Choose image</string>
   <string name="take_photo">Take photo</string>
-  <string name="share_hint">You can also share an image to Ketab OCR from any app.</string>
+  <string name="share_hint">You can also share an image or a PDF to Ketab OCR from any app.</string>
+  <string name="open_pdf">Open PDF</string>
+  <string name="page_of">Page %1$d of %2$d</string>
+  <string name="previous_page">Previous page</string>
+  <string name="next_page">Next page</string>
   <string name="select_hint">Drag on the image to select the text to read. Tap Read to read the selection.</string>
   <string name="read">Read</string>
   <string name="read_all">Whole image</string>
@@ -21,13 +25,14 @@
   <string name="nothing_found">No text was found. Select a smaller part of the image around the text, or take a sharper photo.</string>
   <string name="low_confidence">Low confidence: check the text, or select a smaller part of the image.</string>
   <string name="error_open">This image could not be opened.</string>
+  <string name="error_pdf">This PDF could not be opened. It may be damaged or protected with a password.</string>
   <string name="help">Help</string>
   <string name="about">About</string>
   <string name="language">Language</string>
   <string name="back">Back</string>
   <string name="full_manual">Open the full user manual</string>
   <string name="help_title">How to use Ketab OCR</string>
-  <string name="help_1">1. Choose an image, take a photo, or share an image to Ketab OCR from another app.</string>
+  <string name="help_1">1. Choose an image, take a photo, or open a PDF (then pick its page). You can also share an image or a PDF to Ketab OCR from another app.</string>
   <string name="help_2">2. Drag on the image to select the paragraph or lines you want. Without a selection the whole image is read.</string>
   <string name="help_3">3. Tap Read. The text appears below the image; copy it or share it.</string>
   <string name="help_tips_title">Tips for good results</string>
@@ -35,7 +40,7 @@
   <string name="help_tip_2">• Hold the phone straight above the page, with even light and no shadow; make sure the text is sharp.</string>
   <string name="help_tip_3">• Screenshots and scans work very well. White text on a dark background is fine too.</string>
   <string name="help_limits_title">Limits</string>
-  <string name="help_limits">Printed text only (no handwriting or calligraphy). This version reads lines and paragraphs; whole-page layout and PDF books come in a later version.</string>
+  <string name="help_limits">Printed text only (no handwriting or calligraphy). This version reads lines and paragraphs, one page of a PDF at a time; whole-page layout and converting whole PDF books come in a later version.</string>
   <string name="about_credit_title">Built on Ketab OCR</string>
   <string name="about_credit">The text reader is Ketab OCR by Nima Akbarzadeh (@iw4p): open-source Persian OCR models and code under the Apache-2.0 licence. Thank you for making it and sharing it.</string>
   <string name="about_links">Project: github.com/iw4p/ketab-ocr\nModels: huggingface.co/iw4p/ketab-ocr\nArticle: “I Solved Persian OCR (Here’s the Proof)”</string>

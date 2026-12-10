@@ -25,10 +25,13 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.HelpOutline
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.AddPhotoAlternate
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.PhotoCamera
+import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material3.AlertDialog
@@ -43,13 +46,16 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -66,8 +72,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.saeidh.ketab.Busy
 import io.github.saeidh.ketab.OcrResult
 import io.github.saeidh.ketab.OcrViewModel
+import io.github.saeidh.ketab.PdfPage
 import io.github.saeidh.ketab.R
 import java.io.File
+import kotlin.math.roundToInt
 
 enum class Screen { HOME, HELP, ABOUT }
 
@@ -147,7 +155,11 @@ private fun HomeScreen(model: OcrViewModel, modifier: Modifier) {
   val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { saved ->
     if (saved) photoUri?.let(model::open)
   }
+  val pickPdf = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+    uri?.let(model::openPdf)
+  }
   val choose = { pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
+  val choosePdf = { pickPdf.launch(arrayOf("application/pdf")) }
   val shoot = {
     val uri = newPhotoUri(context)
     photoUri = uri
@@ -184,6 +196,11 @@ private fun HomeScreen(model: OcrViewModel, modifier: Modifier) {
         Spacer(Modifier.size(8.dp))
         Text(stringResource(R.string.take_photo))
       }
+      OutlinedButton(onClick = choosePdf, modifier = Modifier.fillMaxWidth().height(56.dp)) {
+        Icon(Icons.Filled.PictureAsPdf, null)
+        Spacer(Modifier.size(8.dp))
+        Text(stringResource(R.string.open_pdf))
+      }
       Text(
         stringResource(R.string.share_hint),
         style = MaterialTheme.typography.bodyMedium,
@@ -193,6 +210,7 @@ private fun HomeScreen(model: OcrViewModel, modifier: Modifier) {
       )
     } else {
       Text(stringResource(R.string.select_hint), style = MaterialTheme.typography.bodyMedium)
+      state.pdf?.let { PageBar(it, enabled = state.busy == null, onPage = model::showPage) }
       ImageSelector(image, state.selection, model::select)
       Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
         Button(onClick = { model.read() }, enabled = state.busy == null, modifier = Modifier.weight(1f)) {
@@ -205,6 +223,7 @@ private fun HomeScreen(model: OcrViewModel, modifier: Modifier) {
       Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
         TextButton(onClick = choose) { Text(stringResource(R.string.new_image)) }
         TextButton(onClick = shoot) { Text(stringResource(R.string.take_photo)) }
+        TextButton(onClick = choosePdf) { Text(stringResource(R.string.open_pdf)) }
       }
       state.busy?.let { busy ->
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -213,6 +232,37 @@ private fun HomeScreen(model: OcrViewModel, modifier: Modifier) {
         }
       }
       state.result?.let { ResultCard(it) }
+    }
+  }
+}
+
+/** Previous / next page, "page 3 of 120", and a slider for long documents. */
+@Composable
+private fun PageBar(pdf: PdfPage, enabled: Boolean, onPage: (Int) -> Unit) {
+  Column {
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+      IconButton(onClick = { onPage(pdf.page - 1) }, enabled = enabled && pdf.page > 0) {
+        Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, stringResource(R.string.previous_page))
+      }
+      Text(
+        stringResource(R.string.page_of, pdf.page + 1, pdf.pages),
+        textAlign = TextAlign.Center,
+        modifier = Modifier.weight(1f),
+      )
+      IconButton(onClick = { onPage(pdf.page + 1) }, enabled = enabled && pdf.page < pdf.pages - 1) {
+        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, stringResource(R.string.next_page))
+      }
+    }
+    if (pdf.pages > 2) {
+      // the slider moves freely; the page is drawn when the finger lifts
+      var position by remember(pdf.page) { mutableFloatStateOf(pdf.page.toFloat()) }
+      Slider(
+        value = position,
+        onValueChange = { position = it },
+        onValueChangeFinished = { onPage(position.roundToInt()) },
+        valueRange = 0f..(pdf.pages - 1).toFloat(),
+        enabled = enabled,
+      )
     }
   }
 }

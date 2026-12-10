@@ -7,7 +7,9 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.content.IntentCompat
+import androidx.core.os.LocaleListCompat
 import io.github.saeidh.ketab.ui.KetabApp
 import io.github.saeidh.ketab.ui.KetabTheme
 
@@ -16,6 +18,12 @@ class MainActivity : AppCompatActivity() {
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
+    // the app starts in Farsi whatever the phone's language; a language chosen with the app-bar button (or in the
+    // system's per-app language setting) is stored and kept. Called after super.onCreate: on Android 13+ AppCompat
+    // needs a created activity to reach the system; the activity is recreated in Farsi once, on first launch.
+    if (AppCompatDelegate.getApplicationLocales().isEmpty) {
+      AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags("fa"))
+    }
     enableEdgeToEdge()
     if (savedInstanceState == null) handleShare(intent)
     setContent {
@@ -30,9 +38,11 @@ class MainActivity : AppCompatActivity() {
     handleShare(intent)
   }
 
-  /** An image shared to the app from another app ("Share" → Ketab OCR) opens straight away. */
+  /** An image or PDF shared to the app ("Share" → Ketab OCR) or opened with it ("Open with") opens straight away. */
   private fun handleShare(intent: Intent?) {
-    if (intent?.action != Intent.ACTION_SEND) return
-    IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java)?.let(model::open)
+    when (intent?.action) {
+      Intent.ACTION_SEND -> IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java)?.let(model::open)
+      Intent.ACTION_VIEW -> intent.data?.let(model::open)
+    }
   }
 }

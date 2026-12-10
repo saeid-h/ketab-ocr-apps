@@ -23,7 +23,13 @@ data class Recognition(val text: String, val visual: String, val confidence: Flo
  * An image holding several lines one above the other is read line by line (lines joined with "\n"); `split = false`
  * reads it as one line; `crop = false` uses the image exactly as given.
  */
-class KetabOcr(reader: ByteArray, lines: ByteArray?, threads: Int = 0) : AutoCloseable {
+class KetabOcr(
+  reader: ByteArray,
+  lines: ByteArray?,
+  threads: Int = 0,
+  /** Extra session settings, e.g. an execution provider (NNAPI, XNNPACK); the default runs on the CPU. */
+  private val configure: OrtSession.SessionOptions.() -> Unit = {},
+) : AutoCloseable {
   companion object {
     const val LINE_HEIGHT = 48  // used when a model does not say which line height it reads
     const val BATCH_PIXELS = 64 * 1024
@@ -49,6 +55,7 @@ class KetabOcr(reader: ByteArray, lines: ByteArray?, threads: Int = 0) : AutoClo
   private fun options(threads: Int) = OrtSession.SessionOptions().apply {
     setSessionLogLevel(OrtLoggingLevel.ORT_LOGGING_LEVEL_ERROR)
     if (threads > 0) setIntraOpNumThreads(threads)
+    configure()
   }
 
   fun read(bitmap: Bitmap, crop: Boolean = true, split: Boolean = true): Recognition =

@@ -9,6 +9,8 @@ android {
   namespace = "io.github.saeidh.ketab.core"
   compileSdk = libs.versions.compileSdk.get().toInt()
   buildToolsVersion = libs.versions.buildTools.get()
+  // `-PtestBuildType=release` runs the device tests (e.g. Benchmark) with optimized, non-debuggable code
+  testBuildType = providers.gradleProperty("testBuildType").getOrElse("debug")
 
   defaultConfig {
     minSdk = libs.versions.minSdk.get().toInt()
