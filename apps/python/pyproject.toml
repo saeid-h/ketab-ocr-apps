@@ -1,0 +1,21 @@
+# Development only: the app itself is one file with its dependencies in its PEP 723 header (ADR 0003).
+# Tests: `uv run --project apps/python pytest apps/python/tests` (models from `uv run scripts/fetch_models.py`).
+[project]
+name = "ketab-gui-dev"
+version = "0.1.0"
+requires-python = ">=3.10"
+dependencies = ["ketab-ocr==1.6.1", "PySide6>=6.8"]  # the same as ketab_gui.py's header (a test checks)
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.8"]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM"]
+ignore = ["E501"]  # long text strings; the formatter keeps code within 120

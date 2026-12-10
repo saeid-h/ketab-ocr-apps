@@ -11,7 +11,7 @@ Each phase is a GitHub milestone; its parts are issues.
 | 1b | Android | page mode: a whole page in reading order (columns, footnotes) | ✅ `android-v0.1.0` ("Read page": the book rules without the layout model; book mode uses the layout model too) |
 | 1c | Android | book mode: PDF books → EPUB, Word, Markdown, text, searchable PDF (the user picks which) | ✅ `android-v0.1.0` |
 | 2 | Windows | WinUI 3 app (C#/.NET + ONNX Runtime + OpenCvSharp): image, page and book mode; `.exe` release | planned |
-| 3 | Python | one-file PySide6 app run with `uv run`, on top of the `ketab-ocr` package; all modes | planned |
+| 3 | Python | one-file PySide6 app run with `uv run`, on top of the `ketab-ocr` package; all modes | built, in testing (`python-v0.1.0` after review) |
 | 4 | macOS | SwiftUI app with the Core ML models; `.dmg` release | planned |
 | 5 | iOS | SwiftUI app with the Core ML models; TestFlight / `.ipa` | planned |
 
