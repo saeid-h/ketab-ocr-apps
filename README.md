@@ -29,7 +29,7 @@ iPhone app.
 |---|---|---|---|
 | **Android** 9+ | ✅ 0.1: photos, screenshots and PDF pages; whole PDF books to searchable PDF, Word, EPUB, Markdown and text | [APK](https://github.com/saeid-h/ketab-ocr-apps/releases?q=android) | [English](docs/manuals/android/en.md) · [فارسی](docs/manuals/android/fa.md) |
 | **Windows** 10/11 | 🔜 Phase 2 | – | – |
-| **Python** (Windows, macOS, Linux) | 🧪 0.1 in testing: images, screenshots and PDF pages; whole PDF books to searchable PDF, Word, EPUB, Markdown and HTML | `uv run ketab_gui.py` ([apps/python](apps/python/)) | [English](docs/manuals/python/en.md) · [فارسی](docs/manuals/python/fa.md) |
+| **Python** (Windows, macOS, Linux) | ✅ 0.1: images, screenshots and PDF pages; whole PDF books to searchable PDF, Word, EPUB, Markdown and HTML | [`ketab_gui.py`](https://github.com/saeid-h/ketab-ocr-apps/releases?q=python), run with `uv run` | [English](docs/manuals/python/en.md) · [فارسی](docs/manuals/python/fa.md) |
 | **macOS** | 🔜 Phase 4 | – | – |
 | **iPhone / iPad** | 🔜 Phase 5 | – | – |
 

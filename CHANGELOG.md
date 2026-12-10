@@ -31,7 +31,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## Python
 
-### [0.1.0] – unreleased
+### [0.1.0] – 2026-12-10
 
 - First release: one file, `ketab_gui.py`, run with `uv run` on Windows, macOS and Linux. It runs the ketab-ocr
   1.6.1 package itself (no port), so it reads exactly as the reference does.
