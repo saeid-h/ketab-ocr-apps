@@ -1,0 +1,51 @@
+ketab-apps
+Copyright (c) 2026 saeid-h and the ketab-apps contributors
+Licensed under the MIT License (see LICENSE), except for the parts listed below.
+
+===============================================================================
+Ketab OCR (models and code)
+Copyright (c) Nima Akbarzadeh (@iw4p)
+https://github.com/iw4p/ketab-ocr  ·  https://huggingface.co/iw4p/ketab-ocr
+Licensed under the Apache License, Version 2.0 (LICENSES/Apache-2.0.txt)
+===============================================================================
+
+This repository and the apps built from it use Ketab OCR in these ways:
+
+1. upstream/ketab-ocr is a git submodule of the original repository, unmodified.
+
+2. The apps bundle Ketab OCR model files, unmodified, downloaded from the
+   Hugging Face repository iw4p/ketab-ocr at the revision pinned in
+   models/models.lock.json:
+     models/v9.onnx    the Ketab OCR text-line reader
+     book/lines.onnx   PaddleOCR PP-OCRv5 mobile text detector (Apache-2.0,
+                       PaddlePaddle Authors), as exported by Ketab OCR
+
+3. These files are ports of Ketab OCR source code to other languages. They are
+   modified versions (translated from Python) and stay under Apache-2.0; each
+   carries a header naming the file it was derived from:
+     apps/android/ocr-core/src/main/kotlin/io/github/saeidh/ketab/core/Bidi.kt
+     apps/android/ocr-core/src/main/kotlin/io/github/saeidh/ketab/core/Ctc.kt
+     apps/android/ocr-core/src/main/kotlin/io/github/saeidh/ketab/core/KetabOcr.kt
+     apps/android/ocr-core/src/main/kotlin/io/github/saeidh/ketab/core/LineFinder.kt
+     apps/android/ocr-core/src/main/kotlin/io/github/saeidh/ketab/core/Lines.kt
+     apps/android/ocr-core/src/main/kotlin/io/github/saeidh/ketab/core/Preprocess.kt
+   LineFinder.kt also follows Clipper's ClipperOffset (Angus Johnson, Boost
+   Software License 1.0) for the polygon offset pyclipper performs.
+
+4. Sample images copied from Ketab OCR (Apache-2.0):
+     samples/lines/upstream_line.png, upstream_line_numbers.png  (tests/data/)
+     samples/lines/upstream_example_1.png .. _3.png              (assets/)
+
+===============================================================================
+Other third-party material
+===============================================================================
+
+- Samples from the newspaper Kaveh, new series, year 2, no. 11 (Berlin, 1921),
+  public domain, from Wikimedia Commons: samples/pages/, samples/pdf/ and
+  samples/lines/real_kaveh_*.png (see samples/MANIFEST.md).
+- The synthetic samples (samples/lines/synth_*.png) were rendered by this
+  project with the fonts Vazirmatn (SIL Open Font License 1.1, the Vazirmatn
+  Project Authors) and Noto Naskh Arabic (SIL OFL 1.1, the Noto Project
+  Authors). The fonts are downloaded, not redistributed.
+- The Android app links ONNX Runtime (MIT, Microsoft), OpenCV (Apache-2.0),
+  AndroidX and Jetpack Compose (Apache-2.0, Google).

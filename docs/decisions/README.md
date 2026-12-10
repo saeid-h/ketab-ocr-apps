@@ -1,0 +1,12 @@
+# Decisions (ADRs)
+
+Short records of choices that shaped the project: the context, the decision and its consequences. Add one with the
+next number when a choice would surprise a new contributor; never rewrite an accepted record, supersede it.
+
+| # | decision |
+|---|---|
+| [0001](0001-native-app-per-platform.md) | a native app per platform, sharing a tested contract instead of code |
+| [0002](0002-pinned-bundled-models.md) | models pinned to one Hub revision and bundled in the apps |
+| [0003](0003-python-app-single-file-uv.md) | the Python app is one file run with uv, on the ketab-ocr package |
+| [0004](0004-mit-license-with-apache-parts.md) | MIT for our code, Apache-2.0 kept for Ketab OCR's parts |
+| [0005](0005-opencv-for-ports.md) | ports use OpenCV, the same version as the reference |

@@ -1,0 +1,97 @@
+# Ketab OCR apps – Persian OCR on every device
+
+[![Android release](https://img.shields.io/github/v/release/saeid-h/ketab-apps?filter=android-*&label=android)](https://github.com/saeid-h/ketab-apps/releases?q=android)
+[![Android CI](https://github.com/saeid-h/ketab-apps/actions/workflows/android.yml/badge.svg)](https://github.com/saeid-h/ketab-apps/actions/workflows/android.yml)
+[![Samples CI](https://github.com/saeid-h/ketab-apps/actions/workflows/samples.yml/badge.svg)](https://github.com/saeid-h/ketab-apps/actions/workflows/samples.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![Ketab OCR](https://img.shields.io/badge/built%20on-Ketab%20OCR-brightgreen)](https://github.com/iw4p/ketab-ocr)
+[![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97-models-yellow)](https://huggingface.co/iw4p/ketab-ocr)
+
+> **Built on [Ketab OCR](https://github.com/iw4p/ketab-ocr) by Nima Akbarzadeh ([@iw4p](https://github.com/iw4p)).**
+> The models, the accuracy and the hard work of reading Persian as it is printed are his: these apps only bring
+> them to phones and desktops. Read his article
+> [*I Solved Persian OCR (Here’s the Proof)*](https://iw4p.medium.com/i-solved-persian-ocr-heres-the-proof-76aa1c1841b7),
+> the [models and benchmarks](https://huggingface.co/iw4p/ketab-ocr), and star [the original project](https://github.com/iw4p/ketab-ocr). Thank you, Nima. 🙏
+
+**Read printed Persian text from photos, screenshots and scans, on your own device, offline.** One collection of
+apps, one model, one set of tests: an Android app, a Windows app, a desktop Python app for any OS, a Mac app and an
+iPhone app.
+
+- **On the device:** the 5.6 M-parameter Ketab OCR reader runs on the phone or laptop CPU. Images and text never
+  leave it; the Android app has no internet permission.
+- **As printed:** half-spaces, vowel marks, digits and English words inside Persian come out as the page prints them.
+- **The same everywhere:** every app is tested step by step against the Python reference on the same
+  [samples](samples/MANIFEST.md), so a photo reads the same on every platform.
+
+## Apps
+
+| platform | status | download | manual |
+|---|---|---|---|
+| **Android** 9+ | ✅ 0.1: photos, screenshots and shared images, line by line | [APK](https://github.com/saeid-h/ketab-apps/releases?q=android) | [English](docs/manuals/android/en.md) · [فارسی](docs/manuals/android/fa.md) |
+| **Windows** 10/11 | 🔜 Phase 2 | – | – |
+| **Python** (Windows, macOS, Linux) | 🔜 Phase 3 | – | – |
+| **macOS** | 🔜 Phase 4 | – | – |
+| **iPhone / iPad** | 🔜 Phase 5 | – | – |
+
+Every app reads images in this first version; whole pages and PDF books (EPUB, Word, searchable PDF) follow, as the
+[roadmap](ROADMAP.md) shows.
+
+### Android
+
+Download `ketab-ocr-android-<version>-arm64-v8a.apk` from the [latest Android release](https://github.com/saeid-h/ketab-apps/releases?q=android)
+and open it on the phone (allow *install unknown apps* for your browser or file manager once).
+Then: **Choose image** or **Take photo** → drag over the text → **Read** → copy or share. You can also share an image
+to *Ketab OCR* from the gallery or any chat app.
+
+<p align="center">
+  <img src="docs/manuals/android/images/en/04-result.png" width="260" alt="Ketab OCR on Android: a scanned paragraph and the text read from it">
+  &nbsp;
+  <img src="docs/manuals/android/images/fa/04-result.png" width="260" alt="کتاب OCR روی اندروید با رابط فارسی">
+</p>
+
+## How it works
+
+```
+image ──► gray, contrast evened out ──► line finder (PP-OCRv5 DBNet) ──► one crop per line ──► Ketab OCR reader ──► text
+              (OpenCV, as in ketab-ocr)       book/lines.onnx                (ketab-ocr's rules)      models/v9.onnx (CTC)    (bidi order)
+```
+
+| part | what | where |
+|---|---|---|
+| models | Ketab OCR reader `v9` and the line finder, pinned to one Hugging Face revision and bundled in each app | [models/models.lock.json](models/models.lock.json) |
+| reference | the [`ketab-ocr`](https://pypi.org/project/ketab-ocr/) Python package and its source as a submodule | [upstream/ketab-ocr](upstream/) |
+| ports | the pre- and post-processing of `ketab-ocr`, rewritten for each platform, step for step | [docs/pipeline-spec.md](docs/pipeline-spec.md) |
+| tests | shared samples and the reference's output at every step; each app must match | [docs/testing.md](docs/testing.md) |
+
+## Accuracy
+
+The reader is Ketab OCR's; its accuracy is measured and published by its author on the
+[model page](https://huggingface.co/iw4p/ketab-ocr#benchmarks) (for example 0.68% character error on scanned books,
+on a laptop CPU). What these apps add is checked here: on our [16 samples](samples/MANIFEST.md) the Android port reads
+exactly what the Python reference reads, at every step (contrast, line boxes, crops and text), and the reference
+reads all 13 samples with a known text without a single wrong character.
+
+## Repository
+
+```
+apps/android   apps/windows   apps/python   apps/macos   apps/ios     one folder per app, built in this order
+upstream/ketab-ocr                                                    the original project (git submodule)
+models/        the pinned model files (downloaded into models/.cache)
+samples/       shared test images, ground truth and the reference's golden outputs
+scripts/       fetch_models.py · make_golden.py · bump_upstream.py · render_synthetic.swift
+docs/          architecture, porting spec, testing, releasing, decisions and the user manuals
+```
+
+```bash
+git clone --recurse-submodules https://github.com/saeid-h/ketab-apps && cd ketab-apps
+uv run scripts/fetch_models.py           # the pinned models, sha256-checked
+uv run scripts/make_golden.py            # the Python reference on samples/ (optional: the results are committed)
+cd apps/android && ./gradlew assembleDebug
+```
+
+Start with [docs/README.md](docs/README.md); to help, read [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+The apps and the code written for them: [MIT](LICENSE). Ketab OCR's models and the files ported from its code stay
+under [Apache-2.0](LICENSES/Apache-2.0.txt), as listed in [NOTICE](NOTICE); see [docs/credits.md](docs/credits.md).

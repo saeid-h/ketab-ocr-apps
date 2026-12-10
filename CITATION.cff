@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: >-
+  The OCR in these apps is Ketab OCR. If you use it in research, please cite Ketab OCR
+  (the preferred citation below); cite ketab-apps only for the apps themselves.
+title: "ketab-apps: Ketab OCR apps for Android, Windows, macOS, iOS and desktop Python"
+type: software
+license: MIT
+repository-code: "https://github.com/saeid-h/ketab-apps"
+authors:
+  - alias: saeid-h
+preferred-citation:
+  type: software
+  title: "Ketab OCR: Persian OCR for printed books"
+  authors:
+    - given-names: Nima
+      family-names: Akbarzadeh
+      alias: iw4p
+  license: Apache-2.0
+  repository-code: "https://github.com/iw4p/ketab-ocr"
+  url: "https://huggingface.co/iw4p/ketab-ocr"

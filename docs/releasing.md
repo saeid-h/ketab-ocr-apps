@@ -1,0 +1,60 @@
+# Releasing
+
+## Versions and tags
+
+Every app has its own [semantic version](https://semver.org/) and tag prefix; a tag starts that app's release
+workflow, which builds the files and attaches them to a GitHub Release.
+
+| app | tag | release files | workflow |
+|---|---|---|---|
+| Android | `android-v0.1.0` | `ketab-ocr-android-<v>-arm64-v8a.apk`, `-armeabi-v7a.apk`, `-x86_64.apk`, `SHA256SUMS.txt`, the manuals | `.github/workflows/android-release.yml` |
+| Windows | `windows-v…` | `.exe` installer / portable `.zip` | Phase 2 |
+| Python | `python-v…` | `ketab_gui.py` | Phase 3 |
+| macOS | `macos-v…` | `.dmg` | Phase 4 |
+| iOS | `ios-v…` | TestFlight / `.ipa` | Phase 5 |
+
+Release notes name the ketab-ocr release and model revision used and thank Ketab OCR's author.
+
+## Android release, step by step
+
+1. On `main`, with CI green: set `versionCode` (+1) and `versionName` in `apps/android/app/build.gradle.kts`; move the
+   `CHANGELOG.md` entry from *unreleased* to the date.
+2. Update the manual's screenshots if the UI changed (see below).
+3. Commit (`chore(android): release 0.1.0`), then tag and push:
+   ```bash
+   git tag android-v0.1.0 && git push origin android-v0.1.0
+   ```
+4. The workflow fetches the models, runs the unit tests, builds the signed release APKs and publishes the release.
+   Check the release page, install the arm64 APK on a phone, read a sample.
+
+### Signing
+
+Android only installs updates signed with the same key, so the release key must never change or leak:
+
+- It lives **outside the repository** (`*.jks` and `*.keystore` are git-ignored), with a backup in a password manager.
+- GitHub Actions gets it through repository secrets: `ANDROID_KEYSTORE_BASE64` (the keystore file, base64),
+  `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`. The workflow decodes the keystore and
+  passes it to Gradle as `KETAB_KEYSTORE`, `KETAB_KEYSTORE_PASSWORD`, `KETAB_KEY_ALIAS`, `KETAB_KEY_PASSWORD`.
+- Without these secrets the workflow fails instead of publishing unsigned APKs.
+
+Creating the key once (keep the passwords):
+
+```bash
+keytool -genkeypair -v -keystore ketab-release.jks -alias ketab -keyalg RSA -keysize 4096 -validity 10000
+base64 -i ketab-release.jks | gh secret set ANDROID_KEYSTORE_BASE64
+gh secret set ANDROID_KEYSTORE_PASSWORD; gh secret set ANDROID_KEY_ALIAS; gh secret set ANDROID_KEY_PASSWORD
+```
+
+## Manual screenshots
+
+Each app's manual (`docs/manuals/<app>/en.md`, `fa.md`) shows the app in English and in Farsi. For Android, use an
+emulator (clean status bar) and the samples:
+
+```bash
+adb shell settings put global sysui_demo_allowed 1
+adb shell am broadcast -a com.android.systemui.demo -e command enter
+adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1000
+adb exec-out screencap -p > docs/manuals/android/images/en/01-home.png
+```
+
+Keep the file names the manuals use; replace both languages together.

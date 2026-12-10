@@ -1,0 +1,41 @@
+# models and fonts downloaded by scripts/ (pinned in models/models.lock.json)
+models/.cache/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+dist/
+build/
+
+# Android / Gradle
+apps/android/.gradle/
+apps/android/.kotlin/
+apps/android/**/build/
+apps/android/local.properties
+apps/android/captures/
+*.keystore
+*.jks
+
+# .NET (Windows app)
+apps/windows/**/bin/
+apps/windows/**/obj/
+apps/windows/**/AppPackages/
+*.user
+
+# Xcode (macOS / iOS apps)
+apps/macos/**/xcuserdata/
+apps/ios/**/xcuserdata/
+DerivedData/
+
+# editors and OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# local agent notes
+my-docs/

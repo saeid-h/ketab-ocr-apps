@@ -1,0 +1,3 @@
+[submodule "upstream/ketab-ocr"]
+	path = upstream/ketab-ocr
+	url = https://github.com/iw4p/ketab-ocr

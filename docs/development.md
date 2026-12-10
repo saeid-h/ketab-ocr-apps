@@ -1,0 +1,58 @@
+# Development
+
+## Everyone
+
+```bash
+git clone --recurse-submodules https://github.com/saeid-h/ketab-apps && cd ketab-apps
+uv run scripts/fetch_models.py
+```
+
+[uv](https://docs.astral.sh/uv/) runs every Python script with its own pinned dependencies (PEP 723 headers): no
+virtual environment to set up, nothing installed globally. Forgot `--recurse-submodules`? Run
+`git submodule update --init`.
+
+## Android (`apps/android`)
+
+Needs JDK 17 or 21, the Android SDK (platform 36, build-tools 36.0.0) — Android Studio brings both — and the models.
+
+```bash
+cd apps/android
+./gradlew :ocr-core:testDebugUnitTest             # JVM unit tests
+./gradlew :ocr-core:connectedDebugAndroidTest     # golden tests on a connected phone or emulator
+./gradlew :app:assembleDebug                      # app/build/outputs/apk/debug/app-arm64-v8a-debug.apk
+./gradlew :app:installDebug                       # build and install on the connected device
+```
+
+Open `apps/android` (not the repository root) in Android Studio. Set `sdk.dir` in `apps/android/local.properties` or
+`ANDROID_HOME` if Gradle cannot find the SDK.
+
+| file | what |
+|---|---|
+| `gradle/libs.versions.toml` | all versions; keep `onnxruntime` and `opencv` equal to the reference's (`scripts/make_golden.py.lock`) |
+| `ocr-core/src/main/.../core/` | the pipeline port (see [pipeline-spec.md](pipeline-spec.md)) |
+| `app/src/main/.../ui/` | Compose screens: `KetabApp` (home, results), `ImageSelector`, `InfoScreens` (Help, About) |
+| `app/src/main/res/values*/strings.xml` | English and Farsi texts; add every new string to both |
+
+Tips: the Farsi UI is tested with the language button in the app bar (it uses AndroidX per-app languages), or with
+`adb shell cmd locale set-app-locales io.github.saeidh.ketab --locales fa`. To put the samples in the photo picker:
+
+```bash
+for f in samples/lines/*.png samples/pages/*.jpg; do
+  adb push "$f" /sdcard/Pictures/KetabSamples/
+  adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE \
+    -d "file:///sdcard/Pictures/KetabSamples/$(basename "$f")"
+done
+```
+
+Test the share target from a real app (Photos, Files). A `SEND` intent started with `adb shell am start` doesn't
+carry the read grant for the image, so the app shows "This image could not be opened".
+
+## Synthetic samples
+
+`swift scripts/render_synthetic.swift` (macOS, uses Core Text for Persian shaping) re-renders `samples/lines/synth_*`
+from `samples/synthetic.json`. The PNGs are committed; other platforms never need this.
+
+## Windows, Python, macOS, iOS
+
+Set-up notes arrive with each app ([ROADMAP](../ROADMAP.md)): .NET 9 SDK and Windows App SDK for Windows; only uv for
+Python; Xcode for macOS and iOS.

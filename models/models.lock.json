@@ -1,0 +1,16 @@
+{
+  "hf_repo": "iw4p/ketab-ocr",
+  "revision": "be242846e44186d500231c10f3ec3f9a5e43c535",
+  "upstream_tag": "v1.6.1",
+  "pypi": "ketab-ocr==1.6.1",
+  "files": {
+    "models/v9.onnx": {
+      "size": 23339549,
+      "sha256": "7c40152be091cc055e9c01dbf24eefb0fc5444da3c31b6778a3c23bb91c6539c"
+    },
+    "book/lines.onnx": {
+      "size": 4826590,
+      "sha256": "6e58ad7b36ebe196f8dfabc26bb5a47e2dde247d8aba0c084149a00ef67af85e"
+    }
+  }
+}

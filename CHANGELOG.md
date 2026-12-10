@@ -1,0 +1,20 @@
+# Changelog
+
+Each app has its own versions and tags (`android-v0.1.0`, `windows-v…`, `python-v…`, `macos-v…`, `ios-v…`).
+The format follows [Keep a Changelog](https://keepachangelog.com/).
+
+## Android
+
+### [0.1.0] – unreleased
+
+- First release: read printed Persian text from a photo, a screenshot or an image shared from another app.
+- Drag over the image to choose the lines to read; copy or share the text.
+- The line finder separates lines whose ink touches; light text on dark backgrounds and uneven light are handled.
+- English and Farsi interface, Help and About screens with credits to Ketab OCR.
+- Ketab OCR reader `v9` and the PP-OCRv5 line finder (ketab-ocr 1.6.1), bundled: works offline.
+
+## Repository
+
+### 2026-12-09
+
+- Repository set up: ketab-ocr v1.6.1 as a submodule, pinned models, shared samples with golden outputs, docs and CI.
