@@ -7,9 +7,9 @@ Each phase is a GitHub milestone; its parts are issues.
 | phase | app | scope | status |
 |---|---|---|---|
 | 0 | all | repository, submodule, pinned models, samples and golden outputs, docs, CI | ✅ done |
-| 1a | Android | image OCR: lines and paragraphs, line finder, crop selection, share sheet, camera, English/Farsi UI | 🚧 `android-v0.1.0` in progress |
-| 1b | Android | page mode: a whole page in reading order (layout regions, columns, footnotes) | 🚧 in progress |
-| 1c | Android | book mode: PDF and page images → EPUB, Word, Markdown, searchable PDF (the user picks which) | 🚧 in progress |
+| 1a | Android | image OCR: lines and paragraphs, line finder, crop selection, share sheet, camera, English/Farsi UI | ✅ `android-v0.1.0` |
+| 1b | Android | page mode: a whole page in reading order (columns, footnotes) | ✅ `android-v0.1.0` ("Read page": the book rules without the layout model; book mode uses the layout model too) |
+| 1c | Android | book mode: PDF books → EPUB, Word, Markdown, text, searchable PDF (the user picks which) | ✅ `android-v0.1.0` |
 | 2 | Windows | WinUI 3 app (C#/.NET + ONNX Runtime + OpenCvSharp): image, page and book mode; `.exe` release | planned |
 | 3 | Python | one-file PySide6 app run with `uv run`, on top of the `ketab-ocr` package; all modes | planned |
 | 4 | macOS | SwiftUI app with the Core ML models; `.dmg` release | planned |

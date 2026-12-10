@@ -1,8 +1,8 @@
 # Ketab OCR apps – Persian OCR on every device
 
-[![Android release](https://img.shields.io/github/v/release/saeid-h/ketab-apps?filter=android-*&label=android)](https://github.com/saeid-h/ketab-apps/releases?q=android)
-[![Android CI](https://github.com/saeid-h/ketab-apps/actions/workflows/android.yml/badge.svg)](https://github.com/saeid-h/ketab-apps/actions/workflows/android.yml)
-[![Samples CI](https://github.com/saeid-h/ketab-apps/actions/workflows/samples.yml/badge.svg)](https://github.com/saeid-h/ketab-apps/actions/workflows/samples.yml)
+[![Android release](https://img.shields.io/github/v/release/saeid-h/ketab-ocr-apps?filter=android-*&label=android)](https://github.com/saeid-h/ketab-ocr-apps/releases?q=android)
+[![Android CI](https://github.com/saeid-h/ketab-ocr-apps/actions/workflows/android.yml/badge.svg)](https://github.com/saeid-h/ketab-ocr-apps/actions/workflows/android.yml)
+[![Samples CI](https://github.com/saeid-h/ketab-ocr-apps/actions/workflows/samples.yml/badge.svg)](https://github.com/saeid-h/ketab-ocr-apps/actions/workflows/samples.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![Ketab OCR](https://img.shields.io/badge/built%20on-Ketab%20OCR-brightgreen)](https://github.com/iw4p/ketab-ocr)
 [![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97-models-yellow)](https://huggingface.co/iw4p/ketab-ocr)
@@ -13,12 +13,12 @@
 > [*I Solved Persian OCR (Here’s the Proof)*](https://iw4p.medium.com/i-solved-persian-ocr-heres-the-proof-76aa1c1841b7),
 > the [models and benchmarks](https://huggingface.co/iw4p/ketab-ocr), and star [the original project](https://github.com/iw4p/ketab-ocr). Thank you, Nima. 🙏
 
-**Read printed Persian text from photos, screenshots and scans, on your own device, offline.** One collection of
+**Read printed Persian text from photos, screenshots and scans, and turn whole PDF books into searchable PDF, Word and EPUB, on your own device.** One collection of
 apps, one model, one set of tests: an Android app, a Windows app, a desktop Python app for any OS, a Mac app and an
 iPhone app.
 
-- **On the device:** the 5.6 M-parameter Ketab OCR reader runs on the phone or laptop CPU. Images and text never
-  leave it; the Android app has no internet permission.
+- **On the device:** the 5.6 M-parameter Ketab OCR reader runs on the phone or laptop CPU. Images, books and text
+  never leave it; the Android app uses the internet only to download the book models, when you ask.
 - **As printed:** half-spaces, vowel marks, digits and English words inside Persian come out as the page prints them.
 - **The same everywhere:** every app is tested step by step against the Python reference on the same
   [samples](samples/MANIFEST.md), so a photo reads the same on every platform.
@@ -27,26 +27,26 @@ iPhone app.
 
 | platform | status | download | manual |
 |---|---|---|---|
-| **Android** 9+ | ✅ 0.1: photos, screenshots and shared images, line by line | [APK](https://github.com/saeid-h/ketab-apps/releases?q=android) | [English](docs/manuals/android/en.md) · [فارسی](docs/manuals/android/fa.md) |
+| **Android** 9+ | ✅ 0.1: photos, screenshots and PDF pages; whole PDF books to searchable PDF, Word, EPUB, Markdown and text | [APK](https://github.com/saeid-h/ketab-ocr-apps/releases?q=android) | [English](docs/manuals/android/en.md) · [فارسی](docs/manuals/android/fa.md) |
 | **Windows** 10/11 | 🔜 Phase 2 | – | – |
 | **Python** (Windows, macOS, Linux) | 🔜 Phase 3 | – | – |
 | **macOS** | 🔜 Phase 4 | – | – |
 | **iPhone / iPad** | 🔜 Phase 5 | – | – |
 
-Every app reads images in this first version; whole pages and PDF books (EPUB, Word, searchable PDF) follow, as the
-[roadmap](ROADMAP.md) shows.
+The other apps follow, each with image reading and book conversion, as the [roadmap](ROADMAP.md) shows.
 
 ### Android
 
-Download `ketab-ocr-android-<version>-arm64-v8a.apk` from the [latest Android release](https://github.com/saeid-h/ketab-apps/releases?q=android)
+Download `ketab-ocr-android-<version>-arm64-v8a.apk` from the [latest Android release](https://github.com/saeid-h/ketab-ocr-apps/releases?q=android)
 and open it on the phone (allow *install unknown apps* for your browser or file manager once).
-Then: **Choose image** or **Take photo** → drag over the text → **Read** → copy or share. You can also share an image
-to *Ketab OCR* from the gallery or any chat app.
+Then: **Choose image**, **Take photo** or **Open PDF** → drag over the text → **Read selection** → copy, share or save.
+You can also share an image or PDF to *Ketab OCR* from the gallery or any chat app. To convert a book, open the
+**Books** tab, download the book models once (195 MB) and choose a PDF.
 
 <p align="center">
-  <img src="docs/manuals/android/images/en/04-result.png" width="260" alt="Ketab OCR on Android: a scanned paragraph and the text read from it">
+  <img src="docs/manuals/android/images/en/03-result.png" width="260" alt="Ketab OCR on Android: a scanned paragraph and the text read from it">
   &nbsp;
-  <img src="docs/manuals/android/images/fa/04-result.png" width="260" alt="کتاب OCR روی اندروید با رابط فارسی">
+  <img src="docs/manuals/android/images/fa/09-done.png" width="260" alt="کتاب OCR روی اندروید: کتابی تبدیل‌شده در رابط فارسی">
 </p>
 
 ## How it works
@@ -58,7 +58,7 @@ image ──► gray, contrast evened out ──► line finder (PP-OCRv5 DBNet)
 
 | part | what | where |
 |---|---|---|
-| models | Ketab OCR reader `v9` and the line finder, pinned to one Hugging Face revision and bundled in each app | [models/models.lock.json](models/models.lock.json) |
+| models | Ketab OCR reader `v9` and the line finder, bundled in each app; the book models (layout, couplets, English lines, tables) as a download; all pinned to one Hugging Face revision | [models/models.lock.json](models/models.lock.json) |
 | reference | the [`ketab-ocr`](https://pypi.org/project/ketab-ocr/) Python package and its source as a submodule | [upstream/ketab-ocr](upstream/) |
 | ports | the pre- and post-processing of `ketab-ocr`, rewritten for each platform, step for step | [docs/pipeline-spec.md](docs/pipeline-spec.md) |
 | tests | shared samples and the reference's output at every step; each app must match | [docs/testing.md](docs/testing.md) |
@@ -83,7 +83,7 @@ docs/          architecture, porting spec, testing, releasing, decisions and the
 ```
 
 ```bash
-git clone --recurse-submodules https://github.com/saeid-h/ketab-apps && cd ketab-apps
+git clone --recurse-submodules https://github.com/saeid-h/ketab-ocr-apps && cd ketab-ocr-apps
 uv run scripts/fetch_models.py           # the pinned models, sha256-checked
 uv run scripts/make_golden.py            # the Python reference on samples/ (optional: the results are committed)
 cd apps/android && ./gradlew assembleDebug
