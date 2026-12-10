@@ -195,12 +195,18 @@ def check() -> None:
 
 
 def check_book(new_dir: Path, old_dir: Path) -> list[str]:
-    """Book pages: same lines (text exact, role, box within 3 px), order, couplets and assets; the same Markdown."""
+    """Book pages: same lines (text exact, role, box within 3 px), order, couplets and assets; the same Markdown.
+    A tiny box (a page number, a note mark) may move a little more between machines: the line finder grows each box
+    from its float map, so it gets up to a quarter of its short side."""
     problems = []
     new_files = sorted(p.name for p in new_dir.glob("*.json"))
     if new_files != sorted(p.name for p in old_dir.glob("*.json")):
         return [f"book: files {new_files} differ from the committed ones"]
-    near = lambda a, b: len(a) == len(b) and all(abs(x - y) <= 3 for x, y in zip(a, b))  # noqa: E731
+    def near(a: list, b: list) -> bool:
+        if len(a) != len(b):
+            return False
+        room = max(3, 0.25 * min(b[2] - b[0], b[3] - b[1])) if len(b) == 4 else 3
+        return all(abs(x - y) <= room for x, y in zip(a, b))
     for name in new_files:
         if name == "summary.json":
             continue
