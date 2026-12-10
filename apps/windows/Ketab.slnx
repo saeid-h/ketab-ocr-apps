@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Ketab.Core/Ketab.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Ketab.Core.Tests/Ketab.Core.Tests.csproj" />
+  </Folder>
+</Solution>
