@@ -10,6 +10,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/).
 - First release: read printed Persian text from a photo, a screenshot or an image shared from another app.
 - Drag over the image to choose the lines to read; copy or share the text.
 - Open a PDF and read it one page at a time: move between pages, then select and read as with a photo.
+- Share an image or PDF to the app, or open it with the app ("Open with") from a file manager or PDF reader.
 - A whole page reads about four times faster (the paper-shading estimate was computed twice, with a slow filter).
 - The line finder separates lines whose ink touches; light text on dark backgrounds and uneven light are handled.
 - Farsi and English interface (Farsi by default), Help and About screens with credits to Ketab OCR.

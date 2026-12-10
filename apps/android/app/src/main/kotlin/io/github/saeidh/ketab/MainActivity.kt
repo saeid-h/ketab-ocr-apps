@@ -38,9 +38,11 @@ class MainActivity : AppCompatActivity() {
     handleShare(intent)
   }
 
-  /** An image shared to the app from another app ("Share" → Ketab OCR) opens straight away. */
+  /** An image or PDF shared to the app ("Share" → Ketab OCR) or opened with it ("Open with") opens straight away. */
   private fun handleShare(intent: Intent?) {
-    if (intent?.action != Intent.ACTION_SEND) return
-    IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java)?.let(model::open)
+    when (intent?.action) {
+      Intent.ACTION_SEND -> IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java)?.let(model::open)
+      Intent.ACTION_VIEW -> intent.data?.let(model::open)
+    }
   }
 }

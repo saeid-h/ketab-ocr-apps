@@ -76,14 +76,30 @@ class OcrViewModel(app: Application) : AndroidViewModel(app) {
 
   /** Opens an image, or a PDF (by its type) at its first page. */
   fun open(uri: Uri) {
-    if (getApplication<Application>().contentResolver.getType(uri) == "application/pdf") return openPdf(uri)
     viewModelScope.launch {
+      if (withContext(Dispatchers.IO) { isPdf(uri) }) return@launch openPdf(uri)
       closePdf()
       val bitmap = withContext(Dispatchers.IO) { decode(uri) }
       _state.update {
         if (bitmap == null) it.copy(error = R.string.error_open)
         else UiState(image = bitmap)
       }
+    }
+  }
+
+  /** A PDF by its declared type or, as some apps declare none or a generic one, by its "%PDF" header. */
+  private fun isPdf(uri: Uri): Boolean {
+    val resolver = getApplication<Application>().contentResolver
+    if (resolver.getType(uri) == "application/pdf") return true
+    return try {
+      val head = ByteArray(1024)
+      var n = 0
+      resolver.openInputStream(uri)?.use { s ->
+        while (n < head.size) n += s.read(head, n, head.size - n).takeIf { it > 0 } ?: break
+      } ?: return false
+      String(head, 0, n, Charsets.ISO_8859_1).contains("%PDF-")  // the header may follow a few bytes of junk
+    } catch (e: Exception) {
+      false
     }
   }
 

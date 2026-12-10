@@ -25,6 +25,14 @@
         <data android:mimeType="image/*" />
         <data android:mimeType="application/pdf" />
       </intent-filter>
+      <!-- "Open with" Ketab OCR from a file manager or PDF reader -->
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <data android:scheme="content" />
+        <data android:mimeType="image/*" />
+        <data android:mimeType="application/pdf" />
+      </intent-filter>
     </activity>
 
     <!-- Camera photos are written here before they are read -->
