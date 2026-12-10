@@ -1,0 +1,29 @@
+name: Bug
+description: Something does not work (crash, wrong screen, cannot install …)
+labels: [bug]
+body:
+  - type: dropdown
+    id: app
+    attributes:
+      label: App
+      options: [Android, Windows, Python, macOS, iOS, Repository / scripts / docs]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: App version and device
+      description: e.g. "Android app 0.1.0 on a Pixel 8, Android 16"
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what you expected
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. …\n2. …"

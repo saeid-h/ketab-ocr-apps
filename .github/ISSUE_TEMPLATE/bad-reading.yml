@@ -1,0 +1,43 @@
+name: Wrong text (bad reading)
+description: The app read a printed line wrong
+labels: [reading]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you! Wrong readings are the most useful reports: they show where the app or the model can do better.
+        If the same image also reads wrong with the Python package (`pip install ketab-ocr`), it is the model's;
+        we pass those on to [ketab-ocr](https://github.com/iw4p/ketab-ocr).
+  - type: dropdown
+    id: app
+    attributes:
+      label: App
+      options: [Android, Windows, Python, macOS, iOS]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: App version
+      description: On the About screen, e.g. "App 0.1.0 · reader v9 · ketab-ocr v1.6.1"
+    validations:
+      required: true
+  - type: textarea
+    id: image
+    attributes:
+      label: The image
+      description: Attach the image (or the part you selected). Only share images you are allowed to share.
+    validations:
+      required: true
+  - type: textarea
+    id: got
+    attributes:
+      label: Text the app gave
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: The correct text
+      render: text

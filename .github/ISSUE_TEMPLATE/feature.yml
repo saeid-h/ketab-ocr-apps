@@ -1,0 +1,16 @@
+name: Idea or feature request
+description: Suggest something new
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like, and why?
+    validations:
+      required: true
+  - type: dropdown
+    id: apps
+    attributes:
+      label: Which apps?
+      multiple: true
+      options: [Android, Windows, Python, macOS, iOS, All]

@@ -1,0 +1,77 @@
+# Push a tag android-vX.Y.Z → signed APKs per ABI, checksums and manuals on a GitHub Release.
+name: Android release
+
+on:
+  push:
+    tags: [android-v*]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv run scripts/fetch_models.py
+
+      - name: Check the tag matches versionName
+        run: |
+          V="${GITHUB_REF_NAME#android-v}"
+          grep -q "versionName = \"$V\"" apps/android/app/build.gradle.kts \
+            || { echo "::error::tag $GITHUB_REF_NAME does not match versionName in app/build.gradle.kts"; exit 1; }
+          echo "VERSION=$V" >> "$GITHUB_ENV"
+
+      - name: Decode the signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          [ -n "$KEYSTORE_BASE64" ] || { echo "::error::ANDROID_KEYSTORE_BASE64 is not set; refusing to publish unsigned APKs"; exit 1; }
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+
+      - name: Unit tests and signed release build
+        env:
+          KETAB_KEYSTORE: ${{ runner.temp }}/release.jks
+          KETAB_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KETAB_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KETAB_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: apps/android/gradlew -p apps/android :ocr-core:testDebugUnitTest :app:assembleRelease
+
+      - name: Collect the release files
+        run: |
+          mkdir dist
+          for abi in arm64-v8a armeabi-v7a x86_64; do
+            cp "apps/android/app/build/outputs/apk/release/app-$abi-release.apk" "dist/ketab-ocr-android-$VERSION-$abi.apk"
+          done
+          (cd docs/manuals && zip -qr "../../dist/ketab-ocr-android-$VERSION-manual.zip" android)
+          (cd dist && sha256sum * > SHA256SUMS.txt)
+          rm -f "$RUNNER_TEMP/release.jks"
+
+      - name: Write the release notes
+        run: |
+          UPSTREAM=$(jq -r .upstream_tag models/models.lock.json)
+          REVISION=$(jq -r .revision models/models.lock.json)
+          {
+            echo "Ketab OCR for Android $VERSION."
+            echo
+            echo "**Which file?** Almost every phone: \`ketab-ocr-android-$VERSION-arm64-v8a.apk\`. Older 32-bit phones: \`armeabi-v7a\`. Emulators: \`x86_64\`."
+            echo "How to install: [user manual](https://github.com/saeid-h/ketab-apps/blob/$GITHUB_REF_NAME/docs/manuals/android/en.md) · [راهنمای فارسی](https://github.com/saeid-h/ketab-apps/blob/$GITHUB_REF_NAME/docs/manuals/android/fa.md)"
+            echo
+            echo "Built on [Ketab OCR](https://github.com/iw4p/ketab-ocr) $UPSTREAM by Nima Akbarzadeh ([@iw4p](https://github.com/iw4p)); models from [huggingface.co/iw4p/ketab-ocr](https://huggingface.co/iw4p/ketab-ocr) at revision \`${REVISION:0:10}\`. Thank you!"
+            echo
+            echo "### Changes"
+            # the "### [<version>]" section under "## Android"
+            awk -v v="[$VERSION]" '/^## /{a=($2=="Android")} a && /^### /{f=(index($0, v)>0); next} /^## /{f=0} f' CHANGELOG.md
+          } > notes.md
+          cat notes.md
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --title "Android $VERSION" --notes-file notes.md
