@@ -152,14 +152,19 @@ object Preprocess {
    * [finder] (image -> line boxes): lines whose ink touches leave no blank row between them; when the finder sees more
    * lines than the blank rows show (and its boxes hold most of the ink), its lines are used.
    */
-  fun lineCrops(gray: Mat, split: Boolean = true, finder: ((Mat) -> List<Box>)? = null): List<Mat> {
+  fun lineCrops(gray: Mat, split: Boolean = true, finder: ((Mat) -> List<Box>)? = null): List<Mat> =
+    lineCropsWithBoxes(gray, split, finder).map { it.first }
+
+  /** [lineCrops] with where each crop lies in [gray]. */
+  fun lineCropsWithBoxes(gray: Mat, split: Boolean = true, finder: ((Mat) -> List<Box>)? = null): List<Pair<Mat, Rect>> {
+    val whole = Rect(0, 0, gray.cols(), gray.rows())
     val prepared = if (min(gray.rows(), gray.cols()) < 4) null else prepareContrast(gray)
     val g = prepared?.let { finishContrast(it, gentle = false) } ?: gray
     val read = prepared?.let { finishContrast(it, gentle = true) } ?: gray
     val height = g.rows()
     val width = g.cols()
     val gPx = bytes(g)
-    if (min(height, width) < 4 || gPx.maxOf(::u) - gPx.minOf(::u) < 25) return listOf(read)
+    if (min(height, width) < 4 || gPx.maxOf(::u) - gPx.minOf(::u) < 25) return listOf(read to whole)
     val blurred = Mat().also { Imgproc.medianBlur(g, it, 3) }
     val otsu = Imgproc.threshold(blurred, Mat(), 0.0, 255.0, Imgproc.THRESH_BINARY or Imgproc.THRESH_OTSU)
     val bPx = bytes(blurred)
@@ -177,9 +182,9 @@ object Preprocess {
       val rows = Lines.finderRows(boxes, ink)
       if (rows.size > bands.size && Lines.inkIn(boxes, ink) >= FINDER_INK) bands = rows
     }
-    if (bands.isEmpty()) return listOf(read)
+    if (bands.isEmpty()) return listOf(read to whole)
     if (!split || bands.size == 1) bands = listOf(bands.maxBy { it[1] - it[0] })
-    val crops = mutableListOf<Mat>()
+    val crops = mutableListOf<Pair<Mat, Rect>>()
     for ((i, band) in bands.withIndex()) {
       val (top, bottom) = band[0] to band[1]
       val cols = (0 until width).filter { ink.columnAny(it, top, bottom) }
@@ -204,9 +209,10 @@ object Preprocess {
       val y1 = min(down, b + pv)
       val x0 = max(0, left - ph)
       val x1 = min(width, right + ph)
-      crops.add(Mat(read, Rect(x0, y0, x1 - x0, y1 - y0)).clone())
+      val r = Rect(x0, y0, x1 - x0, y1 - y0)
+      crops.add(Mat(read, r).clone() to r)
     }
-    return crops.ifEmpty { listOf(read) }
+    return crops.ifEmpty { listOf(read to whole) }
   }
 
   /** Scale a crop to the model's line height: ink is 1, paper is 0. Returns the pixels row-major and the width. */

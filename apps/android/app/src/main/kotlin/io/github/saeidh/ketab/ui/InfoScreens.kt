@@ -20,7 +20,7 @@ import androidx.compose.ui.unit.dp
 import io.github.saeidh.ketab.BuildConfig
 import io.github.saeidh.ketab.R
 
-private const val REPO = "https://github.com/saeid-h/ketab-apps"
+const val REPO = "https://github.com/saeid-h/ketab-apps"
 
 @Composable
 fun HelpScreen(modifier: Modifier) {

@@ -17,6 +17,9 @@ import java.nio.LongBuffer
 /** One image's result: text in logical (reading) order, as printed left to right, and the mean letter confidence. */
 data class Recognition(val text: String, val visual: String, val confidence: Float)
 
+/** One line read from an image, and where it is in that image (pixels). */
+data class ReadLine(val recognition: Recognition, val left: Int, val top: Int, val right: Int, val bottom: Int)
+
 /**
  * Persian OCR for printed text lines: the Kotlin counterpart of ketab-ocr's `KetabOCR` with its line finder.
  *
@@ -60,6 +63,17 @@ class KetabOcr(
 
   fun read(bitmap: Bitmap, crop: Boolean = true, split: Boolean = true): Recognition =
     recognize(listOf(Preprocess.toGray(bitmap)), crop, split)[0]
+
+  /** The image's lines one by one, with their places, top to bottom; lines with no text are left out. */
+  fun readLines(bitmap: Bitmap): List<ReadLine> {
+    val gray = Preprocess.toGray(bitmap)
+    val crops = Preprocess.lineCropsWithBoxes(gray, true, finder?.let { it::detect })
+    val lines = recognizeLines(crops.map { Preprocess.scaleToHeight(it.first, lineHeight) })
+    return crops.indices.filter { lines[it].text.isNotEmpty() }.map { i ->
+      val r = crops[i].second
+      ReadLine(lines[i], r.x, r.y, r.x + r.width, r.y + r.height)
+    }
+  }
 
   /** The line crops an image is cut into (what [recognize] reads), for display and tests. */
   fun crops(gray: Mat, split: Boolean = true): List<Mat> =

@@ -49,3 +49,7 @@ Other third-party material
   Authors). The fonts are downloaded, not redistributed.
 - The Android app links ONNX Runtime (MIT, Microsoft), OpenCV (Apache-2.0),
   AndroidX and Jetpack Compose (Apache-2.0, Google).
+- The Android app bundles the Vazirmatn typeface (Regular, Medium, Bold;
+  SIL Open Font License 1.1, Copyright 2015 The Vazirmatn Project Authors,
+  https://github.com/rastikerdar/vazirmatn) in
+  apps/android/app/src/main/res/font/. Licence: LICENSES/OFL-1.1.txt.

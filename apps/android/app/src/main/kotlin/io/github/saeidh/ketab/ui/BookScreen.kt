@@ -37,18 +37,30 @@ fun BookScreen(modifier: Modifier) {
   val context = LocalContext.current
   val models = remember { BookModels.get(context) }
   val state by models.state.collectAsStateWithLifecycle()
-  var notice by rememberSaveable { mutableStateOf(false) }
-  var confirmDelete by rememberSaveable { mutableStateOf(false) }
-  val size = megabytes(models.size)
-
   Column(
     modifier = modifier.verticalScroll(rememberScrollState()).padding(16.dp),
     verticalArrangement = Arrangement.spacedBy(12.dp),
   ) {
     Text(stringResource(R.string.book_intro), style = MaterialTheme.typography.bodyLarge)
+    BookModelsCard()
+    if (state == BookModels.State.Ready) Text(stringResource(R.string.book_coming))
+  }
+}
+
+/** The book model pack: download (after a notice), progress, retry, delete. */
+@Composable
+fun BookModelsCard(title: Boolean = true) {
+  val context = LocalContext.current
+  val models = remember { BookModels.get(context) }
+  val state by models.state.collectAsStateWithLifecycle()
+  var notice by rememberSaveable { mutableStateOf(false) }
+  var confirmDelete by rememberSaveable { mutableStateOf(false) }
+  val size = megabytes(models.size)
+
+  run {
     Card(Modifier.fillMaxWidth()) {
       Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(stringResource(R.string.book_models), style = MaterialTheme.typography.titleMedium)
+        if (title) Text(stringResource(R.string.book_models), style = MaterialTheme.typography.titleMedium)
         when (val s = state) {
           BookModels.State.Missing -> {
             Text(stringResource(R.string.book_models_missing, size))
@@ -78,7 +90,6 @@ fun BookScreen(modifier: Modifier) {
         }
       }
     }
-    if (state == BookModels.State.Ready) Text(stringResource(R.string.book_coming))
   }
 
   if (notice) {
