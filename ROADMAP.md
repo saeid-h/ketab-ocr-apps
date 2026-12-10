@@ -12,8 +12,8 @@ Each phase is a GitHub milestone; its parts are issues.
 | 1c | Android | book mode: PDF books → EPUB, Word, Markdown, text, searchable PDF (the user picks which) | ✅ `android-v0.1.0` |
 | 2 | Windows | WinUI 3 app (C#/.NET + ONNX Runtime + OpenCvSharp): image, page and book mode; `.exe` release | planned |
 | 3 | Python | one-file PySide6 app run with `uv run`, on top of the `ketab-ocr` package; all modes | ✅ `python-v0.1.0` |
-| 4 | macOS | SwiftUI app with the Core ML models; `.dmg` release | planned |
-| 5 | iOS | SwiftUI app with the Core ML models; TestFlight / `.ipa` | planned |
+| 4 | macOS | SwiftUI app with a Swift port on ONNX Runtime and PDFium ([ADR 0007](docs/decisions/0007-macos-swift-port-onnx.md)): image, page and book mode; `.dmg` release | 🧪 0.1.0 ready for testing |
+| 5 | iOS | SwiftUI app on the macOS app's `KetabCore` package; TestFlight / `.ipa` | planned |
 
 ## Open questions for later phases
 

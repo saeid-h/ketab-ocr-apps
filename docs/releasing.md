@@ -54,6 +54,15 @@ gh secret set ANDROID_KEYSTORE_PASSWORD; gh secret set ANDROID_KEY_ALIAS; gh sec
 4. The workflow checks that the tag matches `APP_VERSION`, runs the tests and publishes `ketab_gui.py` with the
    checksums and the manuals. Check it with `uv run https://github.com/saeid-h/ketab-ocr-apps/releases/download/python-v0.1.0/ketab_gui.py`.
 
+## macOS release, step by step
+
+1. On `main`, with macOS CI green: set the version in `apps/macos/VERSION`; move the `CHANGELOG.md` entry under
+   `## macOS` from *unreleased* to the date.
+2. Update the manual's screenshots if the UI changed (see below).
+3. Commit (`chore(macos): release 0.1.0`), then tag and push: `git tag macos-v0.1.0 && git push origin macos-v0.1.0`.
+4. The workflow checks that the tag matches `VERSION`, runs the tests, builds the app and publishes the `.dmg` with the
+   checksums and the manuals. The app is signed ad hoc only (not notarized): users allow it once in System Settings.
+
 ## Manual screenshots
 
 Each app's manual (`docs/manuals/<app>/en.md`, `fa.md`) shows the app in English and in Farsi. For Android, use an
@@ -73,5 +82,9 @@ platform). Give each language its own empty data folder, so the downloads are sh
 KETAB_OCR_DATA=$(mktemp -d) uv run --project apps/python apps/python/tools/screenshots.py en
 KETAB_OCR_DATA=$(mktemp -d) uv run --project apps/python apps/python/tools/screenshots.py fa
 ```
+
+For the Mac app, `apps/macos/tools/screenshots.sh` starts the app built by `make_app.sh` with a scratch data folder
+and captures only its own window (`screencapture -l`), in both languages, reading the samples and converting the test
+book. The first run may ask to allow screen recording for the terminal.
 
 Keep the file names the manuals use; replace both languages together.

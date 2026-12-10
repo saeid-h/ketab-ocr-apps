@@ -44,6 +44,24 @@ The format follows [Keep a Changelog](https://keepachangelog.com/).
   revision, each file checked against its sha256.
 - English and Farsi interface (right to left), Help and About with credits to Ketab OCR.
 
+## macOS
+
+### [0.1.0] – unreleased
+
+- First release, for Macs with Apple silicon (macOS 14+): a SwiftUI app, `.dmg` download.
+- Read tab: open an image or a PDF page, paste a screenshot (⌘V) or drop a file; drag to select and read the
+  selection, or read the whole page line by line in reading order (columns right to left); lines outlined (red:
+  check), click a line to copy it; editable text with copy and save as .txt. Photos taken sideways are turned upright.
+- Books tab: convert a PDF book, or chosen pages of it, to any of a searchable PDF, Word, EPUB, Markdown and plain
+  text, with headings, poems, footnotes, tables and pictures; one book at a time; stop and continue, also after
+  quitting the app. The book models (195 MB) are downloaded once on request, from GitHub or Hugging Face, or installed
+  from a file; every file is checked against its sha256.
+- The pipeline is ported to Swift (`KetabCore`, reusable for iOS) on ONNX Runtime and PDFium, with OpenCV's routines
+  rewritten in Swift and tested against cv2. It matches the Python reference on every sample (exact text) and on the
+  test book (every line, role and reading-order step; the Markdown byte for byte).
+- English and Farsi interface (right to left), Help and About with credits to Ketab OCR.
+- Ketab OCR reader `v9` and the PP-OCRv5 line finder (ketab-ocr 1.6.1), bundled: reading works offline.
+
 ## Repository
 
 ### 2026-12-09

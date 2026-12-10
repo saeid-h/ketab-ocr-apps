@@ -65,7 +65,8 @@ When upstream releases, one script moves all three ([upstream-updates.md](upstre
 |---|---|---|---|
 | Windows | C# / .NET 9, WinUI 3, `Microsoft.ML.OnnxRuntime`, OpenCvSharp | ONNX, bundled | port, like Android |
 | Python | one file, PySide6, run with `uv run`; imports `ketab-ocr` | downloaded and cached by `ketab-ocr` from Hugging Face, pinned revision | the package itself: no port |
-| macOS, iOS | Swift, SwiftUI, Core ML (`coreml/*.mlpackage` from the Hub) | Core ML, bundled | port; image steps with vImage / Core Image or OpenCV |
+| macOS | Swift, SwiftUI, ONNX Runtime (C API), PDFium; see [apps/macos](../apps/macos/README.md) and [ADR 0007](decisions/0007-macos-swift-port-onnx.md) | ONNX, the reader and line finder bundled, the book models as a download | port in the `KetabCore` package; OpenCV's routines rewritten in Swift |
+| iOS | Swift, SwiftUI, the macOS app's `KetabCore` | ONNX | the macOS port |
 
 Each new app gets its own folder, CI workflow filtered to that folder, tag prefix and manual. See
 [decisions/](decisions/) for why.

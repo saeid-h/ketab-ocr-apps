@@ -68,6 +68,23 @@ The tests load the app without a screen (`QT_QPA_PLATFORM=offscreen`) and point 
 `KETAB_OCR_MODELS`. `KETAB_OCR_DATA` moves the app's data folder (models, list of conversions, `Documents/Ketab OCR`)
 to a scratch folder.
 
-## Windows, macOS, iOS
+## macOS (`apps/macos`)
 
-Set-up notes arrive with each app ([ROADMAP](../ROADMAP.md)): .NET SDK for Windows; Xcode for macOS and iOS.
+Swift 6 (Xcode, or just the Command Line Tools: `xcode-select --install`), uv, a Mac with Apple silicon.
+
+```bash
+uv run scripts/fetch_models.py                     # the models (the book golden test needs the book models)
+uv run apps/macos/tools/fetch_native.py            # ONNX Runtime and PDFium, pinned by sha256, into apps/macos/vendor
+swift test --package-path apps/macos               # OpenCV routines, golden and book golden tests
+swift run --package-path apps/macos KetabOCR       # the app (models from models/.cache)
+apps/macos/tools/make_app.sh                       # the .app and the .dmg in apps/macos/dist
+```
+
+With only the Command Line Tools, `swift test` needs the Swift Testing plugin folder:
+`-Xswiftc -plugin-path -Xswiftc /Library/Developer/CommandLineTools/usr/lib/swift/host/plugins/testing`. The OpenCV
+fixtures are made by `uv run apps/macos/tools/opencv_fixtures.py` (cv2 from the pinned ketab-ocr); the bidi table by
+`uv run apps/macos/tools/make_bidi_table.py`. More in [apps/macos/README.md](../apps/macos/README.md).
+
+## Windows, iOS
+
+Set-up notes arrive with each app ([ROADMAP](../ROADMAP.md)): .NET SDK for Windows; Xcode for iOS.

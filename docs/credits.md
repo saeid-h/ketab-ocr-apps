@@ -48,8 +48,9 @@ third-party licences on its About screen.
 
 | library | used by | licence |
 |---|---|---|
-| ONNX Runtime | Android, Windows | MIT |
-| OpenCV | Android (Windows: OpenCvSharp, Apache-2.0) | Apache-2.0 |
+| ONNX Runtime | Android, Windows, macOS | MIT |
+| OpenCV | Android (Windows: OpenCvSharp, Apache-2.0); macOS: the routines used, rewritten in Swift | Apache-2.0 |
+| PDFium ([bblanchon/pdfium-binaries](https://github.com/bblanchon/pdfium-binaries)) | macOS (and Windows) | Apache-2.0 / BSD-3-Clause |
 | AndroidX, Jetpack Compose | Android | Apache-2.0 |
 | PySide6 (Qt for Python) | Python app | LGPL-3.0 (used as a library, unmodified) |
 

@@ -31,6 +31,13 @@ This repository and the apps built from it use Ketab OCR in these ways:
      apps/android/ocr-core/src/main/kotlin/io/github/saeidh/ketab/core/Preprocess.kt
    LineFinder.kt also follows Clipper's ClipperOffset (Angus Johnson, Boost
    Software License 1.0) for the polygon offset pyclipper performs.
+   The macOS app's Swift port (apps/macos/Sources/KetabCore) has the same kind
+   of files, each with a header naming its source:
+     KetabOcr.swift, LineFinder.swift, Preprocess.swift, Text.swift
+     Book/*.swift (book mode: analyze, rules, footnotes, models, render,
+       export, the searchable PDF and the conversion job)
+   LineFinder.swift also follows Clipper's ClipperOffset (Boost Software
+   License 1.0).
 
 4. Sample images copied from Ketab OCR (Apache-2.0):
      samples/lines/upstream_line.png, upstream_line_numbers.png  (tests/data/)
@@ -53,3 +60,10 @@ Other third-party material
   SIL Open Font License 1.1, Copyright 2015 The Vazirmatn Project Authors,
   https://github.com/rastikerdar/vazirmatn) in
   apps/android/app/src/main/res/font/. Licence: LICENSES/OFL-1.1.txt.
+- The macOS app links ONNX Runtime (MIT, Microsoft) and PDFium (Apache-2.0 /
+  BSD-3-Clause, Google; binaries from bblanchon/pdfium-binaries), and bundles
+  their licence files in the app (Contents/Resources/licenses).
+- apps/macos/Sources/KetabCore/Gray.swift ports parts of OpenCV 5.1 (resize,
+  box and median blur, Otsu threshold, morphology, convex hull, rotating
+  calipers) from C++ to Swift: Apache-2.0, Copyright the OpenCV authors,
+  https://github.com/opencv/opencv. Modified (ported to Swift).

@@ -11,3 +11,4 @@ next number when a choice would surprise a new contributor; never rewrite an acc
 | [0004](0004-mit-license-with-apache-parts.md) | MIT for our code, Apache-2.0 kept for Ketab OCR's parts |
 | [0005](0005-opencv-for-ports.md) | ports use OpenCV, the same version as the reference |
 | [0006](0006-book-model-pack-on-release.md) | book models as a pack on the release page, downloaded by the app after a notice |
+| [0007](0007-macos-swift-port-onnx.md) | macOS: a Swift port on ONNX Runtime and PDFium, OpenCV's routines rewritten in Swift |

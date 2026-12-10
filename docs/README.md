@@ -19,6 +19,7 @@
 |---|---|---|
 | Android | [manuals/android/en.md](manuals/android/en.md) | [manuals/android/fa.md](manuals/android/fa.md) |
 | Python | [manuals/python/en.md](manuals/python/en.md) | [manuals/python/fa.md](manuals/python/fa.md) |
-| Windows, macOS, iOS | with each app's first release | |
+| macOS | [manuals/macos/en.md](manuals/macos/en.md) | [manuals/macos/fa.md](manuals/macos/fa.md) |
+| Windows, iOS | with each app's first release | |
 
 New here? Read the [README](../README.md), this page's first three files, then [CONTRIBUTING.md](../CONTRIBUTING.md).
