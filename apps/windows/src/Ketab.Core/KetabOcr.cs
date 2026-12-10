@@ -69,6 +69,27 @@ public sealed partial class KetabOcr : IDisposable
     return output;
   }
 
+  /// <summary>
+  /// A whole page, as book mode reads it: every line the line finder sees, read on its own, in reading order (columns
+  /// right to left, footnotes last; the book rules without the layout model). The reader's own line split
+  /// (<see cref="ReadLines"/>) is made for a paragraph and finds nothing on a page with columns, pictures and a dark
+  /// border. Falls back to <see cref="ReadLines"/> when the line finder finds no line.
+  /// </summary>
+  public List<ReadLine> ReadPage(Mat gray)
+  {
+    var found = DetectLines(gray);
+    if (found.Count == 0) return ReadLines(gray);
+    var boxes = found.Select(b => Book.Geo.Box(b.X0, b.Y0, b.X1, b.Y1)).ToList();
+    var crops = boxes.Select(b => Book.Analyze.LineCrop(gray, b)).ToList();
+    var reads = Recognize(crops, crop: true, split: false);
+    crops.ForEach(c => c.Dispose());
+    var texts = reads.Select(r => r.Text).ToList();
+    var order = Book.Rules.Run(boxes, texts, gray.Cols, gray.Rows, new Dictionary<int, Book.Role>(), []).Order;
+    var ids = order.Concat(Enumerable.Range(0, boxes.Count).Where(i => !order.Contains(i)));
+    return ids.Where(i => texts[i].Length > 0)
+      .Select(i => new ReadLine(reads[i], (int)boxes[i][0], (int)boxes[i][1], (int)boxes[i][2], (int)boxes[i][3])).ToList();
+  }
+
   /// <summary>The line crops an image is cut into (what <see cref="Recognize"/> reads), for display and tests.</summary>
   public List<Mat> Crops(Mat gray, bool split = true) =>
     Preprocess.LineCrops(gray, split, _finder != null && split ? _finder.Detect : null);
