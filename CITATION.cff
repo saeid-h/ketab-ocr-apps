@@ -1,11 +1,11 @@
 cff-version: 1.2.0
 message: >-
   The OCR in these apps is Ketab OCR. If you use it in research, please cite Ketab OCR
-  (the preferred citation below); cite ketab-apps only for the apps themselves.
-title: "ketab-apps: Ketab OCR apps for Android, Windows, macOS, iOS and desktop Python"
+  (the preferred citation below); cite ketab-ocr-apps only for the apps themselves.
+title: "ketab-ocr-apps: Ketab OCR apps for Android, Windows, macOS, iOS and desktop Python"
 type: software
 license: MIT
-repository-code: "https://github.com/saeid-h/ketab-apps"
+repository-code: "https://github.com/saeid-h/ketab-ocr-apps"
 authors:
   - alias: saeid-h
 preferred-citation:

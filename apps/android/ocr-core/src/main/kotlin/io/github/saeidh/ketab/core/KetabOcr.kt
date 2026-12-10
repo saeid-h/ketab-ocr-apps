@@ -8,6 +8,9 @@ import ai.onnxruntime.OrtEnvironment
 import ai.onnxruntime.OrtLoggingLevel
 import ai.onnxruntime.OrtSession
 import android.graphics.Bitmap
+import io.github.saeidh.ketab.core.book.Analyze
+import io.github.saeidh.ketab.core.book.Rules
+import io.github.saeidh.ketab.core.book.lowMemory
 import org.json.JSONArray
 import org.opencv.android.OpenCVLoader
 import org.opencv.core.Mat
@@ -17,13 +20,22 @@ import java.nio.LongBuffer
 /** One image's result: text in logical (reading) order, as printed left to right, and the mean letter confidence. */
 data class Recognition(val text: String, val visual: String, val confidence: Float)
 
+/** One line read from an image, and where it is in that image (pixels). */
+data class ReadLine(val recognition: Recognition, val left: Int, val top: Int, val right: Int, val bottom: Int)
+
 /**
  * Persian OCR for printed text lines: the Kotlin counterpart of ketab-ocr's `KetabOCR` with its line finder.
  *
  * An image holding several lines one above the other is read line by line (lines joined with "\n"); `split = false`
  * reads it as one line; `crop = false` uses the image exactly as given.
  */
-class KetabOcr(reader: ByteArray, lines: ByteArray?, threads: Int = 0) : AutoCloseable {
+class KetabOcr(
+  reader: ByteArray,
+  lines: ByteArray?,
+  threads: Int = 0,
+  /** Extra session settings, e.g. an execution provider (NNAPI, XNNPACK); the default runs on the CPU. */
+  private val configure: OrtSession.SessionOptions.() -> Unit = {},
+) : AutoCloseable {
   companion object {
     const val LINE_HEIGHT = 48  // used when a model does not say which line height it reads
     const val BATCH_PIXELS = 64 * 1024
@@ -49,10 +61,46 @@ class KetabOcr(reader: ByteArray, lines: ByteArray?, threads: Int = 0) : AutoClo
   private fun options(threads: Int) = OrtSession.SessionOptions().apply {
     setSessionLogLevel(OrtLoggingLevel.ORT_LOGGING_LEVEL_ERROR)
     if (threads > 0) setIntraOpNumThreads(threads)
+    lowMemory()
+    configure()
   }
 
   fun read(bitmap: Bitmap, crop: Boolean = true, split: Boolean = true): Recognition =
     recognize(listOf(Preprocess.toGray(bitmap)), crop, split)[0]
+
+  /** The image's lines one by one, with their places, top to bottom; lines with no text are left out. */
+  fun readLines(bitmap: Bitmap): List<ReadLine> {
+    val gray = Preprocess.toGray(bitmap)
+    val crops = Preprocess.lineCropsWithBoxes(gray, true, finder?.let { it::detect })
+    val lines = recognizeLines(crops.map { Preprocess.scaleToHeight(it.first, lineHeight) })
+    return crops.indices.filter { lines[it].text.isNotEmpty() }.map { i ->
+      val r = crops[i].second
+      ReadLine(lines[i], r.x, r.y, r.x + r.width, r.y + r.height)
+    }
+  }
+
+  /**
+   * A whole page, as book mode reads it: every line the line finder sees, read on its own, in reading order
+   * (columns right to left, footnotes last; the book rules without the layout model). The reader's own line split
+   * ([readLines]) is made for a paragraph and finds nothing on a page with columns, pictures and a dark border.
+   * Falls back to [readLines] when the line finder finds no line.
+   */
+  fun readPage(bitmap: Bitmap): List<ReadLine> {
+    val gray = Preprocess.toGray(bitmap)
+    val found = detectLines(gray)
+    if (found.isEmpty()) return readLines(bitmap)
+    val boxes = found.map { io.github.saeidh.ketab.core.book.box(it.x0, it.y0, it.x1, it.y1) }
+    val crops = boxes.map { Analyze.lineCrop(gray, it) }
+    val reads = recognize(crops, crop = true, split = false)
+    crops.forEach { it.release() }
+    val texts = reads.map { it.text }
+    val order = Rules.layout(boxes, texts, gray.cols().toDouble(), gray.rows().toDouble(), emptyMap(), emptyList()).order
+    val ids = order + boxes.indices.filter { it !in order }
+    return ids.filter { texts[it].isNotEmpty() }.map { i ->
+      val b = boxes[i]
+      ReadLine(reads[i], b[0].toInt(), b[1].toInt(), b[2].toInt(), b[3].toInt())
+    }
+  }
 
   /** The line crops an image is cut into (what [recognize] reads), for display and tests. */
   fun crops(gray: Mat, split: Boolean = true): List<Mat> =

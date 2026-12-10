@@ -11,6 +11,26 @@
     "book/lines.onnx": {
       "size": 4826590,
       "sha256": "6e58ad7b36ebe196f8dfabc26bb5a47e2dde247d8aba0c084149a00ef67af85e"
+    },
+    "book/layout.onnx": {
+      "size": 171722087,
+      "sha256": "64adb853ad237a360abba97dbebd40e57e6074368c1ad6673b11430e9d0a565d",
+      "pack": "book"
+    },
+    "book/couplets.onnx": {
+      "size": 7651657,
+      "sha256": "dde9a28ca81d40702cce02293f76321425727a976eb74cddb74b15693f649139",
+      "pack": "book"
+    },
+    "book/english.onnx": {
+      "size": 7851242,
+      "sha256": "4fe33db7096d5f684c4432f857f395c82a6cdfae783bee493aff207ee1e888fb",
+      "pack": "book"
+    },
+    "book/tables.onnx": {
+      "size": 7758305,
+      "sha256": "d57a942af6a2f57d6a4a0372573c696a2379bf5857c45e2ac69993f3b334514b",
+      "pack": "book"
     }
   }
 }

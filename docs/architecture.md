@@ -3,7 +3,7 @@
 ## The repository
 
 ```
-ketab-apps/
+ketab-ocr-apps/
 ├─ upstream/ketab-ocr      the original project, a git submodule pinned to a release tag (v1.6.1)
 ├─ models/
 │  ├─ models.lock.json     Hugging Face repo + commit, the files apps use, their sizes and sha256
@@ -42,7 +42,7 @@ When upstream releases, one script moves all three ([upstream-updates.md](upstre
 | module | what | tests |
 |---|---|---|
 | `ocr-core` | Android library: the Kotlin port of the pipeline. `KetabOcr` (reader, batching, CTC), `LineFinder` (DBNet + Clipper offset), `Preprocess` (OpenCV steps), `Lines` (bands, rows), `Bidi`, `Ctc` | JVM unit tests (`src/test`: bidi against every reference string, bands, CTC, Clipper); device tests (`src/androidTest/GoldenTest`: every step of every sample) |
-| `app` | Jetpack Compose UI: pick / photograph / receive a shared image, drag to select, read, copy, share; Help and About; English and Farsi | built in CI; manual screenshots |
+| `app` | Jetpack Compose UI: Read, Books and Settings tabs; pick / photograph / receive a shared image or PDF, drag to select, read, copy, share, save; recent documents; book conversion in the background; Help and About; English and Farsi | built in CI; manual screenshots |
 
 - **Runtime**: ONNX Runtime for Android and OpenCV for Android, the same versions as the Python reference uses
   (ONNX Runtime 1.32.0, OpenCV 5.1.0) so the golden tests can compare pixels.
@@ -50,7 +50,12 @@ When upstream releases, one script moves all three ([upstream-updates.md](upstre
   APK's assets. They are loaded once, in the background, when the app starts.
 - **Threads**: decoding on `Dispatchers.IO`, reading on `Dispatchers.Default`; the UI shows progress.
 - **Images**: decoded with `ImageDecoder` (EXIF rotation applied), scaled to at most 2400 px on the long side.
-- **Privacy**: no internet permission. Camera photos go to the app's cache through a `FileProvider`.
+- **Privacy**: the internet permission is used only to download the book model pack, when the user asks
+  ([ADR 0006](decisions/0006-book-model-pack-on-release.md)). Camera photos go to the app's cache through a `FileProvider`.
+- **Books**: `ocr-core/book` is the Kotlin port of ketab-ocr's book pipeline, checked against the Python output by
+  `BookGoldenTest`. Conversions run one at a time in a WorkManager worker with a foreground notification; every
+  analysed page is saved, so a stopped or killed conversion goes on from its last page. ONNX Runtime sessions run
+  without the memory arena and pre-packing, which halves the memory a conversion needs.
 - **APKs**: one per ABI (`arm64-v8a`, `armeabi-v7a`, `x86_64`), R8-shrunk, native libraries compressed; about 55 MB
   for arm64, of which 28 MB are the models.
 

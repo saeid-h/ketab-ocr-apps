@@ -1,5 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+  xmlns:tools="http://schemas.android.com/tools">
+
+  <!-- Only to download the book models, when the user asks (docs/decisions/0006) -->
+  <uses-permission android:name="android.permission.INTERNET" />
+  <!-- A book conversion takes minutes: it runs in the background with a progress notification -->
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
   <application
     android:allowBackup="true"
@@ -18,15 +26,24 @@
         <action android:name="android.intent.action.MAIN" />
         <category android:name="android.intent.category.LAUNCHER" />
       </intent-filter>
-      <!-- "Share" an image from the gallery, a browser or a chat to read its text -->
+      <!-- "Share" an image or a PDF from the gallery, a browser, a file manager or a chat to read its text -->
       <intent-filter>
         <action android:name="android.intent.action.SEND" />
         <category android:name="android.intent.category.DEFAULT" />
         <data android:mimeType="image/*" />
+        <data android:mimeType="application/pdf" />
+      </intent-filter>
+      <!-- "Open with" Ketab OCR from a file manager or PDF reader -->
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <data android:scheme="content" />
+        <data android:mimeType="image/*" />
+        <data android:mimeType="application/pdf" />
       </intent-filter>
     </activity>
 
-    <!-- Camera photos are written here before they are read -->
+    <!-- Camera photos are written here before they are read; finished books are shared from here -->
     <provider
       android:name="androidx.core.content.FileProvider"
       android:authorities="${applicationId}.files"
@@ -36,6 +53,12 @@
         android:name="android.support.FILE_PROVIDER_PATHS"
         android:resource="@xml/file_paths" />
     </provider>
+
+    <!-- WorkManager's service for book conversions (see BookWorker) -->
+    <service
+      android:name="androidx.work.impl.foreground.SystemForegroundService"
+      android:foregroundServiceType="dataSync"
+      tools:node="merge" />
 
     <!-- Keeps the in-app language choice on Android 12 and older -->
     <service

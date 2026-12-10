@@ -10,3 +10,4 @@ next number when a choice would surprise a new contributor; never rewrite an acc
 | [0003](0003-python-app-single-file-uv.md) | the Python app is one file run with uv, on the ketab-ocr package |
 | [0004](0004-mit-license-with-apache-parts.md) | MIT for our code, Apache-2.0 kept for Ketab OCR's parts |
 | [0005](0005-opencv-for-ports.md) | ports use OpenCV, the same version as the reference |
+| [0006](0006-book-model-pack-on-release.md) | book models as a pack on the release page, downloaded by the app after a notice |

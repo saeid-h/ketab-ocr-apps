@@ -10,7 +10,8 @@ activity = "1.13.0"
 appcompat = "1.8.0"
 composeBom = "2026.06.00"
 core = "1.18.0"
-lifecycle = "2.10.0"  # 2.11 needs compileSdk 37
+lifecycle = "2.10.0"
+work = "2.11.2"  # 2.12 needs compileSdk 37  # 2.11 needs compileSdk 37
 # Keep these two equal to what the Python reference uses (scripts/make_golden.py.lock): the golden tests compare
 # OpenCV and ONNX Runtime results step by step.
 onnxruntime = "1.32.0"
@@ -30,6 +31,7 @@ androidx-compose-ui = { module = "androidx.compose.ui:ui" }
 androidx-compose-ui-tooling-preview = { module = "androidx.compose.ui:ui-tooling-preview" }
 androidx-core = { module = "androidx.core:core-ktx", version.ref = "core" }
 androidx-lifecycle-viewmodel-compose = { module = "androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "lifecycle" }
+androidx-work-runtime = { module = "androidx.work:work-runtime-ktx", version.ref = "work" }
 onnxruntime-android = { module = "com.microsoft.onnxruntime:onnxruntime-android", version.ref = "onnxruntime" }
 opencv = { module = "org.opencv:opencv", version.ref = "opencv" }
 junit = { module = "junit:junit", version.ref = "junit" }

@@ -1,17 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- An open book with three text lines on its right page (108dp adaptive icon, art inside the 66dp safe zone) -->
+<!-- An open book with right-aligned (Persian) text lines, inside a scanner's corner marks, crossed by a scan line.
+     108dp adaptive icon; the art stays inside the 66dp safe zone (21..87). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
   android:width="108dp"
   android:height="108dp"
   android:viewportWidth="108"
   android:viewportHeight="108">
-  <path
-    android:fillColor="#FFFFFF"
-    android:pathData="M54,38 C47,33 38,32 30,34 L30,72 C38,70 47,71 54,76 Z" />
-  <path
-    android:fillColor="#FFFFFF"
-    android:pathData="M54,38 C61,33 70,32 78,34 L78,72 C70,70 61,71 54,76 Z" />
-  <path
-    android:fillColor="#0F5257"
-    android:pathData="M58,44 L73,42 L73,45 L58,47 Z M58,51 L73,49 L73,52 L58,54 Z M62,58 L73,56 L73,59 L62,61 Z" />
+  <!-- scaled to fit the round mask: the corner marks stay inside the 66dp safe circle -->
+  <group android:pivotX="54" android:pivotY="54" android:scaleX="0.8" android:scaleY="0.8">
+    <!-- corner marks -->
+    <path
+      android:strokeColor="#FFFFFF"
+      android:strokeWidth="3.2"
+      android:strokeLineCap="round"
+      android:strokeLineJoin="round"
+      android:pathData="M28,38 V31 Q28,28 31,28 H38 M70,28 H77 Q80,28 80,31 V38 M80,70 V77 Q80,80 77,80 H70 M38,80 H31 Q28,80 28,77 V70" />
+    <!-- pages -->
+    <path
+      android:fillColor="#FFFFFF"
+      android:pathData="M54,42 C48,38.5 42,37.5 36,38.5 L36,69 C42,68 48,69 54,72.5 Z" />
+    <path
+      android:fillColor="#E8F3F3"
+      android:pathData="M54,42 C60,38.5 66,37.5 72,38.5 L72,69 C66,68 60,69 54,72.5 Z" />
+    <!-- text lines, aligned right on each page -->
+    <path
+      android:fillColor="#0F5257"
+      android:pathData="M40,46 H50 V48.2 H40 Z M42,51.5 H50 V53.7 H42 Z M44,63 H50 V65.2 H44 Z M58,46 H68 V48.2 H58 Z M60,51.5 H68 V53.7 H60 Z M58,63 H68 V65.2 H58 Z" />
+    <!-- scan line -->
+    <path
+      android:fillColor="#40FFC857"
+      android:pathData="M31,55 H77 V61 H31 Z" />
+    <path
+      android:fillColor="#FFC857"
+      android:pathData="M31,57.2 H77 V58.8 H31 Z" />
+  </group>
 </vector>

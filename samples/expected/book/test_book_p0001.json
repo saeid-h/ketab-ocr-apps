@@ -1,0 +1,91 @@
+{
+ "name": "test_book_p0001",
+ "width": 1166,
+ "height": 1654,
+ "lines": [
+  {
+   "box": [
+    408,
+    830,
+    758,
+    882
+   ],
+   "text": "با گزیده‌ای از غزل‌های حافظ",
+   "visual": "ظفاح یاه‌لزغ زا یا‌هدیزگ اب",
+   "role": "heading",
+   "start": true,
+   "reader": "ketab"
+  },
+  {
+   "box": [
+    324,
+    770,
+    840,
+    822
+   ],
+   "text": "نمونهٔ آزمایشی برای سنجش خواندن کتاب",
+   "visual": "باتک ندناوخ شجنس یارب یشیامزآ ٔهنومن",
+   "role": "body",
+   "start": false,
+   "reader": "ketab"
+  },
+  {
+   "box": [
+    298,
+    563,
+    864,
+    625
+   ],
+   "text": "شیخ مصلح‌الدین سعدی شیرازی",
+   "visual": "یزاریش یدعس نیدلا‌حلصم خیش",
+   "role": "heading",
+   "start": true,
+   "reader": "ketab"
+  },
+  {
+   "box": [
+    423,
+    381,
+    743,
+    515
+   ],
+   "text": "گلستان",
+   "visual": "ناتسلگ",
+   "role": "figure_text",
+   "start": false,
+   "reader": "ketab"
+  }
+ ],
+ "order": [
+  3,
+  2,
+  1,
+  0
+ ],
+ "pairs": [],
+ "assets": [
+  {
+   "label": "picture",
+   "box": [
+    436,
+    394,
+    729,
+    504
+   ],
+   "file": "test_book_p0001_00_picture.png",
+   "score": 0.675,
+   "cells": [],
+   "spans": [],
+   "caption_lines": [],
+   "text": false
+  }
+ ],
+ "source": {
+  "pdf": "samples/book/test_book.pdf",
+  "index": 0,
+  "scale": 2.7777777777777777,
+  "has_text": false,
+  "scan": true
+ },
+ "entries": []
+}

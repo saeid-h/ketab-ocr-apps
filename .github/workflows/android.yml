@@ -26,8 +26,8 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: models/.cache
-          key: models-${{ hashFiles('models/models.lock.json') }}
-      - run: uv run scripts/fetch_models.py
+          key: models-android-${{ hashFiles('models/models.lock.json') }}
+      - run: uv run scripts/fetch_models.py models/v9.onnx book/lines.onnx  # only what the APK bundles
       - name: Unit tests
         run: apps/android/gradlew -p apps/android :ocr-core:testDebugUnitTest
       - name: Build debug APKs
@@ -56,8 +56,8 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: models/.cache
-          key: models-${{ hashFiles('models/models.lock.json') }}
-      - run: uv run scripts/fetch_models.py
+          key: models-android-all-${{ hashFiles('models/models.lock.json') }}
+      - run: uv run scripts/fetch_models.py  # the bundled models and the book models (BookGoldenTest)
       - name: Golden tests
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -65,5 +65,11 @@ jobs:
           arch: x86_64
           target: google_apis
           disable-animations: true
+          ram-size: 4096M
           emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect
           script: apps/android/gradlew -p apps/android :ocr-core:connectedDebugAndroidTest
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: android-test-report
+          path: apps/android/ocr-core/build/reports/androidTests/

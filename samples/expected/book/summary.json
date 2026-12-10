@@ -1,0 +1,47 @@
+{
+  "source": "samples/book/test_book.pdf",
+  "pages": [
+    {
+      "page": "test_book_p0001",
+      "lines": 4,
+      "truth_lines": 4,
+      "cer": 0.0,
+      "roles_same": 2
+    },
+    {
+      "page": "test_book_p0002",
+      "lines": 9,
+      "truth_lines": 9,
+      "cer": 18.18,
+      "roles_same": 7
+    },
+    {
+      "page": "test_book_p0003",
+      "lines": 19,
+      "truth_lines": 19,
+      "cer": 4.04,
+      "roles_same": 13
+    },
+    {
+      "page": "test_book_p0004",
+      "lines": 19,
+      "truth_lines": 20,
+      "cer": 4.83,
+      "roles_same": 15
+    },
+    {
+      "page": "test_book_p0005",
+      "lines": 17,
+      "truth_lines": 17,
+      "cer": 3.89,
+      "roles_same": 17
+    },
+    {
+      "page": "test_book_p0006",
+      "lines": 16,
+      "truth_lines": 16,
+      "cer": 0.0,
+      "roles_same": 16
+    }
+  ]
+}

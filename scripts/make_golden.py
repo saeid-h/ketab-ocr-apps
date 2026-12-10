@@ -13,6 +13,10 @@ Writes
   samples/golden/<image>/contrast.png, contrast_gentle.png   `normalize_contrast` (uint8, exact)
   samples/golden/<image>/crop_<i>.png   the line crops `line_crops` cuts with the line finder (uint8, exact)
   samples/golden/<image>/input_<i>.npy  the model input for each crop (float32 [48, W], ink 1, paper 0)
+  samples/expected/book/<page>.json      book mode on samples/book/test_book.pdf: each page's lines (box, text, role),
+                                         reading order, couplet pairs, pictures and tables, as ketab_ocr.book writes them
+  samples/expected/book/book.md          the Markdown the book converter writes for it
+  samples/expected/book/summary.json     per page: CER and roles against samples/book/ground_truth.json
 
 Keep the dependency pin above equal to "pypi" in models/models.lock.json (scripts/bump_upstream.py prints a reminder).
 """
@@ -109,6 +113,44 @@ def generate(out_dir: Path) -> None:
     (out_dir / "expected" / "reference.json").write_text(
         json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )
+    generate_book(out_dir / "expected" / "book")
+
+
+def generate_book(out: Path) -> None:
+    """Book mode on the typeset test book: the page analysis every port must reproduce."""
+    from ketab_ocr.book import convert
+    from ketab_ocr.book.convert import load_models
+
+    missing = [n for n in ("layout", "couplets", "english", "tables") if not (CACHE / "book" / f"{n}.onnx").exists()]
+    if missing:
+        sys.exit(f"book models missing ({', '.join(missing)}): run `uv run scripts/fetch_models.py` first")
+    pdf = SAMPLES / "book" / "test_book.pdf"
+    with tempfile.TemporaryDirectory() as tmp:
+        result = convert(pdf, tmp, models=load_models(model_dir=CACHE), title="گلستان")
+        markdown = Path(result.markdown).read_text(encoding="utf-8")
+    shutil.rmtree(out, ignore_errors=True)
+    out.mkdir(parents=True)
+    truth = json.loads((SAMPLES / "book" / "ground_truth.json").read_text(encoding="utf-8"))["pages"]
+    summary = {"source": "samples/book/test_book.pdf", "pages": []}
+    for page, want in zip(result.pages, truth):
+        d = page.to_dict()
+        d["source"]["pdf"] = "samples/book/test_book.pdf"  # not the absolute path of this machine
+        for asset in d["assets"]:
+            asset["score"] = round(asset["score"], 3)
+        (out / f"{page.name}.json").write_text(json.dumps(d, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+        got = [page.lines[i] for i in page.order]
+        text = "\n".join(line.text for line in got)
+        roles = sum(a.role.value == b["role"] for a, b in zip(got, want["lines"]))
+        summary["pages"].append({
+            "page": page.name,
+            "lines": len(got),
+            "truth_lines": len(want["lines"]),
+            "cer": cer(text, "\n".join(line["text"] for line in want["lines"])),
+            "roles_same": roles,
+        })
+        print(f"{summary['pages'][-1]['cer']:6.2f}%  {page.name}  roles {roles}/{len(want['lines'])}")
+    (out / "book.md").write_text(markdown, encoding="utf-8")
+    (out / "summary.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
 def check() -> None:
@@ -146,9 +188,47 @@ def check() -> None:
                 y = np.asarray(Image.open(SAMPLES / "golden" / stem / f), dtype=np.int16)
                 if x.shape != y.shape or np.abs(x - y).max() > 1:
                     problems.append(f"{name}: {f} differs")
+        problems += check_book(fresh / "expected" / "book", SAMPLES / "expected" / "book")
         if problems:
             sys.exit("golden outputs are out of date (run `uv run scripts/make_golden.py`):\n" + "\n".join(problems))
         print("golden outputs match the reference")
+
+
+def check_book(new_dir: Path, old_dir: Path) -> list[str]:
+    """Book pages: same lines (text exact, role, box within 3 px), order, couplets and assets; the same Markdown.
+    A tiny box (a page number, a note mark) may move a little more between machines: the line finder grows each box
+    from its float map, so it gets up to a quarter of its short side."""
+    problems = []
+    new_files = sorted(p.name for p in new_dir.glob("*.json"))
+    if new_files != sorted(p.name for p in old_dir.glob("*.json")):
+        return [f"book: files {new_files} differ from the committed ones"]
+    def near(a: list, b: list) -> bool:
+        if len(a) != len(b):
+            return False
+        room = max(3, 0.25 * min(b[2] - b[0], b[3] - b[1])) if len(b) == 4 else 3
+        return all(abs(x - y) <= room for x, y in zip(a, b))
+    for name in new_files:
+        if name == "summary.json":
+            continue
+        a = json.loads((new_dir / name).read_text(encoding="utf-8"))
+        b = json.loads((old_dir / name).read_text(encoding="utf-8"))
+        if len(a["lines"]) != len(b["lines"]):
+            problems.append(f"book {name}: {len(a['lines'])} lines != committed {len(b['lines'])}")
+            continue
+        for i, (x, y) in enumerate(zip(a["lines"], b["lines"])):
+            if (x["text"], x["role"], x["start"], x["reader"]) != (y["text"], y["role"], y["start"], y["reader"]):
+                problems.append(f"book {name} line {i}: {x['role']} {x['text']!r} != committed {y['role']} {y['text']!r}")
+            elif not near(x["box"], y["box"]):
+                problems.append(f"book {name} line {i}: box {x['box']} != committed {y['box']}")
+        for key in ("order", "pairs", "entries"):
+            if a[key] != b[key]:
+                problems.append(f"book {name}: {key} {a[key]} != committed {b[key]}")
+        if [(x["label"], x["cells"], x["spans"]) for x in a["assets"]] != [(y["label"], y["cells"], y["spans"]) for y in b["assets"]] \
+                or not all(near(x["box"], y["box"]) for x, y in zip(a["assets"], b["assets"])):
+            problems.append(f"book {name}: pictures/tables differ")
+    if (new_dir / "book.md").read_text(encoding="utf-8") != (old_dir / "book.md").read_text(encoding="utf-8"):
+        problems.append("book: book.md differs")
+    return problems
 
 
 if __name__ == "__main__":
