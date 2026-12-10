@@ -113,7 +113,8 @@ def generate(out_dir: Path) -> None:
 
 def check() -> None:
     """Regenerate into a temporary folder and compare with the committed files. Exact for text and pixels; ONNX
-    Runtime's float results may differ in the last bits between machines, so boxes may move 1 px and confidences 0.01."""
+    Runtime's float results differ in the last bits between machines (macOS arm64 vs. Linux x86_64 moves the line
+    finder's boxes up to 1.5 px), so boxes get the ports' tolerance of 3 px and confidences 0.01."""
     with tempfile.TemporaryDirectory() as tmp:
         fresh = Path(tmp)
         generate(fresh)
@@ -131,7 +132,7 @@ def check() -> None:
                     problems.append(f"{name} ({mode}): confidence {a[mode]['confidence']} != {b[mode]['confidence']}")
             boxes_a, boxes_b = sorted(a["finder_boxes"]), sorted(b["finder_boxes"])
             if len(boxes_a) != len(boxes_b) or any(
-                abs(x - y) > 1 for p, q in zip(boxes_a, boxes_b) for x, y in zip(p, q)
+                abs(x - y) > 3 for p, q in zip(boxes_a, boxes_b) for x, y in zip(p, q)
             ):
                 problems.append(f"{name}: line boxes {boxes_a} != committed {boxes_b}")
             stem = Path(name).stem
