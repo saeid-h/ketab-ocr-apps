@@ -1,0 +1,184 @@
+{
+ "name": "test_book_p0002",
+ "width": 1166,
+ "height": 1654,
+ "lines": [
+  {
+   "box": [
+    573,
+    1556,
+    590,
+    1571
+   ],
+   "text": "۲",
+   "visual": "۲",
+   "role": "pagenum",
+   "start": false,
+   "reader": "ketab"
+  },
+  {
+   "box": [
+    864,
+    394,
+    1040,
+    448
+   ],
+   "text": "غزلی از حافظ",
+   "visual": "ظفاح زا یلزغ",
+   "role": "body",
+   "start": true,
+   "reader": "ketab"
+  },
+  {
+   "box": [
+    125,
+    400,
+    151,
+    445
+   ],
+   "text": "۶",
+   "visual": "۶",
+   "role": "body",
+   "start": false,
+   "reader": "ketab"
+  },
+  {
+   "box": [
+    684,
+    327,
+    1038,
+    376
+   ],
+   "text": "باب اول: در سیرت پادشاهان",
+   "visual": "ناهاشداپ تریس رد :لوا باب",
+   "role": "body",
+   "start": true,
+   "reader": "ketab"
+  },
+  {
+   "box": [
+    125,
+    331,
+    153,
+    377
+   ],
+   "text": "۵",
+   "visual": "۵",
+   "role": "body",
+   "start": false,
+   "reader": "ketab"
+  },
+  {
+   "box": [
+    939,
+    253,
+    1046,
+    312
+   ],
+   "text": "دیباچه",
+   "visual": "هچابید",
+   "role": "body",
+   "start": true,
+   "reader": "ketab"
+  },
+  {
+   "box": [
+    123,
+    257,
+    156,
+    317
+   ],
+   "text": "۳",
+   "visual": "۳",
+   "role": "body",
+   "start": false,
+   "reader": "ketab"
+  },
+  {
+   "box": [
+    506,
+    148,
+    656,
+    216
+   ],
+   "text": "فهرست",
+   "visual": "تسرهف",
+   "role": "heading",
+   "start": true,
+   "reader": "ketab"
+  },
+  {
+   "box": [
+    539,
+    63,
+    624,
+    110
+   ],
+   "text": "گلستان",
+   "visual": "ناتسلگ",
+   "role": "header",
+   "start": false,
+   "reader": "ketab"
+  }
+ ],
+ "order": [
+  8,
+  5,
+  6,
+  3,
+  4,
+  1,
+  2,
+  7,
+  0
+ ],
+ "pairs": [],
+ "assets": [
+  {
+   "label": "table",
+   "box": [
+    128,
+    258,
+    1037,
+    441
+   ],
+   "file": "test_book_p0002_00_table.png",
+   "score": 0.608,
+   "cells": [
+    [
+     "دیباچه ۳"
+    ],
+    [
+     "باب اول: در سیرت پادشاهان ۵"
+    ],
+    [
+     "غزلی از حافظ ۶"
+    ]
+   ],
+   "spans": [],
+   "caption_lines": [],
+   "text": false
+  }
+ ],
+ "source": {
+  "pdf": "samples/book/test_book.pdf",
+  "index": 1,
+  "scale": 2.7777777777777777,
+  "has_text": false,
+  "scan": true
+ },
+ "entries": [
+  [
+   5,
+   6
+  ],
+  [
+   3,
+   4
+  ],
+  [
+   1,
+   2
+  ]
+ ]
+}

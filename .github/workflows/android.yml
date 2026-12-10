@@ -26,8 +26,8 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: models/.cache
-          key: models-${{ hashFiles('models/models.lock.json') }}
-      - run: uv run scripts/fetch_models.py
+          key: models-android-${{ hashFiles('models/models.lock.json') }}
+      - run: uv run scripts/fetch_models.py models/v9.onnx book/lines.onnx  # only what the APK bundles
       - name: Unit tests
         run: apps/android/gradlew -p apps/android :ocr-core:testDebugUnitTest
       - name: Build debug APKs
@@ -56,8 +56,8 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: models/.cache
-          key: models-${{ hashFiles('models/models.lock.json') }}
-      - run: uv run scripts/fetch_models.py
+          key: models-android-${{ hashFiles('models/models.lock.json') }}
+      - run: uv run scripts/fetch_models.py models/v9.onnx book/lines.onnx  # only what the APK bundles
       - name: Golden tests
         uses: reactivecircus/android-emulator-runner@v2
         with:

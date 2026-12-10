@@ -8,8 +8,8 @@ Each phase is a GitHub milestone; its parts are issues.
 |---|---|---|---|
 | 0 | all | repository, submodule, pinned models, samples and golden outputs, docs, CI | ✅ done |
 | 1a | Android | image OCR: lines and paragraphs, line finder, crop selection, share sheet, camera, English/Farsi UI | 🚧 `android-v0.1.0` in progress |
-| 1b | Android | page mode: a whole page in reading order (layout regions, columns, footnotes) | planned |
-| 1c | Android | book mode: PDF and page images → EPUB, Word, Markdown, searchable PDF | planned |
+| 1b | Android | page mode: a whole page in reading order (layout regions, columns, footnotes) | 🚧 in progress |
+| 1c | Android | book mode: PDF and page images → EPUB, Word, Markdown, searchable PDF (the user picks which) | 🚧 in progress |
 | 2 | Windows | WinUI 3 app (C#/.NET + ONNX Runtime + OpenCvSharp): image, page and book mode; `.exe` release | planned |
 | 3 | Python | one-file PySide6 app run with `uv run`, on top of the `ketab-ocr` package; all modes | planned |
 | 4 | macOS | SwiftUI app with the Core ML models; `.dmg` release | planned |
@@ -17,8 +17,8 @@ Each phase is a GitHub milestone; its parts are issues.
 
 ## Open questions for later phases
 
-- **Book mode on phones.** The layout model `book/layout.onnx` is 171 MB, three times the rest of the app. Options:
-  download it on first use, or a smaller export. Decide in Phase 1b.
+- **Book mode on phones.** Decided in [ADR 0006](docs/decisions/0006-book-model-pack-on-release.md): the book models
+  are a pack attached to the release and downloaded by the app after a notice.
 - **Distribution.** Google Play, F-Droid, Microsoft Store and the App Store need accounts and reviews; until then
   releases are on GitHub.
 - **Signing.** Android releases need a release key kept outside the repository (GitHub Actions secrets); Windows and

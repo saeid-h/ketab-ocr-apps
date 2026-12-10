@@ -42,7 +42,7 @@ def main(tag: str) -> None:
     for name in lock["files"]:
         if name not in blobs or not blobs[name].get("lfs"):
             sys.exit(f"{name} is no longer on the Hub (or not an LFS file): update the lock by hand")
-        lock["files"][name] = {"size": blobs[name]["size"], "sha256": blobs[name]["lfs"]["sha256"]}
+        lock["files"][name].update(size=blobs[name]["size"], sha256=blobs[name]["lfs"]["sha256"])  # keeps "pack"
     lock["revision"] = info["sha"]
     lock["upstream_tag"] = tag
     lock["pypi"] = f"ketab-ocr=={tag.removeprefix('v')}"

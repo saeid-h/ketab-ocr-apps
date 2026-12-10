@@ -8,9 +8,11 @@ The shared test data for every app. Each app's tests read these files and must a
 | `lines/` | images of one or a few text lines: the input of line mode |
 | `pages/` | whole scanned pages: the input of page and book mode (Phase 1b, 1c) |
 | `pdf/` | a small scanned PDF for book conversion (Phase 1c) |
+| `book/` | the typeset test book for book mode: `book.json` (its content), `test_book.pdf` (6 scanned-style A5 pages), `ground_truth.json` (every printed line with its role) |
 | `ground_truth.json` | the exact text of the images where it is known (hand-checked or rendered from known text) |
 | `synthetic.json` | text, font and style of the synthetic lines, input of `scripts/render_synthetic.swift` |
 | `expected/reference.json` | what the Python reference (ketab-ocr 1.6.1, pinned model) reads, with and without the line finder, its line boxes and its character error rate |
+| `expected/book/` | what the reference's book mode makes of `book/test_book.pdf`: each page's lines, roles, reading order, couplets and tables, the Markdown output, and a summary against the ground truth |
 | `golden/<image>/` | the reference's intermediate steps: `contrast.png`, `contrast_gentle.png`, `crop_<i>.png`, `input_<i>.npy` |
 
 `expected/` and `golden/` are written by `uv run scripts/make_golden.py`; do not edit them by hand.
@@ -24,6 +26,7 @@ The shared test data for every app. Each app's tests read these files and must a
 | `lines/synth_*.png` | rendered by this project (`scripts/render_synthetic.swift`) with Vazirmatn and Noto Naskh Arabic | MIT (images); fonts OFL-1.1, not redistributed | exact: the rendered text |
 | `pages/kaveh_1921_no11_p2.jpg`, `pages/kaveh_1921_no11_p3.jpg` | *Kaveh*, new series, year 2, no. 11, Berlin, 2 November 1921, pages 2–3, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:%DA%A9%D8%A7%D9%88%D9%87%D8%8C_%D8%AF%D9%88%D8%B1%D9%87%D9%94_%D8%AC%D8%AF%DB%8C%D8%AF%D8%8C_%D8%B3%D8%A7%D9%84_%D8%AF%D9%88%D9%91%D9%85%D8%8C_%D8%B4%D9%85%D8%A7%D8%B1%D9%87%D9%94_%DB%B1%DB%B1%D8%8C_%DB%B2%DB%B4_%D8%AE%D8%B1%D8%AF%D8%A7%D8%AF_%DB%B1%DB%B2%DB%B9%DB%B0_%DB%8C%D8%B2%D8%AF%DA%AF%D8%B1%D8%AF%DB%8C%D8%8C_%DB%B1_%D8%B1%D8%A8%DB%8C%D8%B9%E2%80%8C%D8%A7%D9%84%D8%A7%D9%88%D9%84_%DB%B1%DB%B3%DB%B3%DB%B9_%D9%82%D9%85%D8%B1%DB%8C%D8%8C_%DB%B2_%D9%86%D9%88%D8%A7%D9%85%D8%A8%D8%B1_%DB%B1%DB%B9%DB%B2%DB%B1_%D9%85%DB%8C%D9%84%D8%A7%D8%AF%DB%8C.pdf), rendered at 1280 px wide | public domain | none: scored against the reference |
 | `pdf/kaveh_1921_no11_2pages.pdf` | the two pages above (front page first) as a scanned PDF | public domain | none |
+| `book/test_book.pdf`, `book/ground_truth.json` | typeset by this project (`swift scripts/render_book.swift` from `book/book.json`) with Parastoo and Vazirmatn; the text is Saadi's *Golestan* (1258) and a ghazal of Hafez (14th century), public domain; footnotes and contents written for this project | MIT (images); fonts OFL-1.1, not redistributed | exact: the typeset text |
 | `lines/real_kaveh_line.png`, `real_kaveh_paragraph.png` (page 3, right column), `real_kaveh_digits.png` (page 2, list of corrections) | cut from the pages above | public domain | none: scored against the reference |
 
 ## What each sample tests
@@ -42,6 +45,22 @@ The shared test data for every app. Each app's tests read these files and must a
 | `real_kaveh_line` | a real 1921 scan, letterpress type |
 | `real_kaveh_paragraph` | three real lines with some show-through from the back of the page |
 | `real_kaveh_digits` | three lines whose ink touches: only the line finder separates them (without it the reader fails, in Python as in every port) |
+
+## The test book
+
+Six A5 pages, rendered at 200 dpi and stored as one image per page, like a scanned book:
+
+| page | tests |
+|---|---|
+| 1 | title page: large title (read as a picture by the layout model), centred lines |
+| 2 | contents: titles with page numbers (the reference reads them as a table) |
+| 3 | running header, heading, justified paragraphs with raised footnote markers, short couplets between prose, footnotes under a rule, page number |
+| 4 | paragraphs and couplets; one long couplet whose halves the line finder joins into one line |
+| 5 | chapter heading and sub-heading, a story with a couplet |
+| 6 | a ghazal of five couplets, set in two columns |
+
+The reference does not read every page perfectly (`expected/book/summary.json`): the ports must reproduce what it does,
+mistakes included, and the ground truth shows where book mode can still improve.
 
 ## Adding a sample
 
