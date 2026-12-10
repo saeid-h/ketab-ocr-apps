@@ -32,7 +32,7 @@
   <string name="back">Back</string>
   <string name="full_manual">Open the full user manual</string>
   <string name="help_title">How to use Ketab OCR</string>
-  <string name="help_1">1. Choose an image, take a photo, or share an image to Ketab OCR from another app.</string>
+  <string name="help_1">1. Choose an image, take a photo, or open a PDF (then pick its page). You can also share an image or a PDF to Ketab OCR from another app.</string>
   <string name="help_2">2. Drag on the image to select the paragraph or lines you want. Without a selection the whole image is read.</string>
   <string name="help_3">3. Tap Read. The text appears below the image; copy it or share it.</string>
   <string name="help_tips_title">Tips for good results</string>
