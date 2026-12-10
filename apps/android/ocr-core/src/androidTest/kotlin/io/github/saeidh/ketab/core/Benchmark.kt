@@ -84,11 +84,15 @@ class Benchmark {
         log("$name: not available (${e.message?.lineSequence()?.first()})"); continue
       }
       ocr.use {
-        it.recognize(crops.take(2), crop = false)  // warm-up
-        it.detectLines(contrast)
-        val text = timed("$name: reader x${crops.size}") { it.recognize(crops, crop = false) }
-        timed("$name: lineFinder") { it.detectLines(contrast) }
-        log("$name: first line ${text.firstOrNull()?.text?.take(40)}")
+        try {
+          it.recognize(crops.take(2), crop = false)  // warm-up
+          it.detectLines(contrast)
+          val text = timed("$name: reader x${crops.size}") { it.recognize(crops, crop = false) }
+          timed("$name: lineFinder") { it.detectLines(contrast) }
+          log("$name: first line ${text.firstOrNull()?.text?.take(40)}")
+        } catch (e: Exception) {  // a provider that can't run a model here (e.g. NNAPI on an emulator) is only reported
+          log("$name: failed (${e.message?.lineSequence()?.first()})")
+        }
       }
     }
   }
