@@ -78,7 +78,7 @@ private func compare(_ a: Gray, _ b: Gray) -> (count: Int, worst: Int) {
     for c in fixtures["contours"]! {
         let g = gray(c["src"])
         let mask = Mask(height: g.height, width: g.width, data: g.pixels.map { $0 > 0 })
-        let mine = Contours.borders(mask).map { Contours.minAreaRect($0) }
+        let mine = Contours.borders(mask).map { Contours.minAreaRect($0.points, hole: $0.hole) }
         let theirs = (c["rects"] as! [[String: Any]])
         // match each cv2 rectangle to one of ours with the same corners (any order), within 0.01 px
         func key(_ corners: [Point2]) -> [Double] {

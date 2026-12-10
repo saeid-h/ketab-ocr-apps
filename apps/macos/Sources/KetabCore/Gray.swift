@@ -74,9 +74,17 @@ private let coefScale = 1 << coefBits  // INTER_RESIZE_COEF_SCALE
 extension Gray {
     /// cv2.resize(src, (width, height), interpolation=...).
     public func resized(width dw: Int, height dh: Int, _ interpolation: Interpolation) -> Gray {
+        resized(dw, dh, Double(dw) / Double(width), Double(dh) / Double(height), interpolation)
+    }
+
+    /// cv2.resize(src, None, fx=scale, fy=scale, interpolation=...): OpenCV then uses `scale` itself, not the ratio of
+    /// the rounded sizes.
+    public func resized(scale: Double, _ interpolation: Interpolation) -> Gray {
+        resized(cvRound(Double(width) * scale), cvRound(Double(height) * scale), scale, scale, interpolation)
+    }
+
+    private func resized(_ dw: Int, _ dh: Int, _ invScaleX: Double, _ invScaleY: Double, _ interpolation: Interpolation) -> Gray {
         if dw == width && dh == height { return self }
-        let invScaleX = Double(dw) / Double(width)
-        let invScaleY = Double(dh) / Double(height)
         let scaleX = 1 / invScaleX
         let scaleY = 1 / invScaleY
         let iscaleX = Int(clamping: cvRound(scaleX))
@@ -515,10 +523,10 @@ enum Contours {
     /// The point sets of cv2.findContours(mask, RETR_LIST, CHAIN_APPROX_SIMPLE) as far as their convex hulls go (all
     /// the line finder uses them for): the outer border of each 8-connected part, and the border of each hole
     /// (a 4-connected unset region enclosed by a part) along the set pixels around it. Pixels outside are unset.
-    static func borders(_ mask: Mask) -> [[Point2]] {
+    static func borders(_ mask: Mask) -> [(points: [Point2], hole: Bool)] {
         let w = mask.width
         let h = mask.height
-        var out: [[Point2]] = []
+        var out: [(points: [Point2], hole: Bool)] = []
         // outer borders: set pixels with an unset 4-neighbour, grouped by 8-connected part
         let (labels, count) = mask.components()
         var parts = [[Point2]](repeating: [], count: count)
@@ -530,7 +538,7 @@ enum Contours {
                 }
             }
         }
-        out += parts.dropFirst().filter { !$0.isEmpty }
+        out += parts.dropFirst().filter { !$0.isEmpty }.map { ($0, false) }
         // holes: 4-connected unset regions that do not reach the edge
         var hole = [Int32](repeating: 0, count: w * h)
         var next: Int32 = 1
@@ -560,7 +568,7 @@ enum Contours {
                     if mask.data[yy * w + xx] { border.insert(yy * w + xx) }
                 }
             }
-            out.append(border.sorted().map { Point2(Double($0 % w), Double($0 / w)) })
+            out.append((border.sorted().map { Point2(Double($0 % w), Double($0 / w)) }, true))
         }
         return out
     }
