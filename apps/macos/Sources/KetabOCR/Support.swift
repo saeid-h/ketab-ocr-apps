@@ -4,44 +4,6 @@ import ImageIO
 import KetabCore
 import Observation
 
-/// The interface language; views that show text read it, so they are drawn again when it changes.
-@MainActor @Observable final class Language {
-    static let shared = Language()
-    var fa: Bool = Storage.loadFarsi() {
-        didSet { Storage.saveFarsi(fa) }
-    }
-}
-
-/// The interface's text in the current language.
-@MainActor enum S {
-    static var fa: Bool { Language.shared.fa }
-
-    /// Text for the key; {0}-style arguments, numbers in Persian digits in Farsi.
-    static func t(_ key: String, _ args: Any...) -> String {
-        var text = (fa ? faText[key] : nil) ?? enText[key] ?? key
-        for (k, a) in args.enumerated() {
-            let s: String
-            switch a {
-            case let d as Double: s = String(format: "%.1f", d)
-            case let i as Int: s = String(i)
-            default: s = "\(a)"
-            }
-            text = text.replacingOccurrences(of: "{\(k)}", with: fa && !(a is String) ? digits(s) : s)
-        }
-        return text
-    }
-
-    /// Western digits to Persian ones (and the decimal point to the Persian one).
-    static func digits(_ s: String) -> String {
-        String(String.UnicodeScalarView(s.unicodeScalars.map { c in
-            if c.value >= 0x30 && c.value <= 0x39 { return Unicode.Scalar(0x06F0 + c.value - 0x30)! }
-            return c == "." ? "\u{066B}" : c
-        }))
-    }
-
-    static func mb(_ bytes: Int64) -> String { t("{0}", Int((Double(bytes) / 1e6).rounded())) }
-}
-
 /// Where the app keeps its files, and its settings.
 enum Storage {
     /// Set to keep everything in one folder (the screenshot tool does, to leave the user's own files alone).
@@ -122,25 +84,6 @@ enum Images {
         return CGImage(width: image.width, height: image.height, bitsPerComponent: 8, bitsPerPixel: 24, bytesPerRow: image.width * 3,
                        space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.none.rawValue),
                        provider: provider, decode: nil, shouldInterpolate: true, intent: .defaultIntent)
-    }
-}
-
-/// The shared reader (the line reader and the line finder), loaded on first use; one reading at a time.
-final class Reader: @unchecked Sendable {
-    static let shared = Reader()
-    private let lock = NSLock()
-    private var ocr: KetabOcr?
-
-    var isLoaded: Bool { lock.withLock { ocr != nil } }
-
-    func use<T>(_ body: (KetabOcr) throws -> T) throws -> T {
-        lock.lock()
-        defer { lock.unlock() }
-        if ocr == nil {
-            ocr = try KetabOcr(reader: Data(contentsOf: Storage.bundled("models/v9.onnx")),
-                               lines: Data(contentsOf: Storage.bundled("book/lines.onnx")))
-        }
-        return try body(ocr!)
     }
 }
 

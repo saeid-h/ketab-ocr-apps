@@ -29,6 +29,11 @@ apps/windows/**/AppPackages/
 apps/macos/.build/
 apps/macos/vendor/
 apps/macos/dist/
+apps/ios/vendor/
+apps/ios/build/
+apps/ios/dist/
+apps/ios/*.xcodeproj/
+apps/ios/Sources/KetabOCR/Info.plist
 apps/macos/**/xcuserdata/
 apps/ios/**/xcuserdata/
 DerivedData/
