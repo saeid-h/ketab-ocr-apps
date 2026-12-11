@@ -59,6 +59,9 @@ targets:
         embed: true
       - sdk: CoreML.framework
       - sdk: libc++.tbd
+      # the static ONNX Runtime's Core ML part uses zlib and SQLite
+      - sdk: libz.tbd
+      - sdk: libsqlite3.tbd
     settings:
       base:
         PRODUCT_NAME: KetabOCR
