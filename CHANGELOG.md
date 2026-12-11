@@ -31,6 +31,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## Windows
 
+### [0.1.1] – 2026-12-10
+
+- ONNX Runtime's usage telemetry is turned off: its Windows builds collect it unless the app opts out, and the
+  app sends nothing.
+
 ### [0.1.0] – 2026-12-10
 
 - First release: one `KetabOCR.exe` for Windows 10/11 (64-bit), nothing to install.

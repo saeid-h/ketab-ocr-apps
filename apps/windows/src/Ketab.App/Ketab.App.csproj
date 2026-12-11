@@ -7,7 +7,7 @@
     <Nullable>enable</Nullable>
     <AssemblyName>KetabOCR</AssemblyName>
     <RootNamespace>Ketab.App</RootNamespace>
-    <Version>0.1.0</Version>
+    <Version>0.1.1</Version>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets/ketab.ico</ApplicationIcon>
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>

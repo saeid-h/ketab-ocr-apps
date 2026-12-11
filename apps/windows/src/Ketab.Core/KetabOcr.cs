@@ -29,6 +29,10 @@ public sealed partial class KetabOcr : IDisposable
   public const int BatchPixels = 64 * 1024;
   public const int PadRight = 16;  // blank columns after each line, as the model saw in training
 
+  // The apps send nothing: ONNX Runtime's Windows builds collect usage telemetry unless it is turned off. Every
+  // session (the book models' too) is made with Options() below, so this runs before the first one.
+  static KetabOcr() => OrtEnv.Instance().DisableTelemetryEvents();
+
   private readonly InferenceSession _session;
   private readonly LineFinder? _finder;
   public IReadOnlyList<string> Alphabet { get; }
