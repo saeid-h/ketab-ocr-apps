@@ -62,6 +62,8 @@ targets:
       # the static ONNX Runtime's Core ML part uses zlib and SQLite
       - sdk: libz.tbd
       - sdk: libsqlite3.tbd
+      # and its telemetry part (turned off in Onnx.swift) watches the network; Xcode 27 links this by itself
+      - sdk: Network.framework
     settings:
       base:
         PRODUCT_NAME: KetabOCR
