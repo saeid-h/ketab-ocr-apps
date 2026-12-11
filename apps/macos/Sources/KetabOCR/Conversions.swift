@@ -1,3 +1,4 @@
+// Shared by the macOS and iOS apps (the iOS project compiles this file from here).
 import Foundation
 import KetabCore
 import Observation
@@ -26,11 +27,21 @@ import Observation
     func save() {
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         let json: [String: Any] = [
-            "pdf": pdf.path, "title": title, "output": output.path, "done": state == .done, "pages": pages,
+            "pdf": Self.stored(pdf), "title": title, "output": Self.stored(output), "done": state == .done, "pages": pages,
             "formats": formats.map(\.rawValue),
         ]
         try? JSONSerialization.data(withJSONObject: json, options: [.prettyPrinted, .sortedKeys])
             .write(to: dir.appendingPathComponent("job.json"))
+    }
+
+    /// A path as job.json keeps it: under the home folder as "~/…", since an iOS app's home moves when it is updated.
+    static func stored(_ url: URL) -> String {
+        let home = NSHomeDirectory() + "/"
+        return url.path.hasPrefix(home) ? "~/" + url.path.dropFirst(home.count) : url.path
+    }
+
+    static func restored(_ path: String) -> URL {
+        URL(fileURLWithPath: path.hasPrefix("~/") ? NSHomeDirectory() + "/" + path.dropFirst(2) : path)
     }
 
     static func load(_ dir: URL) -> Conversion? {
@@ -38,8 +49,8 @@ import Observation
               let json = try? JSONSerialization.jsonObject(with: d) as? [String: Any],
               let pdf = json["pdf"] as? String, let title = json["title"] as? String, let output = json["output"] as? String,
               let pages = json["pages"] as? [Int], let formats = json["formats"] as? [String] else { return nil }
-        let c = Conversion(id: dir.lastPathComponent, pdf: URL(fileURLWithPath: pdf), title: title, pages: pages,
-                           formats: formats.compactMap(BookFormat.init(rawValue:)), output: URL(fileURLWithPath: output))
+        let c = Conversion(id: dir.lastPathComponent, pdf: restored(pdf), title: title, pages: pages,
+                           formats: formats.compactMap(BookFormat.init(rawValue:)), output: restored(output))
         let job = BookJob(dir: c.dir)
         c.done = pages.filter(job.isDone).count
         c.state = json["done"] as? Bool == true ? .done : .stopped
@@ -77,6 +88,7 @@ final class BookModelCache: @unchecked Sendable {
 
     private(set) var all: [Conversion]
     private var running: Conversion?
+    var isBusy: Bool { running != nil }
     private var task: Task<Void, Never>?
 
     private init() {

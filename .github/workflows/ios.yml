@@ -1,0 +1,36 @@
+name: iOS CI
+
+on:
+  push:
+    branches: [main]
+    paths: [apps/ios/**, apps/macos/Sources/**, models/**, .github/workflows/ios.yml]
+  pull_request:
+    paths: [apps/ios/**, apps/macos/Sources/**, models/**, .github/workflows/ios.yml]
+  workflow_dispatch:
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    # KetabCore's tests run in macOS CI; this builds the iOS app on the same sources
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v6
+      - run: brew install xcodegen
+      - uses: actions/cache@v4
+        with:
+          path: models/.cache
+          key: models-ios-${{ hashFiles('models/models.lock.json') }}
+      - run: uv run scripts/fetch_models.py
+      - name: Libraries, models and the Xcode project
+        run: apps/ios/tools/prepare.sh
+      - name: Build the unsigned .ipa
+        run: apps/ios/tools/make_ipa.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ketab-ocr-ios
+          path: apps/ios/dist/*.ipa
+          retention-days: 7

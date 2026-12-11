@@ -77,7 +77,7 @@ The reader and the line finder are bundled next to the program; the book models 
 |---|---|---|---|
 | Python | one file, PySide6, run with `uv run`; imports `ketab-ocr` | downloaded and cached by `ketab-ocr` from Hugging Face, pinned revision | the package itself: no port |
 | macOS | Swift, SwiftUI, ONNX Runtime (C API), PDFium; see [apps/macos](../apps/macos/README.md) and [ADR 0008](decisions/0008-macos-swift-port-onnx.md) | ONNX, the reader and line finder bundled, the book models as a download | port in the `KetabCore` package; OpenCV's routines rewritten in Swift |
-| iOS | Swift, SwiftUI, the macOS app's `KetabCore` | ONNX | the macOS port |
+| iOS | Swift, SwiftUI, the macOS app's `KetabCore` sources; see [apps/ios](../apps/ios/README.md) and [ADR 0009](decisions/0009-ios-sideloaded-ipa.md) | ONNX, the reader and line finder bundled, the book models as a download | the macOS port |
 
 Each new app gets its own folder, CI workflow filtered to that folder, tag prefix and manual. See
 [decisions/](decisions/) for why.

@@ -1,0 +1,5 @@
+// ONNX Runtime's C API for KetabCore (headers in vendor/include/onnxruntime, from tools/fetch_native.py).
+module COnnxRuntime {
+    header "COnnxRuntime.h"
+    export *
+}

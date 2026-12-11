@@ -8,7 +8,7 @@ pages, and convert PDF books to a searchable PDF, Word, EPUB, Markdown and plain
 
 ```
 Package.swift
-Sources/KetabCore        the pipeline in Swift, no UI (for macOS and, later, iOS)
+Sources/KetabCore        the pipeline in Swift, no UI (for macOS and iOS)
   Gray.swift             OpenCV's routines the pipeline uses, rewritten (resize, blur, Otsu, closing, contours, …)
   Preprocess.swift       contrast, line bands, crops          ┐ ports of ketab-ocr's ocr.py,
   LineFinder.swift       the PP-OCRv5 line finder              │ lines.py and bidi.py

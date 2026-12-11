@@ -1,5 +1,7 @@
+// Shared by the macOS and iOS apps (the iOS project compiles this file from here).
 import CryptoKit
 import Foundation
+import KetabCore
 import Observation
 
 /// The book model pack (docs/decisions/0006), as in the Android and Windows apps: downloaded once, on the user's
@@ -133,14 +135,15 @@ import Observation
 
     struct BadPack: Error { let message: String }
 
-    /// Unzips the pack into `dir` and checks each model's size and sha256.
+    /// Unzips the pack's models into `dir` (only the files the lock names) and checks each one's size and sha256.
     nonisolated static func unpack(_ zip: URL, into dir: URL, _ files: [String: (size: Int64, sha256: String)]) throws {
-        let p = Process()
-        p.executableURL = URL(fileURLWithPath: "/usr/bin/ditto")
-        p.arguments = ["-x", "-k", zip.path, dir.path]
-        try p.run()
-        p.waitUntilExit()
-        if p.terminationStatus != 0 { throw BadPack(message: "the pack is not a zip file") }
+        let entries: [Unzip.Entry]
+        do { entries = try Unzip.entries(zip) } catch { throw BadPack(message: "the pack is not a zip file") }
+        for entry in entries where files[entry.name] != nil {
+            let out = dir.appendingPathComponent(entry.name)
+            try FileManager.default.createDirectory(at: out.deletingLastPathComponent(), withIntermediateDirectories: true)
+            do { try Unzip.extract(zip, entry, to: out) } catch { throw BadPack(message: "\(entry.name): \(error)") }
+        }
         for (name, f) in files { try check(dir.appendingPathComponent(name), name, f) }
     }
 

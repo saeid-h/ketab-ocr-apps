@@ -1,0 +1,5 @@
+// PDFium's C API for KetabCore (headers in vendor/include/pdfium, from tools/fetch_native.py).
+module CPdfium {
+    header "CPdfium.h"
+    export *
+}
