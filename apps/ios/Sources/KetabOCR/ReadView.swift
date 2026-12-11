@@ -225,7 +225,8 @@ struct ReadView: View {
             if CameraView.available {
                 Button { showCamera = true } label: { Label(S.t("take_photo"), systemImage: "camera") }
             }
-            PhotosPicker(selection: $photoItem, matching: .images) { Label(S.t("choose_photo"), systemImage: "photo") }
+            let photos = S.t("choose_photo")  // the picker draws its label off the main actor
+            PhotosPicker(selection: $photoItem, matching: .images) { Label(photos, systemImage: "photo") }
             Button { showFiles = true } label: { Label(S.t("open_file"), systemImage: "folder") }
             Button { model.paste() } label: { Label(S.t("paste"), systemImage: "doc.on.clipboard") }
         }
