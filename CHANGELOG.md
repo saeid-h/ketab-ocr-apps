@@ -5,7 +5,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## Android
 
-### [0.1.0] – unreleased
+### [0.1.0] – 2026-12-10
 
 - First release: read printed Persian text from a photo, a screenshot or an image shared from another app.
 - Drag over the image to choose the lines to read; copy or share the text.
@@ -82,7 +82,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## iOS
 
-### [0.1.0] – unreleased
+### [0.1.0] – 2026-12-10
 
 - First release, for iPhone and iPad (iOS 17+): a SwiftUI app, released as an unsigned `.ipa` to install with
   Sideloadly or AltStore (not on the App Store).
