@@ -17,6 +17,8 @@ final class Onnx: @unchecked Sendable {
         let status = api.CreateEnv(ORT_LOGGING_LEVEL_ERROR, "ketab", &e)
         precondition(status == nil, "ONNX Runtime did not start")
         env = e!
+        // the apps send nothing: some ONNX Runtime builds (the iOS one from NuGet) carry Microsoft's telemetry
+        if let s = api.DisableTelemetryEvents(env) { api.ReleaseStatus(s) }
     }
 
     func check(_ status: OpaquePointer?) throws {
