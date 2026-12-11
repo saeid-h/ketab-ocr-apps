@@ -17,6 +17,8 @@ final class Onnx: @unchecked Sendable {
         let status = api.CreateEnv(ORT_LOGGING_LEVEL_ERROR, "ketab", &e)
         precondition(status == nil, "ONNX Runtime did not start")
         env = e!
+        // the apps send nothing: some ONNX Runtime builds (the iOS one from NuGet) carry Microsoft's telemetry
+        if let s = api.DisableTelemetryEvents(env) { api.ReleaseStatus(s) }
     }
 
     func check(_ status: OpaquePointer?) throws {
@@ -35,6 +37,11 @@ public final class OnnxSession: @unchecked Sendable {
     public let outputNames: [String]
     private let lock = NSLock()
 
+    /// Keeps each session's memory near its weights, for phones (the iOS app sets it once at start, as the Android app
+    /// does): no arena that keeps its peak, no memory pattern, no second (pre-packed) copy of the weights. The results
+    /// are the same; a page takes a little longer.
+    nonisolated(unsafe) public static var lowMemory = false
+
     public init(model: Data, threads: Int = 0) throws {
         let ort = Onnx.shared
         let api = ort.api
@@ -43,6 +50,11 @@ public final class OnnxSession: @unchecked Sendable {
         defer { api.ReleaseSessionOptions(options) }
         if threads > 0 { try ort.check(api.SetIntraOpNumThreads(options, Int32(threads))) }
         try ort.check(api.SetSessionGraphOptimizationLevel(options, ORT_ENABLE_ALL))
+        if Self.lowMemory {
+            try ort.check(api.DisableCpuMemArena(options))
+            try ort.check(api.DisableMemPattern(options))
+            try ort.check(api.AddSessionConfigEntry(options, "session.disable_prepacking", "1"))
+        }
         var s: OpaquePointer?
         try model.withUnsafeBytes { bytes in
             try ort.check(api.CreateSessionFromArray(ort.env, bytes.baseAddress, bytes.count, options, &s))

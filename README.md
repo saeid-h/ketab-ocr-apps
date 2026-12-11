@@ -4,6 +4,8 @@
 [![Android CI](https://github.com/saeid-h/ketab-ocr-apps/actions/workflows/android.yml/badge.svg)](https://github.com/saeid-h/ketab-ocr-apps/actions/workflows/android.yml)
 [![macOS release](https://img.shields.io/github/v/release/saeid-h/ketab-ocr-apps?filter=macos-*&label=macos)](https://github.com/saeid-h/ketab-ocr-apps/releases?q=macos)
 [![macOS CI](https://github.com/saeid-h/ketab-ocr-apps/actions/workflows/macos.yml/badge.svg)](https://github.com/saeid-h/ketab-ocr-apps/actions/workflows/macos.yml)
+[![iOS release](https://img.shields.io/github/v/release/saeid-h/ketab-ocr-apps?filter=ios-*&label=ios)](https://github.com/saeid-h/ketab-ocr-apps/releases?q=ios)
+[![iOS CI](https://github.com/saeid-h/ketab-ocr-apps/actions/workflows/ios.yml/badge.svg)](https://github.com/saeid-h/ketab-ocr-apps/actions/workflows/ios.yml)
 [![Samples CI](https://github.com/saeid-h/ketab-ocr-apps/actions/workflows/samples.yml/badge.svg)](https://github.com/saeid-h/ketab-ocr-apps/actions/workflows/samples.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![Ketab OCR](https://img.shields.io/badge/built%20on-Ketab%20OCR-brightgreen)](https://github.com/iw4p/ketab-ocr)
@@ -33,9 +35,9 @@ iPhone app.
 | **Windows** 10/11 | ✅ 0.1: images, screenshots and PDF pages; whole PDF books to searchable PDF, Word, EPUB, Markdown and text | [`.exe`](https://github.com/saeid-h/ketab-ocr-apps/releases?q=windows), nothing to install | [English](docs/manuals/windows/en.md) · [فارسی](docs/manuals/windows/fa.md) |
 | **Python** (Windows, macOS, Linux) | ✅ 0.1: images, screenshots and PDF pages; whole PDF books to searchable PDF, Word, EPUB, Markdown and HTML | [`ketab_gui.py`](https://github.com/saeid-h/ketab-ocr-apps/releases?q=python), run with `uv run` | [English](docs/manuals/python/en.md) · [فارسی](docs/manuals/python/fa.md) |
 | **macOS** 14+ (Apple silicon) | ✅ 0.1: images, screenshots and PDF pages; whole PDF books to searchable PDF, Word, EPUB, Markdown and text | [`.dmg`](https://github.com/saeid-h/ketab-ocr-apps/releases?q=macos) | [English](docs/manuals/macos/en.md) · [فارسی](docs/manuals/macos/fa.md) |
-| **iPhone / iPad** | 🔜 Phase 5 | – | – |
+| **iPhone / iPad** iOS 17+ | ✅ 0.1: photos, screenshots and PDF pages; whole PDF books to searchable PDF, Word, EPUB, Markdown and text | [`.ipa`](https://github.com/saeid-h/ketab-ocr-apps/releases?q=ios), sideloaded | [English](docs/manuals/ios/en.md) · [فارسی](docs/manuals/ios/fa.md) |
 
-The other apps follow, each with image reading and book conversion, as the [roadmap](ROADMAP.md) shows.
+Every app reads images and converts whole books; the [roadmap](ROADMAP.md) shows what comes next.
 
 ### Android
 
@@ -88,6 +90,20 @@ after a one-time download of the book models (195 MB).
   <img src="docs/manuals/macos/images/en/02-result.png" width="640" alt="Ketab OCR on macOS: a newspaper page read, every line outlined">
 </p>
 
+### iPhone and iPad
+
+The app isn't on the App Store: download `KetabOCR-<version>-ios.ipa` from the
+[latest iOS release](https://github.com/saeid-h/ketab-ocr-apps/releases?q=ios) and install it from a Windows PC or a Mac
+with [Sideloadly](https://sideloadly.io) or [AltStore](https://altstore.io), signed with your own Apple ID (iOS 17 or
+newer; with a free Apple ID it has to be refreshed every 7 days). The [manual](docs/manuals/ios/en.md#1-install) has
+the steps. Then take a photo of a page, choose a picture or a PDF, or paste a screenshot, drag over the text and tap
+**Read selection**, or **Read page**. The **Books** tab converts whole PDF books after a one-time download of the book
+models (195 MB).
+
+<p align="center">
+  <img src="docs/manuals/ios/images/en/02-result.png" width="300" alt="Ketab OCR on iPhone: a newspaper page read, the text below">
+</p>
+
 ## How it works
 
 ```
@@ -127,6 +143,7 @@ uv run scripts/fetch_models.py           # the pinned models, sha256-checked
 uv run scripts/make_golden.py            # the Python reference on samples/ (optional: the results are committed)
 (cd apps/android && ./gradlew assembleDebug)                # Android
 uv run apps/macos/tools/fetch_native.py && swift run --package-path apps/macos KetabOCR   # macOS
+apps/ios/tools/prepare.sh && open apps/ios/KetabOCR.xcodeproj    # iOS (Xcode, xcodegen)
 ```
 
 Start with [docs/README.md](docs/README.md); to help, read [CONTRIBUTING.md](CONTRIBUTING.md).

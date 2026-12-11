@@ -103,6 +103,17 @@ With only the Command Line Tools, `swift test` needs the Swift Testing plugin fo
 fixtures are made by `uv run apps/macos/tools/opencv_fixtures.py` (cv2 from the pinned ketab-ocr); the bidi table by
 `uv run apps/macos/tools/make_bidi_table.py`. More in [apps/macos/README.md](../apps/macos/README.md).
 
-## iOS
+## iOS (`apps/ios`)
 
-Set-up notes arrive with the app ([ROADMAP](../ROADMAP.md)): Xcode.
+Xcode (with the iOS platform: `xcodebuild -downloadPlatform iOS`), [XcodeGen](https://github.com/yonaskolb/XcodeGen)
+(`brew install xcodegen`) and uv. The app compiles the macOS app's `KetabCore` sources, whose tests run with
+`swift test --package-path apps/macos`.
+
+```bash
+apps/ios/tools/prepare.sh      # ONNX Runtime and PDFium into apps/ios/vendor, the bundled models, KetabOCR.xcodeproj
+open apps/ios/KetabOCR.xcodeproj                  # run on a Simulator or your phone (choose your team to sign)
+apps/ios/tools/make_ipa.sh     # the unsigned .ipa in apps/ios/dist
+```
+
+`KetabOCR.xcodeproj` is generated from `project.yml`: change that file, not the project. More in
+[apps/ios/README.md](../apps/ios/README.md).

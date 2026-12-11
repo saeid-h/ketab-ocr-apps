@@ -48,11 +48,11 @@ third-party licences on its About screen.
 
 | library | used by | licence |
 |---|---|---|
-| ONNX Runtime | Android, Windows, macOS | MIT |
-| OpenCV | Android (Windows: OpenCvSharp, Apache-2.0); macOS: the routines used, rewritten in Swift | Apache-2.0 |
+| ONNX Runtime | Android, Windows, macOS, iOS | MIT |
+| OpenCV | Android (Windows: OpenCvSharp, Apache-2.0); macOS and iOS: the routines used, rewritten in Swift | Apache-2.0 |
 | AndroidX, Jetpack Compose | Android | Apache-2.0 |
 | .NET, Avalonia | Windows | MIT |
-| PDFium ([bblanchon/pdfium-binaries](https://github.com/bblanchon/pdfium-binaries)) | Windows, macOS | Apache-2.0 / BSD-3-Clause |
+| PDFium ([bblanchon/pdfium-binaries](https://github.com/bblanchon/pdfium-binaries)) | Windows, macOS, iOS | Apache-2.0 / BSD-3-Clause |
 | PySide6 (Qt for Python) | Python app | LGPL-3.0 (used as a library, unmodified) |
 
 ## Samples

@@ -5,7 +5,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## Android
 
-### [0.1.0] – unreleased
+### [0.1.0] – 2026-12-10
 
 - First release: read printed Persian text from a photo, a screenshot or an image shared from another app.
 - Drag over the image to choose the lines to read; copy or share the text.
@@ -79,6 +79,23 @@ The format follows [Keep a Changelog](https://keepachangelog.com/).
   test book (every line, role and reading-order step; the Markdown byte for byte).
 - English and Farsi interface (right to left), Help and About with credits to Ketab OCR.
 - Ketab OCR reader `v9` and the PP-OCRv5 line finder (ketab-ocr 1.6.1), bundled: reading works offline.
+
+## iOS
+
+### [0.1.0] – 2026-12-10
+
+- First release, for iPhone and iPad (iOS 17+): a SwiftUI app, released as an unsigned `.ipa` to install with
+  Sideloadly or AltStore (not on the App Store).
+- Read tab: take a photo, choose a picture from Photos, open an image or a PDF from Files, paste a screenshot, or open
+  a file with the app from another app; drag to select and read the selection, or read the whole page in reading
+  order; lines outlined (red: check), tap a line to copy it; the text in an editable panel with copy, share and save.
+- Books tab: the macOS app's book conversion (searchable PDF, Word, EPUB, Markdown, text); finished books in Files
+  (On My iPhone › Ketab OCR) and shared from the app; the screen stays on during a conversion, which pauses in the
+  background and continues when the app is open again.
+- Built on the macOS app's `KetabCore` Swift sources, with ONNX Runtime 1.32.0 (from Microsoft's NuGet package) and
+  PDFium; sessions use less memory, as on Android, with the same results. The book models' zip is now unpacked in
+  Swift (also in the macOS app).
+- English and Farsi interface (right to left), Help and about with credits to Ketab OCR.
 
 ## Repository
 

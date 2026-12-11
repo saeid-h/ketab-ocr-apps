@@ -1,0 +1,59 @@
+# Push a tag ios-vX.Y.Z → the unsigned .ipa (for sideloading), checksums and manuals on a GitHub Release.
+name: iOS release
+
+on:
+  push:
+    tags: [ios-v*]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v6
+      - run: brew install xcodegen
+      - run: uv run scripts/fetch_models.py
+
+      - name: Check the tag matches the app version
+        run: |
+          V="${GITHUB_REF_NAME#ios-v}"
+          [ "$V" = "$(cat apps/ios/VERSION)" ] \
+            || { echo "::error::tag $GITHUB_REF_NAME does not match apps/ios/VERSION"; exit 1; }
+          echo "VERSION=$V" >> "$GITHUB_ENV"
+
+      - name: Build the unsigned .ipa
+        run: apps/ios/tools/prepare.sh && apps/ios/tools/make_ipa.sh
+
+      - name: Collect the release files
+        run: |
+          mkdir -p dist
+          cp "apps/ios/dist/KetabOCR-$VERSION-ios.ipa" dist/
+          (cd docs/manuals && zip -qr "../../dist/ketab-ocr-ios-$VERSION-manual.zip" ios)
+          (cd dist && shasum -a 256 * > SHA256SUMS.txt)
+
+      - name: Write the release notes
+        run: |
+          UPSTREAM=$(jq -r .upstream_tag models/models.lock.json)
+          REVISION=$(jq -r .revision models/models.lock.json)
+          {
+            echo "Ketab OCR for iPhone and iPad $VERSION (iOS 17 or newer)."
+            echo
+            echo "**Install** \`KetabOCR-$VERSION-ios.ipa\` with [AltStore](https://altstore.io) or [Sideloadly](https://sideloadly.io): the app is not on the App Store, so it is signed on your computer with your own Apple ID (a free one works; the app then has to be refreshed every 7 days). Step by step in the manual."
+            echo "The book models (195 MB) are downloaded in the app when you first convert a book."
+            echo "How to use: [user manual](https://github.com/saeid-h/ketab-ocr-apps/blob/$GITHUB_REF_NAME/docs/manuals/ios/en.md) · [راهنمای فارسی](https://github.com/saeid-h/ketab-ocr-apps/blob/$GITHUB_REF_NAME/docs/manuals/ios/fa.md)"
+            echo
+            echo "Built on [Ketab OCR](https://github.com/iw4p/ketab-ocr) $UPSTREAM by Nima Akbarzadeh ([@iw4p](https://github.com/iw4p)); models from [huggingface.co/iw4p/ketab-ocr](https://huggingface.co/iw4p/ketab-ocr) at revision \`${REVISION:0:10}\`. Thank you!"
+            echo
+            echo "### Changes"
+            # the "### [<version>]" section under "## iOS"
+            awk -v v="[$VERSION]" '/^## /{a=($2=="iOS")} a && /^### /{f=(index($0, v)>0); next} /^## /{f=0} f' CHANGELOG.md
+          } > notes.md
+          cat notes.md
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --title "iOS $VERSION" --notes-file notes.md
