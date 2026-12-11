@@ -21,6 +21,6 @@
 | Windows | [manuals/windows/en.md](manuals/windows/en.md) | [manuals/windows/fa.md](manuals/windows/fa.md) |
 | Python | [manuals/python/en.md](manuals/python/en.md) | [manuals/python/fa.md](manuals/python/fa.md) |
 | macOS | [manuals/macos/en.md](manuals/macos/en.md) | [manuals/macos/fa.md](manuals/macos/fa.md) |
-| iOS | with its first release | |
+| iOS | [manuals/ios/en.md](manuals/ios/en.md) | [manuals/ios/fa.md](manuals/ios/fa.md) |
 
 New here? Read the [README](../README.md), this page's first three files, then [CONTRIBUTING.md](../CONTRIBUTING.md).

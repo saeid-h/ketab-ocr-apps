@@ -74,6 +74,10 @@ Other third-party material
 - The macOS app links ONNX Runtime (MIT, Microsoft) and PDFium (Apache-2.0 /
   BSD-3-Clause, Google; binaries from bblanchon/pdfium-binaries), and bundles
   their licence files in the app (Contents/Resources/licenses).
+- The iOS app (apps/ios) compiles the macOS app's KetabCore sources, with the
+  same headers, and links ONNX Runtime (MIT, Microsoft; the iOS build from the
+  Microsoft.ML.OnnxRuntime NuGet package) and PDFium (as above), with their
+  licence files in the app (licenses/).
 - apps/macos/Sources/KetabCore/Gray.swift ports parts of OpenCV 5.1 (resize,
   box and median blur, Otsu threshold, morphology, convex hull, rotating
   calipers) from C++ to Swift: Apache-2.0, Copyright the OpenCV authors,

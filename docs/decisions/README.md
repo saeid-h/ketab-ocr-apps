@@ -13,3 +13,4 @@ next number when a choice would surprise a new contributor; never rewrite an acc
 | [0006](0006-book-model-pack-on-release.md) | book models as a pack on the release page, downloaded by the app after a notice |
 | [0007](0007-avalonia-for-windows.md) | the Windows app's interface is Avalonia, not WinUI 3, so it can be run and checked on any OS |
 | [0008](0008-macos-swift-port-onnx.md) | macOS: a Swift port on ONNX Runtime and PDFium, OpenCV's routines rewritten in Swift |
+| [0009](0009-ios-sideloaded-ipa.md) | iOS: the macOS app's KetabCore, released as an unsigned `.ipa` for sideloading |

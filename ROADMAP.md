@@ -13,7 +13,7 @@ Each phase is a GitHub milestone; its parts are issues.
 | 2 | Windows | Avalonia app (C#/.NET + ONNX Runtime + OpenCvSharp + PDFium; [ADR 0007](docs/decisions/0007-avalonia-for-windows.md)): image, page and book mode; `.exe` release | ✅ `windows-v0.1.0` |
 | 3 | Python | one-file PySide6 app run with `uv run`, on top of the `ketab-ocr` package; all modes | ✅ `python-v0.1.0` |
 | 4 | macOS | SwiftUI app with a Swift port on ONNX Runtime and PDFium ([ADR 0008](docs/decisions/0008-macos-swift-port-onnx.md)): image, page and book mode; `.dmg` release | ✅ `macos-v0.1.0` |
-| 5 | iOS | SwiftUI app on the macOS app's `KetabCore` package; TestFlight / `.ipa` | planned |
+| 5 | iOS | SwiftUI app for iPhone and iPad on the macOS app's `KetabCore` sources ([ADR 0009](docs/decisions/0009-ios-sideloaded-ipa.md)): image, page and book mode; unsigned `.ipa` for sideloading | 🧪 in testing |
 
 ## Open questions for later phases
 

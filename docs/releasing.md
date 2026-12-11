@@ -11,7 +11,7 @@ workflow, which builds the files and attaches them to a GitHub Release.
 | Windows | `windows-v0.1.0` | `KetabOCR-<v>-windows-x64.exe` (one file, nothing to install), `SHA256SUMS.txt`, the manuals | `.github/workflows/windows-release.yml` |
 | Python | `python-v0.1.0` | `ketab_gui.py`, `SHA256SUMS.txt`, the manuals | `.github/workflows/python-release.yml` |
 | macOS | `macos-v0.1.0` | `KetabOCR-<v>-macos-arm64.dmg`, `SHA256SUMS.txt`, the manuals | `.github/workflows/macos-release.yml` |
-| iOS | `ios-v…` | TestFlight / `.ipa` | Phase 5 |
+| iOS | `ios-v0.1.0` | `KetabOCR-<v>-ios.ipa` (unsigned, for sideloading), `SHA256SUMS.txt`, the manuals | `.github/workflows/ios-release.yml` |
 
 Release notes name the ketab-ocr release and model revision used and thank Ketab OCR's author.
 
@@ -75,6 +75,15 @@ gh secret set ANDROID_KEYSTORE_PASSWORD; gh secret set ANDROID_KEY_ALIAS; gh sec
 3. Commit (`chore(macos): release 0.1.0`), then tag and push: `git tag macos-v0.1.0 && git push origin macos-v0.1.0`.
 4. The workflow checks that the tag matches `VERSION`, runs the tests, builds the app and publishes the `.dmg` with the
    checksums and the manuals. The app is signed ad hoc only (not notarized): users allow it once in System Settings.
+
+## iOS release, step by step
+
+1. On `main`, with iOS CI green: set the version in `apps/ios/VERSION`; move the `CHANGELOG.md` entry under `## iOS`
+   from *unreleased* to the date.
+2. Update the manual's screenshots if the UI changed (see below).
+3. Commit (`chore(ios): release 0.1.0`), then tag and push: `git tag ios-v0.1.0 && git push origin ios-v0.1.0`.
+4. The workflow checks that the tag matches `VERSION`, builds the unsigned `.ipa` and publishes it with the checksums
+   and the manuals. Users sign it with their own Apple ID when they install it (Sideloadly, AltStore).
 
 ## Manual screenshots
 
