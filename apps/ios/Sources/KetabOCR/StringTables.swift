@@ -120,7 +120,7 @@ extension S {
         "book_conversions": "تبدیل‌ها",
         "book_done": "انجام شد: {0} صفحه",
         "book_failed": "تبدیل ناموفق بود. دوباره امتحان کنید: از آخرین صفحه ادامه می‌دهد.",
-        "book_files_hint": "فایل‌ها در برنامهٔ Files هم هستند: On My iPhone › Ketab OCR › {0}.",
+        "book_files_hint": "فایل‌ها در برنامهٔ Files هم هستند: \u{2066}On My iPhone › Ketab OCR › {0}\u{2069}.",
         "book_format_docx": "سندِ Word",
         "book_format_epub": "کتابِ الکترونیکیِ EPUB",
         "book_format_markdown": "مارک‌داون",

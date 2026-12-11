@@ -11,9 +11,9 @@ BUNDLE=io.github.saeidh.ketab
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
-xcodebuild -project KetabOCR.xcodeproj -scheme KetabOCR -configuration Debug -sdk iphonesimulator \
+xcodebuild -project KetabOCR.xcodeproj -scheme KetabOCR -configuration Release -sdk iphonesimulator \
   -destination "platform=iOS Simulator,name=$DEVICE" -derivedDataPath build/derived CODE_SIGNING_ALLOWED=NO -quiet build
-APP=build/derived/Build/Products/Debug-iphonesimulator/KetabOCR.app
+APP=build/derived/Build/Products/Release-iphonesimulator/KetabOCR.app
 
 xcrun simctl boot "$DEVICE" 2>/dev/null || true
 xcrun simctl bootstatus "$DEVICE" -b >/dev/null
@@ -37,6 +37,7 @@ shot() {
     sleep 2
   fi
   xcrun simctl io "$DEVICE" screenshot "$out" >/dev/null
+  sips -Z 1300 "$out" >/dev/null  # half the Simulator's size, enough for the manual
   echo "$out"
 }
 
@@ -44,7 +45,7 @@ for lang in en fa; do
   DATA="$WORK/data-$lang"
   mkdir -p "$DATA"
   echo "{\"language\": \"$lang\"}" > "$DATA/settings.json"
-  shot $lang 01-home 4
+  shot $lang 01-home 10  # the first start after installing takes longer
   shot $lang 02-result 14 KETAB_OCR_OPEN="$ROOT/samples/pages/kaveh_1921_no11_p2.jpg" KETAB_OCR_READ=page
   shot $lang 03-pdf 16 KETAB_OCR_OPEN="$ROOT/samples/pdf/kaveh_1921_no11_2pages.pdf" KETAB_OCR_PAGE=2 KETAB_OCR_READ=page
   shot $lang 04-models 4 KETAB_OCR_TAB=books
