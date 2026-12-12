@@ -17,6 +17,9 @@ public static class CrashLog
   public static string File => Path.Combine(Storage.Data, "crash.log");
   private static string Marker => Path.Combine(Storage.Data, "running.txt");
 
+  /// <summary>The last run did not end normally (read at <see cref="Start"/>).</summary>
+  public static bool LastRunCrashed { get; private set; }
+
   /// <summary>At start: catch errors that would close the app, and report the last run if it did not end normally.</summary>
   public static void Start()
   {
@@ -24,7 +27,8 @@ public static class CrashLog
     TaskScheduler.UnobservedTaskException += (_, e) => Record("Unobserved task error", e.Exception.ToString());
     try
     {
-      if (System.IO.File.Exists(Marker))
+      LastRunCrashed = System.IO.File.Exists(Marker);
+      if (LastRunCrashed)
         Record("The app closed unexpectedly (a crash outside .NET, or it was ended)", "Last activity: " + System.IO.File.ReadAllText(Marker));
     }
     catch (IOException)

@@ -79,8 +79,8 @@ it, and raising `min_app` in `make_models_json.py` does the same for any change 
 
 | app | status |
 |---|---|
-| Python | 0.2 |
-| Windows, Android, macOS, iOS | to come in 0.2 |
+| Python, Windows | 0.2 |
+| Android, macOS, iOS | to come in 0.2 |
 
 ## Size on devices
 

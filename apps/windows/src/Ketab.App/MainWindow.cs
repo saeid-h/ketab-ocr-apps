@@ -22,10 +22,18 @@ public sealed class MainWindow : Window
     MinHeight = 520;
     Icon = new WindowIcon(AssetLoader.Open(new Uri("avares://KetabOCR/Assets/ketab.ico")));
     Build();
+    Opened += (_, _) => Models.WeeklyCheck(this);
     if (open != null) Opened += async (_, _) => await ((ReadView)((TabItem)Tabs.Items[0]!).Content!).Open(open);
   }
 
   private TabControl Tabs => (TabControl)((DockPanel)Content!).Children[1];
+
+  /// <summary>After a model update: the same tab, built again.</summary>
+  public void Rebuild()
+  {
+    _tab = Tabs.SelectedIndex;
+    Build();
+  }
 
   private void Build()
   {
@@ -68,6 +76,8 @@ public sealed class MainWindow : Window
 /// <summary>Help, credits to the model's creator, privacy, versions and licences.</summary>
 public sealed class AboutView : ScrollViewer
 {
+  protected override Type StyleKeyOverride => typeof(ScrollViewer);  // the theme's template, so it scrolls
+
   public const string Manual = "https://github.com/saeid-h/ketab-ocr-apps/blob/main/docs/manuals/windows/";
 
   public AboutView()
@@ -102,6 +112,8 @@ public sealed class AboutView : ScrollViewer
       buttons.Margin = new Thickness(0, 6);
       Add(buttons);
     }
+    Add(Ui.Title("models_title"));
+    Add(Models.Section(this));
     Add(Ui.Title("about_credit_title"));
     Add(Ui.Para(S.T("about_credit")));
     Add(new SelectableTextBlock { Text = S.T("about_links"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4) });
@@ -109,7 +121,8 @@ public sealed class AboutView : ScrollViewer
     var version = Assembly.GetExecutingAssembly().GetName().Version!;
     Add(new TextBlock
     {
-      Text = S.T("about_versions", $"{version.Major}.{version.Minor}.{version.Build}", "v10", ModelPack.Instance.UpstreamTag, ModelPack.Instance.Revision[..10]),
+      Text = S.T("about_versions", $"{version.Major}.{version.Minor}.{version.Build}", Models.Updates.Active.Reader, ModelPack.Instance.UpstreamTag,
+        $"{Models.Updates.Active.Tag} {Models.Updates.Active.Revision[..10]}"),
       Opacity = 0.7, Margin = new Thickness(0, 6), TextWrapping = TextWrapping.Wrap,
     });
     Add(Ui.Title("about_privacy_title"));

@@ -198,13 +198,15 @@ public sealed class Conversions
 
   private static BookModels LoadModels()
   {
-    var pack = ModelPack.Instance;
+    var u = Models.Updates;
+    if (u.Missing(u.Active.BookFiles).Count > 0)  // a model update's book files, if the pack came after it
+      u.FetchMissing(u.Active.BookFiles, (_, _) => { }).GetAwaiter().GetResult();
     return new BookModels(
-      new KetabOcr(Storage.Bundled("models/v10.onnx"), Storage.Bundled("book/lines.onnx")),
-      new LayoutDetector(pack.File("book/layout.onnx")),
-      new CoupletModel(pack.File("book/couplets.onnx")),
-      new EnglishReader(pack.File("book/english.onnx")),
-      new TableModel(pack.File("book/tables.onnx")));
+      new KetabOcr(u.Path(u.Active.ReaderFile), u.Path("book/lines.onnx")),
+      new LayoutDetector(u.Path("book/layout.onnx")),
+      new CoupletModel(u.Path("book/couplets.onnx")),
+      new EnglishReader(u.Path("book/english.onnx")),
+      new TableModel(u.Path("book/tables.onnx")));
   }
 
   /// <summary>Frees the book models when the pack is deleted.</summary>

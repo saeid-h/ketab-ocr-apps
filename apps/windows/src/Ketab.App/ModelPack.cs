@@ -139,6 +139,9 @@ public sealed class ModelPack
         if (Directory.Exists(_root)) Directory.Delete(_root, true);
         Directory.Move(tmp, _root);
         System.IO.File.WriteAllText(Marker, Fingerprint());
+        // a model update in use may have changed some book models: those too
+        var u = Models.Updates;
+        await u.FetchMissing(u.Active.BookFiles, (done, total) => Set(Status.Downloading, done, total), token);
         Set(Status.Ready);
       }
       catch (OperationCanceledException) when (token.IsCancellationRequested)
