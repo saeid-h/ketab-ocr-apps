@@ -5,15 +5,16 @@ body:
   - type: dropdown
     id: app
     attributes:
-      label: App
+      label: App / برنامه
+      description: The app you use (Windows, Android, …), not your phone or computer. / برنامه‌ای که با آن کار می‌کنید.
       options: [Android, Windows, Python, macOS, iOS, Repository / scripts / docs]
     validations:
       required: true
   - type: input
     id: version
     attributes:
-      label: App version and device
-      description: e.g. "Android app 0.1.0 on a Pixel 8, Android 16"
+      label: App version and device / نسخهٔ برنامه و دستگاه
+      description: e.g. "Windows app 0.1.1 on Windows 11, 8 GB memory" (the version is in Help and about)
     validations:
       required: true
   - type: textarea
@@ -27,3 +28,12 @@ body:
     attributes:
       label: Steps to reproduce
       placeholder: "1. …\n2. …"
+  - type: textarea
+    id: crash
+    attributes:
+      label: Crash report / گزارشِ خطا
+      description: >
+        If the app closed by itself: open it again, go to Help (and about) → "If the app closes unexpectedly",
+        click "Copy crash report" and paste it here. / اگر برنامه خودبه‌خود بسته شد: دوباره اجرایش کنید، در «راهنما»
+        به «اگر برنامه ناگهان بسته شد» بروید، «کپیِ گزارشِ خطا» را بزنید و این‌جا بچسبانید.
+      render: text
