@@ -63,6 +63,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/).
   sample lines before the switch; **Use the built-in model** goes back.
 - The **Books** and **Help and about** tabs scroll again: on a small window their lower part could not be
   reached.
+- Fixed a crash in native code while finding lines: the line finder's run options could be freed by .NET's garbage
+  collector while ONNX Runtime still read them, most likely while a book was being converted. Probably the crash in
+  issue #7.
 
 ### [0.1.1] – 2026-12-10
 
