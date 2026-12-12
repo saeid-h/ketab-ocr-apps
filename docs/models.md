@@ -51,7 +51,7 @@ release attaches `models.json` and three `selftest-*.png` lines (`uv run scripts
 
 ```json
 {
-  "schema": 1, "contract": 1, "hf_repo": "iw4p/ketab-ocr", "hub_tag": "v1.8.0", "revision": "0ceafb03…",
+  "schema": 1, "contract": 1, "hf_repo": "iw4p/ketab-ocr", "hub_tag": "v1.8.0", "revision": "0ba393d0…",
   "reader": "v10", "files": {"models/v10.onnx": {"size": 23339550, "sha256": "98208e30…"}, "…": {}},
   "min_app": {"android": "0.2.0", "windows": "0.2.0", "python": "0.2.0", "macos": "0.2.0", "ios": "0.2.0"},
   "selftest": {"max_cer": 0.05, "lines": [{"image": "selftest-synth_digits.png", "sha256": "…", "text": "…"}]}

@@ -29,7 +29,7 @@ APP_VERSION = "0.2.0"
 KETAB_OCR_VERSION = "1.8.0"
 HF_REPO = "iw4p/ketab-ocr"
 # The models are pinned to one Hugging Face revision (models/models.lock.json in the repository) and checked on download.
-REVISION = "0ceafb03a68d9aa74376417e6bb516c2d6705342"
+REVISION = "0ba393d07de65852f465f76abdf794e17837456a"
 MODELS = {  # name -> (size, sha256)
     "models/v10.onnx": (23339550, "98208e30cc78d10baa4db833f6152904b70ff36d9690fb96dc310ae23e15d144"),
     "book/lines.onnx": (4826590, "6e58ad7b36ebe196f8dfabc26bb5a47e2dde247d8aba0c084149a00ef67af85e"),

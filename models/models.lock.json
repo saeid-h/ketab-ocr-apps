@@ -1,6 +1,6 @@
 {
   "hf_repo": "iw4p/ketab-ocr",
-  "revision": "0ceafb03a68d9aa74376417e6bb516c2d6705342",
+  "revision": "0ba393d07de65852f465f76abdf794e17837456a",
   "upstream_tag": "v1.8.0",
   "pypi": "ketab-ocr==1.8.0",
   "contract": 1,
