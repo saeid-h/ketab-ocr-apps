@@ -8,6 +8,8 @@ struct KetabApp: App {
     init() {
         OnnxSession.lowMemory = true  // phones: keep each model's memory near its weights
         CrashLog.start()
+        _ = ActiveModels.shared  // gives up an update the app crashed with twice
+        ModelUpdateUI.shared.weeklyCheck()
     }
 
     var body: some Scene {
@@ -36,6 +38,7 @@ struct MainView: View {
             BooksView().tabItem { Label(S.t("tab_books"), systemImage: "books.vertical") }.tag(Tab.books)
             AboutView().tabItem { Label(S.t("tab_about"), systemImage: "info.circle") }.tag(Tab.about)
         }
+        .modifier(ModelUpdateDialogs())
         .environment(\.layoutDirection, language.fa ? .rightToLeft : .leftToRight)
         .environment(\.locale, Locale(identifier: language.fa ? "fa" : "en"))
         .onOpenURL { url in  // an image or a PDF opened with the app from Files or another app
@@ -98,11 +101,14 @@ struct AboutView: View {
                         Button(S.t("crash_copy")) { UIPasteboard.general.string = report }
                     }
                 }
+                Section(S.t("models_title")) { ModelUpdatesRows() }
                 Section(S.t("about_credit_title")) {
                     para("about_credit")
                     Text(S.t("about_links")).font(.footnote).foregroundStyle(.secondary).textSelection(.enabled)
                     para("about_app")
-                    Text(S.t("about_versions", Storage.appVersion, "v10", ModelPack.shared.upstreamTag, String(ModelPack.shared.revision.prefix(10))))
+                    let _ = ModelUpdateUI.shared.generation
+                    let set = ActiveModels.shared.updates.active
+                    Text(S.t("about_versions", Storage.appVersion, set.reader, ModelPack.shared.upstreamTag, "\(set.tag) \(set.revision.prefix(10))"))
                         .font(.footnote).foregroundStyle(.secondary)
                 }
                 Section(S.t("about_privacy_title")) { para("about_privacy") }

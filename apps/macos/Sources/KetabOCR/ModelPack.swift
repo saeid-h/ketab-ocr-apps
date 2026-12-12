@@ -115,6 +115,9 @@ import Observation
                 try? fm.removeItem(at: root)
                 try fm.moveItem(at: tmp, to: root)
                 try fingerprint.write(to: marker, atomically: true, encoding: .utf8)
+                // a model update in use may have changed some book models: those too
+                let updates = ActiveModels.shared.updates
+                try updates.fetchMissing(updates.active.bookFiles) { done, total in Task { @MainActor in self.progress(done, total) } }
                 await set(.ready)
             } catch {
                 try? fm.removeItem(at: tmp)

@@ -6,7 +6,11 @@ import SwiftUI
 struct KetabApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
 
-    init() { CrashLog.start() }
+    init() {
+        CrashLog.start()
+        _ = ActiveModels.shared  // gives up an update the app crashed with twice
+        ModelUpdateUI.shared.weeklyCheck()
+    }
 
     var body: some Scene {
         Window("Ketab OCR", id: "main") {
@@ -55,6 +59,7 @@ struct MainView: View {
                 Button(S.t("language")) { language.fa.toggle() }
             }
         }
+        .modifier(ModelUpdateDialogs())
         .environment(\.layoutDirection, language.fa ? .rightToLeft : .leftToRight)
         .environment(\.locale, Locale(identifier: language.fa ? "fa" : "en"))
         .frame(minWidth: 860, minHeight: 560)
@@ -105,12 +110,16 @@ struct AboutView: View {
                         Button(S.t("crash_folder")) { NSWorkspace.shared.activateFileViewerSelecting([CrashLog.file]) }
                     }
                 }
+                Text(S.t("models_title")).font(.headline).padding(.top, 6)
+                ModelUpdatesRows()
                 Divider().padding(.vertical, 8)
                 Text(S.t("about_credit_title")).font(.title3.bold())
                 para("about_credit")
                 Text(S.t("about_links")).textSelection(.enabled).foregroundStyle(.secondary)
                 para("about_app")
-                Text(S.t("about_versions", Storage.appVersion, "v10", ModelPack.shared.upstreamTag, String(ModelPack.shared.revision.prefix(10))))
+                let _ = ModelUpdateUI.shared.generation
+                let set = ActiveModels.shared.updates.active
+                Text(S.t("about_versions", Storage.appVersion, set.reader, ModelPack.shared.upstreamTag, "\(set.tag) \(set.revision.prefix(10))"))
                     .foregroundStyle(.secondary).font(.callout)
                 Text(S.t("about_privacy_title")).font(.headline).padding(.top, 6)
                 para("about_privacy")

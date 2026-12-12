@@ -40,6 +40,7 @@ targets:
       - path: ../macos/Sources/KetabOCR/ModelPack.swift
       - path: ../macos/Sources/KetabOCR/Conversions.swift
       - path: ../macos/Sources/KetabOCR/CrashLog.swift
+      - path: ../macos/Sources/KetabOCR/ActiveModels.swift
       - path: Resources/Assets.xcassets
       # staged by tools/prepare.sh: the reader and line finder, the model lock, the licences
       - path: build/stage/models

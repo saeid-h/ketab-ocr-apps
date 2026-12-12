@@ -4,7 +4,7 @@
 
 Ketab OCR reads printed Persian text from images, scans, screenshots and PDFs, and converts whole PDF books into a
 searchable PDF, a Word document, an EPUB, Markdown and plain text. Everything runs on your Mac: your images, books and
-text are never uploaded. The internet is used only to download the book models, when you ask.
+text are never uploaded. The internet is used only to download the book models and model updates, when you ask.
 
 <p align="center"><img src="images/en/demo.gif" width="720" alt="Demo: a page of the test book opened and read, every line boxed and the text beside it"></p>
 
@@ -149,6 +149,22 @@ this manual. If the app has ever closed by itself, **If the app closes unexpecte
 
 The language button (top right) switches between English and Farsi; the app remembers your choice.
 
+### Model updates
+
+The app reads with the models of the Ketab OCR release it was made for. When Nima Akbarzadeh publishes a better reader,
+the app can move to it without a new app version:
+
+1. In **Help and about → Model updates**, click **Check for model updates**. The app downloads a short list from this
+   app's releases on GitHub (or, if that fails, from Hugging Face).
+2. If there is a newer model, the app says which one and how many MB it is, and asks. Click **Download**.
+3. The new files are downloaded and checked, and the new reader is tested on a few sample lines. Only if it passes does
+   the app switch to it. If anything goes wrong, the current model stays.
+
+**Check once a week** makes the app look by itself when it starts (it is off at first). **Use the built-in model** goes
+back to the models the app came with. If an updated model ever fails to load, or the app closes unexpectedly twice in a
+row with it, the app goes back to the built-in model by itself and says so in this section. If the update changed a
+book model and you download the book models later, the changed one comes from Hugging Face with them.
+
 ## 8. Tips for good results
 
 - Select only the text: a few lines to a paragraph works best. Pictures and page edges in a selection can confuse the
@@ -170,9 +186,9 @@ The language button (top right) switches between English and Farsi; the app reme
 
 Everything runs on your Mac. Images, PDFs, books and text never leave it, and the app collects nothing. It uses the
 internet only to download the book models, when you click **Download**: a plain download from GitHub or Hugging
-Face, sending nothing of yours.
+Face, sending nothing of yours; and, when you check for model updates, the list of models from GitHub (or Hugging Face) and the new model from Hugging Face.
 
-The app keeps its settings, the book models and conversions in progress in
+The app keeps its settings, the book models, an updated model and conversions in progress in
 `~/Library/Application Support/KetabOCR`; finished books go to `~/Documents/Ketab OCR`.
 
 ## 11. FAQ and troubleshooting

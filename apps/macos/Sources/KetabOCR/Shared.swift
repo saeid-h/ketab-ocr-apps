@@ -1,5 +1,5 @@
-// Shared by the macOS and iOS apps (the iOS project compiles this file from here), with ModelPack.swift and
-// Conversions.swift. Each app has its own Storage, string tables and views.
+// Shared by the macOS and iOS apps (the iOS project compiles this file from here), with ModelPack.swift,
+// Conversions.swift, CrashLog.swift and ActiveModels.swift. Each app has its own Storage, string tables and views.
 import Foundation
 import KetabCore
 import Observation
@@ -53,10 +53,10 @@ final class Reader: @unchecked Sendable {
     func use<T>(_ body: (KetabOcr) throws -> T) throws -> T {
         lock.lock()
         defer { lock.unlock() }
-        if ocr == nil {
-            ocr = try KetabOcr(reader: Data(contentsOf: Storage.bundled("models/v10.onnx")),
-                               lines: Data(contentsOf: Storage.bundled("book/lines.onnx")))
-        }
+        if ocr == nil { ocr = try ActiveModels.shared.reader() }
         return try body(ocr!)
     }
+
+    /// After a model update or going back: the next read loads the models again.
+    func reset() { lock.withLock { ocr = nil } }
 }

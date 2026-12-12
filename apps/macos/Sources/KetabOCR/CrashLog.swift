@@ -10,11 +10,15 @@ enum CrashLog {
     private static let maxBytes = 64 * 1024  // keep the newest part
     private static let lock = NSLock()
 
+    /// The last run did not end normally (read once, at start).
+    nonisolated(unsafe) private(set) static var lastRunCrashed = false
+
     /// At start: report the last run if it did not end normally, and catch crashes in this one.
     static func start() {
         try? FileManager.default.createDirectory(at: Storage.data, withIntermediateDirectories: true)
         if let data = try? Data(contentsOf: file), data.count > maxBytes { try? data.suffix(maxBytes).write(to: file) }
         if let last = try? String(contentsOf: marker, encoding: .utf8) {
+            lastRunCrashed = true
             record("The app closed unexpectedly (a crash, or the system ended it, e.g. for memory)", "Last activity: \(last)")
         }
         installSignalHandlers()

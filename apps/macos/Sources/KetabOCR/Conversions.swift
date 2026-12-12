@@ -69,7 +69,7 @@ final class BookModelCache: @unchecked Sendable {
             if let models { return models }
             func data(_ name: String) throws -> Data { try Data(contentsOf: pack[name]!) }
             let m = try BookModels(
-                reader: KetabOcr(reader: Data(contentsOf: Storage.bundled("models/v10.onnx")), lines: Data(contentsOf: Storage.bundled("book/lines.onnx"))),
+                reader: ActiveModels.shared.reader(),
                 layout: LayoutDetector(model: data("book/layout.onnx")),
                 couplets: CoupletModel(model: data("book/couplets.onnx")),
                 english: EnglishReader(model: data("book/english.onnx")),
@@ -130,12 +130,14 @@ final class BookModelCache: @unchecked Sendable {
         guard running == nil, let c = all.last(where: { $0.state == .waiting }) else { return }  // the oldest first
         running = c
         c.state = .running
-        let pack = Dictionary(uniqueKeysWithValues: ModelPack.shared.files.keys.map { ($0, ModelPack.shared.file($0)) })
+        let updates = ActiveModels.shared.updates  // the book models: a model update's where it changed them, else the pack's
+        let pack = Dictionary(uniqueKeysWithValues: ModelPack.shared.files.keys.map { ($0, updates.url($0)) })
         let (dir, pdfURL, pages, title, formats, output) = (c.dir, c.pdf, c.pages, c.title, Set(c.formats), c.output)
         task = Task.detached { [self] in  // the queue lives as long as the app
             var result = Conversion.Status.done
             do {
                 CrashLog.note("loading the book models")
+                try updates.fetchMissing(updates.active.bookFiles) { _, _ in }  // if the pack came after a model update
                 let models = try BookModelCache.shared.get(pack: pack)
                 let job = BookJob(dir: dir)
                 let pdf = try PdfDocument(url: pdfURL)

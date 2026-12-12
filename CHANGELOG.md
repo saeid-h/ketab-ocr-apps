@@ -130,6 +130,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/).
 - Crash report: if the app closes by itself, **Help and about → If the app closes unexpectedly** has a report to copy
   into an issue, with the stack of the crash and what the app was doing then.
 - ONNX Runtime's telemetry is turned off (the app sends nothing), and the book models are unpacked by the app itself.
+- Model updates: **Help and about → Check for model updates** moves to a newer Ketab OCR model without a new app
+  version. Only when you ask (or weekly, if you turn it on); the new files are checked and the new reader is tested on
+  sample lines before the switch; **Use the built-in model** goes back.
 
 ### [0.1.0] – 2026-12-10
 
@@ -160,6 +163,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/).
 - Books: small screenshot crops are read as plain text (a lone number is no longer taken for a page number).
 - Crash report: if the app closes by itself, **Help and about → If the app closes unexpectedly** has a report to copy
   into an issue, with the stack of the crash, or a note that the system closed the app (for example for memory).
+- Model updates: **Help and about → Check for model updates** moves to a newer Ketab OCR model without a new app
+  version. Only when you ask (or weekly, if you turn it on); the new files are checked and the new reader is tested on
+  sample lines before the switch; **Use the built-in model** goes back.
 
 ### [0.1.0] – 2026-12-10
 
