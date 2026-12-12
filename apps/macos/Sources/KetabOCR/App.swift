@@ -6,6 +6,8 @@ import SwiftUI
 struct KetabApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
 
+    init() { CrashLog.start() }
+
     var body: some Scene {
         Window("Ketab OCR", id: "main") {
             MainView()
@@ -25,6 +27,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSApp.setActivationPolicy(.regular)  // also when run from a build folder, outside an app bundle
         NSApp.activate()
     }
+
+    func applicationWillTerminate(_ notification: Notification) { CrashLog.stop() }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
 }
@@ -89,6 +93,18 @@ struct AboutView: View {
                 Text(S.t("help_limits_title")).font(.headline).padding(.top, 6)
                 para("help_limits")
                 Button(S.t("full_manual")) { NSWorkspace.shared.open(MainView.manual(fa: S.fa)) }
+                Text(S.t("crash_title")).font(.headline).padding(.top, 6)
+                let report = CrashLog.read()
+                para(report == nil ? "crash_none" : "crash_some")
+                if let report {
+                    HStack {
+                        Button(S.t("crash_copy")) {
+                            NSPasteboard.general.clearContents()
+                            NSPasteboard.general.setString(report, forType: .string)
+                        }
+                        Button(S.t("crash_folder")) { NSWorkspace.shared.activateFileViewerSelecting([CrashLog.file]) }
+                    }
+                }
                 Divider().padding(.vertical, 8)
                 Text(S.t("about_credit_title")).font(.title3.bold())
                 para("about_credit")

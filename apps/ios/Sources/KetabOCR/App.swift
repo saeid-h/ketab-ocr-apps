@@ -3,12 +3,19 @@ import SwiftUI
 
 @main
 struct KetabApp: App {
+    @Environment(\.scenePhase) private var phase
+
     init() {
         OnnxSession.lowMemory = true  // phones: keep each model's memory near its weights
+        CrashLog.start()
     }
 
     var body: some Scene {
         WindowGroup { MainView() }
+            .onChange(of: phase) { _, phase in
+                // the system ends apps in the background without notice: that is no crash
+                if phase == .background { CrashLog.stop() } else if phase == .active { CrashLog.note("idle") }
+            }
     }
 }
 
@@ -84,6 +91,13 @@ struct AboutView: View {
                     ForEach(["help_tip_1", "help_tip_2", "help_tip_3"], id: \.self) { para($0) }
                 }
                 Section(S.t("help_limits_title")) { para("help_limits") }
+                Section(S.t("crash_title")) {
+                    let report = CrashLog.read()
+                    para(report == nil ? "crash_none" : "crash_some")
+                    if let report {
+                        Button(S.t("crash_copy")) { UIPasteboard.general.string = report }
+                    }
+                }
                 Section(S.t("about_credit_title")) {
                     para("about_credit")
                     Text(S.t("about_links")).font(.footnote).foregroundStyle(.secondary).textSelection(.enabled)

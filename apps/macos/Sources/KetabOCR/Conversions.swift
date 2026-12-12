@@ -135,6 +135,7 @@ final class BookModelCache: @unchecked Sendable {
         task = Task.detached { [self] in  // the queue lives as long as the app
             var result = Conversion.Status.done
             do {
+                CrashLog.note("loading the book models")
                 let models = try BookModelCache.shared.get(pack: pack)
                 let job = BookJob(dir: dir)
                 let pdf = try PdfDocument(url: pdfURL)
@@ -142,6 +143,7 @@ final class BookModelCache: @unchecked Sendable {
                 for index in pages {
                     try Task.checkCancellation()
                     if job.isDone(index) { continue }
+                    CrashLog.note("converting a book: page \(index + 1) of \(pdf.pageCount)")
                     let started = Date()
                     try autoreleasepool { _ = try job.analyze(models, pdf, index, pdfName: name) }
                     let seconds = Date().timeIntervalSince(started)
@@ -153,13 +155,16 @@ final class BookModelCache: @unchecked Sendable {
                 }
                 try Task.checkCancellation()
                 await MainActor.run { c.state = .writing }
+                CrashLog.note("writing a converted book")
                 try job.write(pages, title: title, formats: formats, pdf: pdf, output: output)
             } catch is CancellationError {
                 result = .stopped
             } catch {
                 NSLog("Ketab OCR: conversion failed: %@", String(describing: error))
+                CrashLog.record("Book conversion failed", String(describing: error))
                 result = .failed
             }
+            CrashLog.note("idle")
             await finished(c, result)
         }
     }
