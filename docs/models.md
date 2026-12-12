@@ -25,13 +25,19 @@ The reader's ONNX metadata holds `alphabet` (181 symbols; class 0 is the CTC bla
 [models/models.lock.json](../models/models.lock.json) fixes:
 
 - `hf_repo` and `revision`: the Hub commit every file is downloaded from,
-- `upstream_tag` and `pypi`: the ketab-ocr release the golden outputs come from,
+- `upstream_tag` and `pypi`: the ketab-ocr release the golden outputs come from. The Hub has a tag of the same name
+  (`v1.7.0`) on `revision`: upstream tags the Hub at every release, and files under a tag never change
+  ([MODELS.md upstream](https://github.com/iw4p/ketab-ocr/pull/9), [issue #8](https://github.com/iw4p/ketab-ocr/issues/8)),
 - `files`: the files the apps bundle, with size and sha256.
 
 ```bash
 uv run scripts/fetch_models.py              # every pinned file into models/.cache/, sha256-checked
 uv run scripts/fetch_models.py models/v10.onnx
+uv run scripts/fetch_models.py --check-tag  # the Hub tag still names the pinned revision
 ```
+
+Files come by commit, which can't move, rather than by tag. Samples CI and the release job run `--check-tag`: if the tag
+ever names another commit, they fail, as that would mean released files changed.
 
 Files already downloaded with the right hash are kept. Builds copy from `models/.cache/`; they fail with a hint to run
 the script when a file is missing. To pin more files (for example `book/layout.onnx` in Phase 1b), add them to

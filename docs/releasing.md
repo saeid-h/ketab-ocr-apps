@@ -101,6 +101,7 @@ Keep the file names the manuals use; replace both languages together.
 
 Each manual opens with a short demo, `images/<lang>/demo.gif` (12 fps or less, at most 900 px wide, a palette per
 GIF; a few hundred KB). All show page 3 of the test book (`samples/pages/golestan_p3.png`). Needs `ffmpeg`.
+The README shows the Windows one (English).
 
 - **Python** and **Windows** render the real window offscreen, frame by frame:
   `KETAB_OCR_DATA=<scratch> uv run --project apps/python apps/python/tools/demo.py en` (then `fa`), and

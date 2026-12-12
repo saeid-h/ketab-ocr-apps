@@ -4,13 +4,16 @@ ketab-ocr is under active development (nine releases in its first week). These a
 one at a time:
 
 ```bash
-uv run scripts/bump_upstream.py v1.7.0    # submodule → tag, models.lock.json → current Hub revision and hashes
+uv run scripts/bump_upstream.py v1.7.0    # submodule → tag, models.lock.json → the Hub tag's commit and hashes
 uv run scripts/fetch_models.py            # download the new model files
 # set the same version in scripts/make_golden.py's header, then:
 uv lock --script scripts/make_golden.py
 uv run scripts/make_golden.py             # new expected outputs
 git diff --stat samples/                  # what changed in the reference's results
 ```
+
+`bump_upstream.py` pins the commit of the Hub tag with the same name as the release. A release without a Hub tag
+stops it; `--main` pins the newest commit on `main` instead (as before tags existed), but ask upstream to tag first.
 
 Then:
 

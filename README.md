@@ -19,6 +19,8 @@
 apps, one model, one set of tests: an Android app, a Windows app, a desktop Python app for any OS, a Mac app and an
 iPhone app.
 
+<p align="center"><img src="docs/manuals/windows/images/en/demo.gif" width="720" alt="Ketab OCR on Windows: a page of the test book opened, a paragraph selected and read, then the whole page"></p>
+
 - **On the device:** the 5.6 M-parameter Ketab OCR reader runs on the phone or laptop CPU. Images, books and text
   never leave it; the Android app uses the internet only to download the book models, when you ask.
 - **As printed:** half-spaces, vowel marks, digits and English words inside Persian come out as the page prints them.

@@ -41,6 +41,7 @@ jobs:
           fetch-depth: 0  # the earlier tags, to tell which apps changed
       - uses: astral-sh/setup-uv@v6
       - run: uv run scripts/fetch_models.py
+      - run: uv run scripts/fetch_models.py --check-tag  # released files never change
 
       - uses: actions/download-artifact@v4
         with:

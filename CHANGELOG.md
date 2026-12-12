@@ -171,6 +171,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/).
 
 - One release for every app (`release-YYYY.MM.DD`), with the book model pack and one checksum file
   ([ADR 0010](docs/decisions/0010-one-release-for-all-apps.md)); the apps download the pack from the release they came from.
+- Models pinned to upstream's Hub tag: the lock's commit is the one the Hub tag `v1.7.0` names; Samples CI and the
+  release check that it still does (`fetch_models.py --check-tag`), and `bump_upstream.py` pins the new release's tag.
 
 ### 2026-12-09
 
