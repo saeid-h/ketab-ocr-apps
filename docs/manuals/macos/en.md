@@ -6,6 +6,8 @@ Ketab OCR reads printed Persian text from images, scans, screenshots and PDFs, a
 searchable PDF, a Word document, an EPUB, Markdown and plain text. Everything runs on your Mac: your images, books and
 text are never uploaded. The internet is used only to download the book models, when you ask.
 
+<p align="center"><img src="images/en/demo.gif" width="720" alt="Demo: a page of the test book opened and read, every line boxed and the text beside it"></p>
+
 The text reader and the book pipeline are [Ketab OCR](https://github.com/iw4p/ketab-ocr) by Nima Akbarzadeh
 ([@iw4p](https://github.com/iw4p)); this app is a native Mac version of his pipeline. See
 [credits](../../credits.md).

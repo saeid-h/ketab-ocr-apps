@@ -109,4 +109,5 @@ GIF; a few hundred KB). All show page 3 of the test book (`samples/pages/golesta
   first paragraph, reading it and opening the text; then ffmpeg (double speed, last frame held 2.5 s, 360 px wide).
 - **iOS**: `xcrun simctl io <device> recordVideo` while the app starts with `KETAB_OCR_OPEN=<page>` and
   `KETAB_OCR_READ=page` (as `screenshots.sh` does); then ffmpeg (from the app's start, 1.5× speed, 320 px wide).
-- **macOS**: `screencapture -v -l <window id>` of the app's own window (never the whole screen), the same steps.
+- **macOS**: `screencapture -v -V 10 -l <window id>` of the app's own window (never the whole screen), started with
+  the same two variables; then ffmpeg (the first 7 s, 8 fps, 720 px wide).
