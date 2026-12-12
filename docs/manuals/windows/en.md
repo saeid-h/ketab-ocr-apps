@@ -206,7 +206,7 @@ you download the book models later, the changed one comes from Hugging Face with
 
 ## 11. FAQ and troubleshooting
 
-**Does the app need the internet?** Only to download the book models, once. Reading images and PDFs works offline
+**Does the app need the internet?** Only to download the book models, once, and model updates if you check for them. Reading images and PDFs works offline
 from the first start, and so does converting books once the models are installed.
 
 **Windows says the app is from an unknown publisher.** The app is not code-signed yet. Click **More info → Run
