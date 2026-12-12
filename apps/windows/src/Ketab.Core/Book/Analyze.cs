@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Derived from iw4p/ketab-ocr src/ketab_ocr/book/analyze.py (Apache-2.0, https://github.com/iw4p/ketab-ocr).
+// Derived from iw4p/ketab-ocr src/ketab_ocr/book/layout/analyze.py, layout/assets.py, lines/detect.py (Apache-2.0, https://github.com/iw4p/ketab-ocr).
 // Modified: ported from Python to C#. See NOTICE in the repository root.
 using System.Globalization;
 using System.Text.RegularExpressions;
@@ -63,6 +63,7 @@ public static class Analyze
   private const int TextPictureLines = 8;
   private const double TextPictureShare = 0.6;
   private const int SnippetLines = 8;
+  private const int FewLinesMax = 2;  // FEW_LINES
   private const double TextCover = 0.5;
   private const double TextInk = 0.85;
   private const double WholePage = 0.85;
@@ -93,8 +94,20 @@ public static class Analyze
 
   public static Detections Detect(BookModels models, Mat gray, Gray g)
   {
-    var boxes = models.Reader.DetectLines(gray).Select(b => Box(b.X0, b.Y0, b.X1, b.Y1)).ToList();
+    var boxes = Boxes.PartOverlaps(models.Reader.DetectLines(gray).Select(b => Box(b.X0, b.Y0, b.X1, b.Y1)).ToList(), gray);
     var regions = models.Layout.Detect(g);
+    var (texts, visuals, english) = Read(models, gray, boxes);
+    var joined = Boxes.VerseRows(boxes, texts);
+    if (!ReferenceEquals(joined, boxes))  // a page of couplets with half-lines in pieces: read the joined lines
+    {
+      boxes = joined;
+      (texts, visuals, english) = Read(models, gray, boxes);
+    }
+    return new Detections(boxes, texts, visuals, english, regions);
+  }
+
+  private static (List<string>, List<string>, HashSet<int>) Read(BookModels models, Mat gray, List<double[]> boxes)
+  {
     var crops = boxes.Select(b => LineCrop(gray, b)).ToList();
     var reads = crops.Count == 0 ? [] : models.Reader.Recognize(crops, crop: true, split: false);
     var texts = reads.Select(r => r.Text).ToList();
@@ -115,7 +128,7 @@ public static class Analyze
       }
     }
     crops.ForEach(c => c.Dispose());
-    return new Detections(boxes, texts, visuals, english, regions);
+    return (texts, visuals, english);
   }
 
   /// <summary>The line with a margin: 0.3 line heights left and right, 0.1 above and below; past the image's edge the
@@ -151,12 +164,23 @@ public static class Analyze
   {
     var width = gray.Width;
     var height = gray.Height;
-    var texty = TextPictures(det.Regions, det.Boxes, det.Texts);
+    var texty = TextPictures(det.Regions, det.Boxes, det.Texts, (double)width * height);
     var tabular = TablesSeenAsPictures(det.Regions, det.Boxes, det.Texts);
     tabular.UnionWith(CoveredByText(det.Regions, det.Boxes, det.Texts, mat, gray));
     var regions = det.Regions.Where(r => !(texty.Contains(r) && Area(r.Box) >= WholePage * width * height) && !tabular.Contains(r)).ToList();
-    var layout = Structure(det.Boxes, det.Texts, regions, gray, couplets);
-    var roles = layout.Roles.Select((r, i) => PageOf.IsMatch(det.Texts[i]) ? Role.PageNumber : r).ToList();
+    StructureResult layout;
+    List<Role> roles;
+    if (FewLines(det.Boxes, height))
+    {
+      regions = [];
+      layout = Plain(det.Boxes);
+      roles = layout.Roles;
+    }
+    else
+    {
+      layout = Structure(det.Boxes, det.Texts, regions, gray, couplets);
+      roles = layout.Roles.Select((r, i) => PageOf.IsMatch(det.Texts[i]) ? Role.PageNumber : r).ToList();
+    }
     var lines = Enumerable.Range(0, det.Boxes.Count).Select(i => new Line(
       det.Boxes[i].Select(PyRound).ToArray(), det.Texts[i], det.Visuals[i], roles[i], layout.Starts.Contains(i),
       det.English.Contains(i) ? "english" : "ketab")).ToList();
@@ -201,7 +225,53 @@ public static class Analyze
       roles[a] = Role.Poetry;
       roles[b] = Role.Poetry;
     }
-    return new StructureResult(roles, @base.Order, @base.Starts, pairs, @base.Entries);
+    var order = PairsInOrder(@base.Order, pairs.Where(p => Rtl(texts[p.Item1]) && Rtl(texts[p.Item2])).ToList());
+    return new StructureResult(roles, order, @base.Starts, pairs, @base.Entries);
+  }
+
+  /// <summary>An image of at most FewLinesMax lines stacked one above the other (a screenshot crop, a button, a lone
+  /// number), no taller than SnippetLines line heights. Book rules (page numbers, list marks, blocks, pictures) misread
+  /// such crops. Two lines side by side (a couplet) are not.</summary>
+  private static bool FewLines(List<double[]> boxes, int height)
+  {
+    if (boxes.Count == 0 || boxes.Count > FewLinesMax || height > SnippetLines * LineHeight(boxes)) return false;
+    if (boxes.Count == 2)
+    {
+      var sorted = boxes.OrderBy(b => b[1]).ToList();
+      var (a, b) = (sorted[0], sorted[1]);
+      if (b[1] < a[3] - 0.3 * (a[3] - a[1])) return false;
+    }
+    return true;
+  }
+
+  /// <summary>Lines top to bottom, all body text, one paragraph.</summary>
+  private static StructureResult Plain(List<double[]> boxes)
+  {
+    var order = Enumerable.Range(0, boxes.Count).OrderBy(i => boxes[i][1]).ToList();
+    return new StructureResult(boxes.Select(_ => Role.Body).ToList(), order, [order[0]], [], []);
+  }
+
+  /// <summary>More Persian or Arabic letters than Latin ones: a line read right to left.</summary>
+  private static bool Rtl(string? text)
+  {
+    var t = text ?? "";
+    return t.Count(c => c >= '\u0600' && c <= '\u06FF') > t.Count(c => c is >= 'A' and <= 'Z' or >= 'a' and <= 'z');
+  }
+
+  /// <summary>The reading order with each couplet as right half then left half, where the first of the two stood. The
+  /// rules may have missed a couplet the model found, ordering its halves as two separate lines. Only right-to-left
+  /// pairs are passed in: Latin side-by-side lines (answer options) keep the rules' order.</summary>
+  private static List<int> PairsInOrder(List<int> order, List<(int, int)> pairs)
+  {
+    var output = new List<int>(order);
+    foreach (var (right, left) in pairs)
+    {
+      if (!output.Contains(right) || !output.Contains(left)) continue;
+      var at = Math.Min(output.IndexOf(right), output.IndexOf(left));
+      output = output.Where(i => i != right && i != left).ToList();
+      output.InsertRange(at, [right, left]);
+    }
+    return output;
   }
 
   /// <summary>Code the detector missed: stacked statements are a code block, and program-like lines next to code are
@@ -275,13 +345,18 @@ public static class Analyze
     return (inside.Count(i => Word.Matches(texts[i]).Count >= 2), inside.Count);
   }
 
-  /// <summary>The picture regions that are made of text lines (an org chart, scanned text).</summary>
-  private static HashSet<Region> TextPictures(List<Region> regions, List<double[]> boxes, List<string> texts) =>
+  /// <summary>The picture regions that are made of text lines (an org chart, scanned text). A picture covering the
+  /// whole image (WholePage of pageArea: a screenshot crop the detector took for a picture) needs only one line with a
+  /// Persian/Arabic word, as long as such lines are most of its lines.</summary>
+  private static HashSet<Region> TextPictures(List<Region> regions, List<double[]> boxes, List<string> texts, double pageArea = 0) =>
     regions.Where(r =>
     {
       if (r.Label != "picture" || r.Score < AssetMinScore) return false;
       var (wordy, inside) = WordyLines(r, boxes, texts);
-      return wordy >= TextPictureLines && wordy >= TextPictureShare * inside;
+      if (wordy >= TextPictureLines && wordy >= TextPictureShare * inside) return true;
+      if (pageArea == 0 || Area(r.Box) < WholePage * pageArea) return false;
+      var worded = Enumerable.Range(0, boxes.Count).Count(i => ContainsCenter(r.Box, boxes[i]) && Word.IsMatch(texts[i]));
+      return worded > 0 && worded >= TextPictureShare * inside;
     }).ToHashSet();
 
   /// <summary>Picture regions also found as a table that hold enough lines of words: the table is kept.</summary>
