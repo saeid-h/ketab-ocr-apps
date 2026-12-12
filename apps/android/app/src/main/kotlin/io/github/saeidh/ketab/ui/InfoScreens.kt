@@ -9,15 +9,20 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import io.github.saeidh.ketab.BuildConfig
+import io.github.saeidh.ketab.CrashLog
 import io.github.saeidh.ketab.R
 
 const val REPO = "https://github.com/saeid-h/ketab-ocr-apps"
@@ -43,6 +48,13 @@ fun HelpScreen(modifier: Modifier) {
     Text(stringResource(R.string.help_limits))
     Button(onClick = { openUrl(context, "$REPO/blob/main/docs/manuals/android/${if (persian) "fa" else "en"}.md") }) {
       Text(stringResource(R.string.full_manual))
+    }
+    Text(stringResource(R.string.crash_title), style = MaterialTheme.typography.titleMedium)
+    val report = remember { CrashLog.read() }
+    Text(stringResource(if (report == null) R.string.crash_none else R.string.crash_some))
+    if (report != null) {
+      val clipboard = LocalClipboardManager.current
+      OutlinedButton(onClick = { clipboard.setText(AnnotatedString(report)) }) { Text(stringResource(R.string.crash_copy)) }
     }
   }
 }

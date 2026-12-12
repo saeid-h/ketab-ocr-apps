@@ -34,6 +34,10 @@
   <string name="help_tip_1">• Select only the text: a few lines to a paragraph works best. Pictures and page edges in the selection can confuse the reader.</string>
   <string name="help_tip_2">• Hold the phone straight above the page, with even light and no shadow; make sure the text is sharp.</string>
   <string name="help_tip_3">• Screenshots and scans work very well. White text on a dark background is fine too.</string>
+  <string name="crash_title">If the app closes unexpectedly</string>
+  <string name="crash_none">No crash recorded. If the app ever closes by itself, a crash report appears here that you can copy and send with your issue on GitHub.</string>
+  <string name="crash_some">The app recorded a problem. Please copy the crash report and paste it into an issue on GitHub (github.com/saeid-h/ketab-ocr-apps/issues). It holds no text or images you read.</string>
+  <string name="crash_copy">Copy crash report</string>
   <string name="help_limits_title">Limits</string>
   <string name="help_limits">Printed text only (no handwriting or calligraphy). The Read tab reads lines and paragraphs, one PDF page at a time; the Books tab converts whole PDF books with their layout. In books, formulas come out as pictures and text inside pictures is not read.</string>
   <string name="about_credit_title">Built on Ketab OCR</string>

@@ -20,6 +20,7 @@ import androidx.work.CoroutineWorker
 import androidx.work.ForegroundInfo
 import androidx.work.WorkerParameters
 import io.github.saeidh.ketab.MainActivity
+import io.github.saeidh.ketab.CrashLog
 import io.github.saeidh.ketab.R
 import io.github.saeidh.ketab.core.KetabOcr
 import io.github.saeidh.ketab.core.book.BookJob
@@ -78,6 +79,7 @@ class BookWorker(context: Context, params: WorkerParameters) : CoroutineWorker(c
   }
 
   override suspend fun doWork(): Result {
+    CrashLog.start(applicationContext)  // the worker can run without the app's screen
     var models: Models? = null
     try {
       while (true) {
@@ -143,6 +145,7 @@ class BookWorker(context: Context, params: WorkerParameters) : CoroutineWorker(c
       throw e
     } catch (e: Throwable) {  // also OutOfMemoryError: the job is marked, the next one still runs
       Log.w("KetabOCR", "book conversion failed", e)
+      CrashLog.record("Book conversion failed", e.stackTraceToString())
       jobs.update(id) { it.copy(state = BookJobs.State.FAILED, failed = true) }
       notifyDone(start.title, failed = true)
     }

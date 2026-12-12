@@ -24,6 +24,7 @@ class MainActivity : AppCompatActivity() {
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
+    CrashLog.start(applicationContext)
     // the app starts in Farsi whatever the phone's language; a language chosen in Settings (or in the
     // system's per-app language setting) is stored and kept. Called after super.onCreate: on Android 13+ AppCompat
     // needs a created activity to reach the system; the activity is recreated in Farsi once, on first launch.
