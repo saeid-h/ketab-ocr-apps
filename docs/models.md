@@ -26,7 +26,7 @@ The reader's ONNX metadata holds `alphabet` (181 symbols; class 0 is the CTC bla
 
 - `hf_repo` and `revision`: the Hub commit every file is downloaded from,
 - `upstream_tag` and `pypi`: the ketab-ocr release the golden outputs come from. The Hub has a tag of the same name
-  (`v1.7.0`) on `revision`: upstream tags the Hub at every release, and files under a tag never change
+  (`v1.8.0`) on `revision`: upstream tags the Hub at every release, and files under a tag never change
   ([MODELS.md upstream](https://github.com/iw4p/ketab-ocr/pull/9), [issue #8](https://github.com/iw4p/ketab-ocr/issues/8)),
 - `files`: the files the apps bundle, with size and sha256.
 

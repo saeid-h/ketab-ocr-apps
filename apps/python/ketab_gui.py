@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["ketab-ocr==1.7.0", "PySide6>=6.8"]
+# dependencies = ["ketab-ocr==1.8.0", "PySide6>=6.8"]
 # ///
 """Ketab OCR desktop: read printed Persian from images, screenshots and PDFs, and convert PDF books, with the
 ketab-ocr package itself (no port). Run it with uv, on Windows, macOS or Linux:
@@ -26,7 +26,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 APP_VERSION = "0.2.0"
-KETAB_OCR_VERSION = "1.7.0"
+KETAB_OCR_VERSION = "1.8.0"
 HF_REPO = "iw4p/ketab-ocr"
 # The models are pinned to one Hugging Face revision (models/models.lock.json in the repository) and checked on download.
 REVISION = "0ceafb03a68d9aa74376417e6bb516c2d6705342"

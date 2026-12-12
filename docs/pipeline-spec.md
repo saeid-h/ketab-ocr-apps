@@ -1,6 +1,6 @@
 # Pipeline spec: what every port must do
 
-The exact algorithm of ketab-ocr's line mode (ketab-ocr 1.7.0: `src/ketab_ocr/ocr.py`, `bidi.py`,
+The exact algorithm of ketab-ocr's line mode (ketab-ocr 1.8.0: `src/ketab_ocr/ocr.py`, `bidi.py`,
 `book/models/text_lines.py`), written down for porting. The Python code in [upstream/ketab-ocr](../upstream/) is the
 authority when this page and the code disagree; the golden tests ([testing.md](testing.md)) decide whether a port is
 right. The Android port ([apps/android/ocr-core](../apps/android/ocr-core/src/main/kotlin/io/github/saeidh/ketab/core/))
@@ -165,7 +165,7 @@ UAX #9 (no explicit embeddings, the N0 simplification) are part of the contract.
 Book mode is ported file for file; the golden book test ([testing.md](testing.md)) checks every port against the
 Python output for the test book, line for line, with the same roles, reading order and Markdown.
 
-| ketab-ocr 1.7.0 (`src/ketab_ocr/book/`) | C# (`apps/windows/src/Ketab.Core/Book/`) | Kotlin (`…/core/book/`) | Swift (`KetabCore/Book/`) |
+| ketab-ocr 1.8.0 (`src/ketab_ocr/book/`) | C# (`apps/windows/src/Ketab.Core/Book/`) | Kotlin (`…/core/book/`) | Swift (`KetabCore/Book/`) |
 |---|---|---|---|
 | `lines/detect.py`, `layout/analyze.py`, `layout/assets.py` | `Analyze.cs` | `Analyze.kt` | `Analyze.swift` |
 | `lines/boxes.py` | `Boxes.cs` | `Boxes.kt` | `Boxes.swift` |

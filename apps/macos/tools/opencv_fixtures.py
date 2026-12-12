@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["ketab-ocr==1.7.0"]
+# dependencies = ["ketab-ocr==1.8.0"]
 # ///
 """Writes Tests/KetabCoreTests/Fixtures/opencv.json: random images and what cv2 (the version ketab-ocr installs) makes
 of them, for each OpenCV operation the Swift port rewrites. The Swift tests check they give the same.

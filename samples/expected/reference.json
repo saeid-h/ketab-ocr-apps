@@ -1,5 +1,5 @@
 {
-  "ketab_ocr": "1.7.0",
+  "ketab_ocr": "1.8.0",
   "model": "models/v10.onnx",
   "hf_revision": "0ceafb03a68d9aa74376417e6bb516c2d6705342",
   "images": {

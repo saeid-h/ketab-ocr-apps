@@ -8,7 +8,7 @@ resolution-markers = [
 ]
 
 [manifest]
-requirements = [{ name = "ketab-ocr", specifier = "==1.7.0" }]
+requirements = [{ name = "ketab-ocr", specifier = "==1.8.0" }]
 
 [[package]]
 name = "anyio"
@@ -421,7 +421,7 @@ wheels = [
 
 [[package]]
 name = "ketab-ocr"
-version = "1.7.0"
+version = "1.8.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "fonttools", version = "4.65.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
@@ -440,9 +440,9 @@ dependencies = [
     { name = "pyclipper" },
     { name = "pypdfium2" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/9d/6f/3f2cf08dc68603d972d78cd9e8c5836f4bd6c3b524a00ecb711152c3520f/ketab_ocr-1.7.0.tar.gz", hash = "sha256:81ba75ed0253f63c6f0dbcdf9b5dc1e32f6c420631b3872b4cddb12415224b1b", size = 315694, upload-time = "2026-12-11T23:04:28.946Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/9f/98/7fb96927ce1d02b162d28139ff40e3e69a0e292a3a96824868f6a45e41b8/ketab_ocr-1.8.0.tar.gz", hash = "sha256:83577bb56069f2e2ffb41a98bd9552399abc9818deef91202f0e6eecfe0bd352", size = 319172, upload-time = "2026-12-12T21:42:35.044Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/4d/bd/60edb3f6a75d14019d9ea85b828366f17458cfa354cb9492d52751047ad9/ketab_ocr-1.7.0-py3-none-any.whl", hash = "sha256:d4d22dd45b5d66d11d35cdf1599e06262197e69485d45751fb0d7cdcb13ee1d1", size = 85039, upload-time = "2026-12-11T23:04:27.805Z" },
+    { url = "https://files.pythonhosted.org/packages/7a/a4/8707442a1cb77fbcbd5beb082fb0840e4b2f42f784a00ec377ff50640710/ketab_ocr-1.8.0-py3-none-any.whl", hash = "sha256:ec3c7c6b98ba85a02602fb726f19bb31496c8f0a30792e93a4ee24271af017eb", size = 85721, upload-time = "2026-12-12T21:42:33.572Z" },
 ]
 
 [[package]]

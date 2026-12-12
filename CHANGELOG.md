@@ -8,7 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ### Unreleased
 
-- Ketab OCR 1.7.0 and its new reader `v10` (bundled; same size and speed as `v9`): fewer errors on text from screens,
+- Ketab OCR 1.8.0 and the new reader `v10` from 1.7.0 (bundled; same size and speed as `v9`): fewer errors on text from screens,
   phones and small print.
 - Verse pages in books read in the right order: couplets come out right half then left half, couplet halves
   that ran into each other are cut apart, half-lines split into pieces are joined, and stray specks between the
@@ -46,7 +46,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ### Unreleased
 
-- Ketab OCR 1.7.0 and its new reader `v10` (bundled; same size and speed as `v9`): fewer errors on text from screens,
+- Ketab OCR 1.8.0 and the new reader `v10` from 1.7.0 (bundled; same size and speed as `v9`): fewer errors on text from screens,
   phones and small print.
 - Verse pages in books read in the right order: couplets come out right half then left half, couplet halves
   that ran into each other are cut apart, half-lines split into pieces are joined, and stray specks between the
@@ -81,7 +81,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ### Unreleased
 
-- Ketab OCR 1.7.0 and its new reader `v10` (bundled; same size and speed as `v9`): fewer errors on text from screens,
+- Ketab OCR 1.8.0 and the new reader `v10` from 1.7.0 (bundled; same size and speed as `v9`): fewer errors on text from screens,
   phones and small print.
 - Verse pages in books read in the right order: couplets come out right half then left half, couplet halves
   that ran into each other are cut apart, half-lines split into pieces are joined, and stray specks between the
@@ -109,7 +109,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ### Unreleased
 
-- Ketab OCR 1.7.0 and its new reader `v10` (bundled; same size and speed as `v9`): fewer errors on text from screens,
+- Ketab OCR 1.8.0 and the new reader `v10` from 1.7.0 (bundled; same size and speed as `v9`): fewer errors on text from screens,
   phones and small print.
 - Verse pages in books read in the right order: couplets come out right half then left half, couplet halves
   that ran into each other are cut apart, half-lines split into pieces are joined, and stray specks between the
@@ -140,7 +140,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ### Unreleased
 
-- Ketab OCR 1.7.0 and its new reader `v10` (bundled; same size and speed as `v9`): fewer errors on text from screens,
+- Ketab OCR 1.8.0 and the new reader `v10` from 1.7.0 (bundled; same size and speed as `v9`): fewer errors on text from screens,
   phones and small print.
 - Verse pages in books read in the right order: couplets come out right half then left half, couplet halves
   that ran into each other are cut apart, half-lines split into pieces are joined, and stray specks between the
@@ -171,7 +171,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/).
 
 - One release for every app (`release-YYYY.MM.DD`), with the book model pack and one checksum file
   ([ADR 0010](docs/decisions/0010-one-release-for-all-apps.md)); the apps download the pack from the release they came from.
-- Models pinned to upstream's Hub tag: the lock's commit is the one the Hub tag `v1.7.0` names; Samples CI and the
+- Models pinned to upstream's Hub tag: the lock's commit is the one the Hub tag `v1.8.0` names; Samples CI and the
   release check that it still does (`fetch_models.py --check-tag`), and `bump_upstream.py` pins the new release's tag.
 
 ### 2026-12-09

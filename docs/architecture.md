@@ -4,7 +4,7 @@
 
 ```
 ketab-ocr-apps/
-├─ upstream/ketab-ocr      the original project, a git submodule pinned to a release tag (v1.7.0)
+├─ upstream/ketab-ocr      the original project, a git submodule pinned to a release tag (v1.8.0)
 ├─ models/
 │  ├─ models.lock.json     Hugging Face repo + commit, the files apps use, their sizes and sha256
 │  └─ .cache/              the downloaded files (git-ignored), filled by scripts/fetch_models.py
