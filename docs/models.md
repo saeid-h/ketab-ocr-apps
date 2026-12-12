@@ -43,6 +43,45 @@ Files already downloaded with the right hash are kept. Builds copy from `models/
 the script when a file is missing. To pin more files (for example `book/layout.onnx` in Phase 1b), add them to
 `files` with their size and sha256 (from `https://huggingface.co/api/models/iw4p/ketab-ocr/revision/<rev>?blobs=true`).
 
+## Model updates
+
+The apps can move to a newer model without a new app version ([ADR 0011](decisions/0011-model-updates.md)). Every
+release attaches `models.json` and three `selftest-*.png` lines (`uv run scripts/make_models_json.py`, in
+`release.yml`):
+
+```json
+{
+  "schema": 1, "contract": 1, "hf_repo": "iw4p/ketab-ocr", "hub_tag": "v1.8.0", "revision": "0ceafb03…",
+  "reader": "v10", "files": {"models/v10.onnx": {"size": 23339550, "sha256": "98208e30…"}, "…": {}},
+  "min_app": {"android": "0.2.0", "windows": "0.2.0", "python": "0.2.0", "macos": "0.2.0", "ios": "0.2.0"},
+  "selftest": {"max_cer": 0.05, "lines": [{"image": "selftest-synth_digits.png", "sha256": "…", "text": "…"}]}
+}
+```
+
+When the user asks (or weekly, if they turn it on), an app:
+
+1. reads `releases/latest/download/models.json`, and keeps the self-test images (sha256-checked); if GitHub can't be
+   reached, the newest tagged `config.json` on the Hub, when it lists `contract` and the files' sha256;
+2. offers the list only if it knows its `schema` and `contract`, its own version is at least `min_app`, and a file it
+   uses has another sha256 (the reader and line finder; the book models too when they are installed);
+3. downloads only the changed files from the Hub at `revision` into `models/staging`, each checked against its sha256;
+   unchanged files are linked from the set in use;
+4. reads the self-test lines with the new reader; above `max_cer`, the staging folder is deleted and nothing changes;
+5. moves the staging folder to `models/updates/<revision>` and writes `models/active.json` in one step (write, then
+   rename); the update set it replaces is deleted.
+
+If the update set does not load, or the app closes unexpectedly twice in a row while it is in use, the app deletes it,
+goes back to the models it came with and says so in Help. **Use the built-in model** does the same on request.
+
+A new upstream release that keeps contract 1 needs no app change: bump the lock (`bump_upstream.py`) and release. A
+reader that breaks the contract (new inputs or outputs, another decoder) gets `contract: 2`; older apps then don't offer
+it, and raising `min_app` in `make_models_json.py` does the same for any change older apps can't handle.
+
+| app | status |
+|---|---|
+| Python | 0.2 |
+| Windows, Android, macOS, iOS | to come in 0.2 |
+
 ## Size on devices
 
 | app | models bundled | app download |

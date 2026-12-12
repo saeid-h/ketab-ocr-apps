@@ -38,9 +38,6 @@ MODELS = {  # name -> (size, sha256)
     "book/english.onnx": (7851242, "4fe33db7096d5f684c4432f857f395c82a6cdfae783bee493aff207ee1e888fb"),
     "book/tables.onnx": (7758305, "d57a942af6a2f57d6a4a0372573c696a2379bf5857c45e2ac69993f3b334514b"),
 }
-READER = ["models/v10.onnx", "book/lines.onnx"]
-BOOK = ["book/layout.onnx", "book/couplets.onnx", "book/english.onnx", "book/tables.onnx"]
-BOOK_NEEDS = READER + BOOK  # book mode reads the lines with the reader too
 # the files ketab-ocr's build_outputs writes; the ones not chosen are deleted after it
 FORMATS = {"pdf": "searchable.pdf", "docx": "book.docx", "epub": "book.epub", "md": "book.md", "html": "book.html"}
 LOW_CONFIDENCE = 0.85  # lines below this are marked for checking, as in the other apps
@@ -88,6 +85,7 @@ def crash_log_start() -> None:
     DATA.mkdir(parents=True, exist_ok=True)
     if CRASH_LOG.exists() and CRASH_LOG.stat().st_size > 64 * 1024:  # keep the newest part
         CRASH_LOG.write_bytes(CRASH_LOG.read_bytes()[-64 * 1024 :])
+    crash_log_start.last_run_crashed = _MARKER.exists()  # type: ignore[attr-defined]
     if _MARKER.exists():
         crash_record("The app closed unexpectedly", "Last activity: " + _MARKER.read_text(encoding="utf-8"))
     _faults = open(CRASH_LOG, "a", encoding="utf-8")  # noqa: SIM115
@@ -186,8 +184,31 @@ EN = {
     "about_links": "Project: github.com/iw4p/ketab-ocr\nModels: huggingface.co/iw4p/ketab-ocr\n"
     "Article: “I Solved Persian OCR (Here’s the Proof)”",
     "about_app": "This app: github.com/saeid-h/ketab-ocr-apps (MIT licence)",
-    "about_versions": "App {0} · ketab-ocr {1} · reader v10 · models {2} · Python {3} · Qt {4}",
+    "about_versions": "App {0} · ketab-ocr {1} · reader {2} · models {3} · Python {4} · Qt {5}",
     "crash_title": "If the app closes unexpectedly",
+    "models_title": "Model updates",
+    "models_builtin": "Reader {0} from Ketab OCR {1}, as this app version came with it.",
+    "models_updated": "Reader {0} from Ketab OCR {1}, installed by a model update.",
+    "models_privacy": "The app looks for a newer model only when you ask (or once a week, if you turn that on). "
+    "It downloads the list from this app's releases on GitHub, or else from huggingface.co/iw4p/ketab-ocr; "
+    "nothing about you or your files is sent.",
+    "models_check": "Check for model updates",
+    "models_weekly": "Check once a week",
+    "models_builtin_button": "Use the built-in model",
+    "models_checking": "Checking…",
+    "models_current": "You have the newest model.",
+    "models_app": "A newer model needs a newer version of this app.",
+    "models_untestable": "A newer model can't be tested right now (no test lines yet). Try again when GitHub can be reached.",
+    "models_offer": "Reader {0} from Ketab OCR {1} is available ({2} MB to download from huggingface.co/iw4p/ketab-ocr). "
+    "It is tested on a few sample lines before it is used; if anything goes wrong, the current model stays.\n\n"
+    "Download it now?",
+    "models_downloading": "Downloading the new model… {0} of {1} MB",
+    "models_testing": "Testing the new model on sample lines…",
+    "models_done": "Done: the app now reads with reader {0} from Ketab OCR {1}.",
+    "models_failed": "The model was not changed: {0}",
+    "models_selftest_failed": "the new model misread the sample lines ({0}% of the letters)",
+    "models_no_network": "The model list could not be downloaded. Check the internet connection and try again.",
+    "models_back": "The app went back to its built-in model: {0}.",
     "crash_none": "No crash recorded. If the app ever closes by itself, a crash report appears here that you can copy "
     "and send with your issue on GitHub.",
     "crash_some": "The app recorded a problem. Please copy the crash report and paste it into an issue on GitHub "
@@ -196,7 +217,8 @@ EN = {
     "crash_folder": "Open its folder",
     "about_privacy_title": "Privacy",
     "about_privacy": "Everything runs on your computer. Images, books and text never leave it. The app uses the "
-    "internet only to download the models from Hugging Face: the reader on first use, the book models when you ask.",
+    "internet only to download the models from Hugging Face (the reader on first use, the book models when you ask) "
+    "and, when you check for model updates, the list of models from GitHub.",
     "about_licenses_title": "Open-source licences",
     "about_licenses": "Ketab OCR models and code: Apache-2.0 (Nima Akbarzadeh)\nPP-OCRv5 line detector: Apache-2.0 "
     "(PaddlePaddle)\nONNX Runtime: MIT (Microsoft)\nOpenCV: Apache-2.0\nPDFium (pypdfium2): Apache-2.0 / BSD\n"
@@ -303,8 +325,31 @@ FA_TEXT = {
     "about_links": "پروژه: github.com/iw4p/ketab-ocr\nمدل‌ها: huggingface.co/iw4p/ketab-ocr\n"
     "مقاله: «I Solved Persian OCR (Here’s the Proof)‎»",
     "about_app": "این برنامه: github.com/saeid-h/ketab-ocr-apps (لیسانسِ MIT)",
-    "about_versions": "برنامه {0}\u200f · ketab-ocr {1}\u200f · خواننده v10\u200f · مدل‌ها {2}\u200f · Python {3}\u200f · Qt {4}",
+    "about_versions": "برنامه {0}\u200f · ketab-ocr {1}\u200f · خواننده {2}\u200f · مدل‌ها {3}\u200f · Python {4}\u200f · Qt {5}",
     "crash_title": "اگر برنامه ناگهان بسته شد",
+    "models_title": "به‌روزرسانیِ مدل",
+    "models_builtin": "خوانندهٔ {0} از Ketab OCR {1}، همان که با این نسخهٔ برنامه آمده است.",
+    "models_updated": "خوانندهٔ {0} از Ketab OCR {1}، که با به‌روزرسانیِ مدل نصب شده است.",
+    "models_privacy": "برنامه فقط وقتی شما بخواهید (یا اگر روشنش کنید، هفته‌ای یک بار) دنبالِ مدلِ تازه‌تر می‌گردد. "
+    "فهرست را از صفحهٔ انتشارِ همین برنامه در گیت‌هاب، یا اگر نشد از huggingface.co/iw4p/ketab-ocr می‌گیرد؛ "
+    "چیزی دربارهٔ شما یا فایل‌هایتان فرستاده نمی‌شود.",
+    "models_check": "جست‌وجوی مدلِ تازه",
+    "models_weekly": "هفته‌ای یک بار بررسی شود",
+    "models_builtin_button": "استفاده از مدلِ همراهِ برنامه",
+    "models_checking": "در حالِ بررسی…",
+    "models_current": "تازه‌ترین مدل را دارید.",
+    "models_app": "مدلِ تازه‌تر به نسخهٔ تازه‌ترِ این برنامه نیاز دارد.",
+    "models_untestable": "مدلِ تازه را الان نمی‌شود آزمود (هنوز سطرِ آزمونی نیست). وقتی گیت‌هاب در دسترس بود دوباره امتحان کنید.",
+    "models_offer": "خوانندهٔ {0} از Ketab OCR {1} آماده است ({2} مگابایت بارگیری از huggingface.co/iw4p/ketab-ocr). "
+    "پیش از استفاده روی چند سطرِ نمونه آزموده می‌شود؛ اگر مشکلی پیش بیاید، مدلِ فعلی می‌ماند.\n\n"
+    "الان بارگیری شود؟",
+    "models_downloading": "بارگیریِ مدلِ تازه… {0} از {1} مگابایت",
+    "models_testing": "آزمودنِ مدلِ تازه روی سطرهای نمونه…",
+    "models_done": "انجام شد: برنامه حالا با خوانندهٔ {0} از Ketab OCR {1} می‌خواند.",
+    "models_failed": "مدل عوض نشد: {0}",
+    "models_selftest_failed": "مدلِ تازه سطرهای نمونه را درست نخواند ({0}٪ از حرف‌ها)",
+    "models_no_network": "فهرستِ مدل‌ها بارگیری نشد. اتصالِ اینترنت را بررسی کنید و دوباره امتحان کنید.",
+    "models_back": "برنامه به مدلِ همراهِ خودش برگشت: {0}.",
     "crash_none": "خطایی ثبت نشده است. اگر برنامه روزی خودبه‌خود بسته شود، گزارشِ خطا این‌جا می‌آید تا آن را کپی کنید "
     "و همراهِ گزارشِ مشکل در گیت‌هاب بفرستید.",
     "crash_some": "برنامه مشکلی را ثبت کرده است. لطفاً گزارشِ خطا را کپی کنید و در بخشِ Issues صفحهٔ برنامه در گیت‌هاب "
@@ -313,8 +358,8 @@ FA_TEXT = {
     "crash_folder": "باز کردنِ پوشه‌اش",
     "about_privacy_title": "حریم خصوصی",
     "about_privacy": "همه‌چیز روی رایانهٔ شما اجرا می‌شود. تصویرها، کتاب‌ها و متن‌ها هرگز از آن خارج نمی‌شوند. برنامه "
-    "فقط برای بارگیریِ مدل‌ها از هاگینگ‌فیس از اینترنت استفاده می‌کند: خواننده در اولین استفاده، و مدل‌های کتاب به "
-    "خواستِ شما.",
+    "فقط برای بارگیریِ مدل‌ها از هاگینگ‌فیس (خواننده در اولین استفاده، و مدل‌های کتاب به خواستِ شما) و، وقتی دنبالِ "
+    "مدلِ تازه می‌گردید، برای گرفتنِ فهرستِ مدل‌ها از گیت‌هاب از اینترنت استفاده می‌کند.",
     "about_licenses_title": "لیسانس‌های متن‌باز",
     "about_licenses": "مدل‌ها و کدِ Ketab OCR: Apache-2.0 (نیما اکبرزاده)\nآشکارساز سطرِ PP-OCRv5: Apache-2.0 "
     "(PaddlePaddle)\nONNX Runtime: MIT (Microsoft)\nOpenCV: Apache-2.0\nPDFium (pypdfium2): Apache-2.0 / BSD\n"
@@ -400,17 +445,73 @@ def page_numbers(spec: str, count: int) -> list[int] | None:
 # ---------------------------------------------------------------- models
 
 
-def installed(names: list[str]) -> bool:
-    return all((MODEL_DIR / n).is_file() and (MODEL_DIR / n).stat().st_size == MODELS[n][0] for n in names)
+@dataclass(frozen=True)
+class ModelSet:
+    """The model files the app reads with: the pinned ones, or a set a model update installed."""
+
+    tag: str  # the Hub tag, e.g. "v1.8.0"
+    revision: str  # the Hub commit the files come from
+    reader_name: str  # e.g. "v10"
+    files: dict  # name -> (size, sha256)
+    folder: Path  # laid out as on the Hub
+
+    @property
+    def reader_files(self) -> list[str]:
+        return [f"models/{self.reader_name}.onnx", "book/lines.onnx"]
+
+    @property
+    def book_files(self) -> list[str]:
+        return [n for n in self.files if n.startswith("book/") and n != "book/lines.onnx"]
+
+    @property
+    def book_needs(self) -> list[str]:  # book mode reads the lines with the reader too
+        return self.reader_files + self.book_files
 
 
-def download(names: list[str], report, stop: threading.Event | None = None) -> None:
-    """Downloads the models ``names`` from Hugging Face at the pinned revision into MODEL_DIR and checks each one's
-    sha256. ``report(done, total)`` in bytes."""
+PINNED = ModelSet(f"v{KETAB_OCR_VERSION}", REVISION, "v10", MODELS, MODEL_DIR)
+UPDATES = MODEL_DIR / "updates"  # the set an update installed, in a folder named after its commit
+ACTIVE = MODEL_DIR / "active.json"  # which update set is in use; none: the pinned models
+SELFTEST = MODEL_DIR / "selftest"  # the self-test lines from the last model list, kept for the Hub's list
+_active: ModelSet | None = None
+fell_back = ""  # why the app went back to the pinned models this run, shown once
+
+
+def active() -> ModelSet:
+    global _active
+    if _active is None:
+        _active = PINNED
+        try:
+            d = json.loads(ACTIVE.read_text(encoding="utf-8"))
+            files = {k: (v["size"], v["sha256"]) for k, v in d["files"].items()}
+            update = ModelSet(d["tag"], d["revision"], d["reader"], files, UPDATES / d["revision"][:10])
+            if installed(update.reader_files, update):
+                _active = update
+        except (OSError, ValueError, KeyError, TypeError):
+            pass
+    return _active
+
+
+def installed(names: list[str], models: ModelSet | None = None) -> bool:
+    m = models or active()
+    return all((m.folder / n).is_file() and (m.folder / n).stat().st_size == m.files[n][0] for n in names)
+
+
+def _sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with open(path, "rb") as f:
+        for block in iter(lambda: f.read(1 << 20), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def download(names: list[str], report, stop: threading.Event | None = None, models: ModelSet | None = None) -> None:
+    """Downloads the models ``names`` of the active set (or ``models``) from Hugging Face at its revision into its
+    folder and checks each one's sha256. ``report(done, total)`` in bytes."""
     from huggingface_hub import hf_hub_download
     from tqdm.auto import tqdm
 
-    total = sum(MODELS[n][0] for n in names)
+    m = models or active()
+    total = sum(m.files[n][0] for n in names)
     base = [0]
 
     class Progress(tqdm):  # hf_hub_download reports through a tqdm class
@@ -425,23 +526,20 @@ def download(names: list[str], report, stop: threading.Event | None = None) -> N
             report(base[0] + self.n, total)
 
     for name in names:
-        size, sha256 = MODELS[name]
-        if not installed([name]):
-            hf_hub_download(HF_REPO, name, revision=REVISION, local_dir=MODEL_DIR, tqdm_class=Progress)
-            digest = hashlib.sha256()
-            with open(MODEL_DIR / name, "rb") as f:
-                for block in iter(lambda: f.read(1 << 20), b""):
-                    digest.update(block)
-            if digest.hexdigest() != sha256:
-                (MODEL_DIR / name).unlink()
+        size, sha256 = m.files[name]
+        if not installed([name], m):
+            hf_hub_download(HF_REPO, name, revision=m.revision, local_dir=m.folder, tqdm_class=Progress)
+            if _sha256(m.folder / name) != sha256:
+                (m.folder / name).unlink()
                 raise ValueError(f"{name} does not match its sha256")
         base[0] += size
         report(base[0], total)
 
 
 def delete_book_models() -> None:
-    for name in BOOK:
-        (MODEL_DIR / name).unlink(missing_ok=True)
+    m = active()
+    for name in m.book_files:
+        (m.folder / name).unlink(missing_ok=True)
 
 
 _reader = None
@@ -449,14 +547,215 @@ _reader_lock = threading.Lock()
 
 
 def reader():
-    """The Ketab OCR reader with the line finder (loaded once)."""
+    """The Ketab OCR reader with the line finder (loaded once). An update set that does not load is given up for the
+    pinned models."""
     global _reader
     with _reader_lock:
         if _reader is None:
             from ketab_ocr import KetabOCR
 
-            _reader = KetabOCR(MODEL_DIR / "models/v10.onnx", lines=MODEL_DIR / "book/lines.onnx")
+            m = active()
+            try:
+                _reader = KetabOCR(m.folder / m.reader_files[0], lines=m.folder / m.reader_files[1])
+            except Exception as e:
+                if m is PINNED:
+                    raise
+                use_pinned(f"the updated reader did not load: {e}")
+                if not installed(PINNED.reader_files):
+                    download(PINNED.reader_files, lambda d, t: None)
+                _reader = KetabOCR(PINNED.folder / PINNED.reader_files[0], lines=PINNED.folder / PINNED.reader_files[1])
         return _reader
+
+
+# ---------------------------------------------------------------- model updates (docs/models.md)
+
+MODEL_LIST = "https://github.com/saeid-h/ketab-ocr-apps/releases/latest/download/"  # models.json and its self-test
+LIST_SCHEMA = 1  # the models.json layout this app reads
+CONTRACTS = {1}  # the reader contracts this app can run (iw4p/ketab-ocr MODELS.md)
+
+
+@dataclass
+class Offer:
+    """A newer model set: what it is and which files would be downloaded."""
+
+    models: ModelSet
+    download: list[str]  # files to download (the others are linked from the set in use)
+    size: int  # bytes to download
+    selftest: dict  # {"max_cer": ..., "lines": [{"image": path, "text": ...}]}
+
+
+def _version(v: str) -> tuple[int, ...]:
+    return tuple(int(x) for x in v.split(".") if x.isdigit())
+
+
+def _get(url: str) -> bytes:
+    import urllib.request
+
+    with urllib.request.urlopen(url, timeout=30) as response:
+        return response.read()
+
+
+def _release_list() -> dict:
+    """models.json of our latest release; its self-test images are kept (sha256-checked) for later checks."""
+    entry = json.loads(_get(MODEL_LIST + "models.json"))
+    SELFTEST.mkdir(parents=True, exist_ok=True)
+    lines = []
+    for line in entry["selftest"]["lines"]:
+        path = SELFTEST / Path(line["image"]).name
+        if not path.is_file() or _sha256(path) != line["sha256"]:
+            data = _get(MODEL_LIST + line["image"])
+            if hashlib.sha256(data).hexdigest() != line["sha256"]:
+                raise ValueError(f"{line['image']} does not match its sha256")
+            path.write_bytes(data)
+        lines.append({"image": str(path), "text": line["text"]})
+    selftest = {"max_cer": entry["selftest"]["max_cer"], "lines": lines}
+    (SELFTEST / "selftest.json").write_text(json.dumps(selftest, ensure_ascii=False), encoding="utf-8")
+    entry["selftest"] = selftest
+    return entry
+
+
+def _hub_list() -> dict:
+    """The newest tagged config.json on the Hub, when it says which contract its readers follow and every file's
+    sha256 (iw4p/ketab-ocr MODELS.md); the self-test from the last release list."""
+    api = f"https://huggingface.co/api/models/{HF_REPO}"
+    tags = [t for t in json.loads(_get(api + "/refs"))["tags"] if _version(t["name"].lstrip("v"))]
+    tag = max(tags, key=lambda t: _version(t["name"].lstrip("v")))
+    config = json.loads(_get(f"https://huggingface.co/{HF_REPO}/resolve/{tag['targetCommit']}/config.json"))
+    if "contract" not in config or not isinstance(config.get("files"), dict):
+        raise ValueError("the Hub's config.json does not list its files yet")
+    tree = json.loads(_get(f"{api}/tree/{tag['targetCommit']}?recursive=true"))
+    sizes = {t["path"]: t["size"] for t in tree if t.get("type") == "file"}
+    selftest = json.loads((SELFTEST / "selftest.json").read_text(encoding="utf-8"))
+    return {
+        "schema": LIST_SCHEMA,
+        "contract": config["contract"],
+        "hub_tag": tag["name"],
+        "revision": tag["targetCommit"],
+        "reader": config["default_version"],
+        "files": {n: {"size": sizes[n], "sha256": h} for n, h in config["files"].items() if n in sizes},
+        "min_app": {},
+        "selftest": selftest,
+    }
+
+
+def check_models() -> Offer | str:
+    """A newer model set to offer, or why there is none: "current", "app" (the app is too old for it) or "untestable".
+    Our release's list first; the Hub's when GitHub can't be reached. Raises when neither can be read."""
+    try:
+        entry = _release_list()
+    except Exception as first:
+        try:
+            entry = _hub_list()
+        except FileNotFoundError:
+            return "untestable"  # no self-test lines kept yet
+        except Exception:
+            raise first from None
+    if entry.get("schema") != LIST_SCHEMA or entry.get("contract") not in CONTRACTS:
+        return "app"
+    if _version(APP_VERSION) < _version(entry.get("min_app", {}).get("python", "0")):
+        return "app"
+    files = {n: (f["size"], f["sha256"]) for n, f in entry["files"].items()}
+    new = ModelSet(entry["hub_tag"], entry["revision"], entry["reader"], files, UPDATES / entry["revision"][:10])
+    old = active()
+    needed = new.book_needs if installed(old.book_files, old) else new.reader_files
+    if any(n not in files for n in needed):
+        return "app"
+    changed = [n for n in needed if old.files.get(n, (0, ""))[1] != files[n][1]]
+    if not changed:
+        return "current"
+    return Offer(new, changed, sum(files[n][0] for n in changed), entry["selftest"])
+
+
+def _cer(text: str, truth: str) -> float:
+    previous = list(range(len(truth) + 1))
+    for i, a in enumerate(text, 1):
+        row = [i]
+        for j, b in enumerate(truth, 1):
+            row.append(min(previous[j] + 1, row[j - 1] + 1, previous[j - 1] + (a != b)))
+        previous = row
+    return previous[-1] / max(1, len(truth))
+
+
+def install_update(offer: Offer, report, stop: threading.Event | None = None) -> None:
+    """Download into a staging folder (sha256-checked), read the self-test lines with the new reader, then switch to
+    it in one step and delete the set it replaces. On any failure the models in use stay as they are."""
+    import shutil
+
+    from ketab_ocr import KetabOCR
+
+    old, new = active(), offer.models
+    staging = MODEL_DIR / "staging"
+    shutil.rmtree(staging, ignore_errors=True)
+    staged = ModelSet(new.tag, new.revision, new.reader_name, new.files, staging)
+    try:
+        keep = new.book_needs if installed(old.book_files, old) else new.reader_files
+        for name in keep:
+            if name not in offer.download:  # unchanged: linked (or copied) from the set in use
+                (staging / name).parent.mkdir(parents=True, exist_ok=True)
+                try:
+                    os.link(old.folder / name, staging / name)
+                except OSError:
+                    shutil.copyfile(old.folder / name, staging / name)
+        report(("download", 0, offer.size))
+        download(offer.download, lambda d, t: report(("download", d, t)), stop, staged)
+        report(("test", 0, 0))
+        test = KetabOCR(staging / new.reader_files[0], lines=staging / new.reader_files[1])
+        lines = offer.selftest["lines"]
+        cer = sum(_cer(test.read(line["image"]), line["text"]) for line in lines) / len(lines)
+        if cer > offer.selftest["max_cer"]:
+            raise ValueError(T("models_selftest_failed", f"{100 * cer:.1f}"))
+        target = new.folder
+        shutil.rmtree(target, ignore_errors=True)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        staging.rename(target)
+    except BaseException:
+        shutil.rmtree(staging, ignore_errors=True)
+        raise
+    record = {
+        "tag": new.tag,
+        "revision": new.revision,
+        "reader": new.reader_name,
+        "files": {n: {"size": size, "sha256": sha} for n, (size, sha) in new.files.items()},
+    }
+    part = ACTIVE.with_suffix(".part")
+    part.write_text(json.dumps(record, indent=2), encoding="utf-8")
+    os.replace(part, ACTIVE)  # the switch
+    if old is not PINNED and old.folder != new.folder:
+        shutil.rmtree(old.folder, ignore_errors=True)
+    _reset_models()
+
+
+def use_pinned(reason: str = "") -> None:
+    """Back to the pinned models: the update set is deleted."""
+    import shutil
+
+    global fell_back
+    ACTIVE.unlink(missing_ok=True)
+    shutil.rmtree(UPDATES, ignore_errors=True)
+    if reason:
+        fell_back = reason
+        crash_record("Back to the built-in models", reason)
+    _reset_models()
+
+
+def _reset_models() -> None:
+    global _active, _reader
+    _active = None
+    _reader = None
+
+
+def check_update_crashes(last_run_crashed: bool) -> None:
+    """An update set in use when the app closed unexpectedly twice in a row is given up for the pinned models."""
+    counter = MODEL_DIR / "update-crashes.txt"
+    if not ACTIVE.exists() or not last_run_crashed:
+        counter.unlink(missing_ok=True)
+        return
+    count = int(counter.read_text() or 0) + 1 if counter.exists() else 1
+    if count >= 2:
+        counter.unlink(missing_ok=True)
+        use_pinned("the app closed unexpectedly twice in a row with the updated models")
+    else:
+        counter.write_text(str(count))
 
 
 # ---------------------------------------------------------------- reading
@@ -666,7 +965,7 @@ class Conversions:
                 crash_note("loading the book models")
                 from ketab_ocr.book.convert import load_models
 
-                self.models = load_models(model_dir=MODEL_DIR)
+                self.models = load_models(version=active().reader_name, model_dir=active().folder)
             convert(c, self.models, self.stop, self.changed)
             c.state = "done"
         except InterruptedError:
@@ -688,7 +987,7 @@ class Conversions:
 # ---------------------------------------------------------------- the window
 
 if __name__ == "__main__" or os.environ.get("KETAB_GUI_IMPORT"):
-    from PySide6.QtCore import QObject, QPoint, QRect, QSettings, Qt, QThread, QUrl, Signal
+    from PySide6.QtCore import QObject, QPoint, QRect, QSettings, Qt, QThread, QTimer, QUrl, Signal
     from PySide6.QtGui import (
         QColor,
         QDesktopServices,
@@ -710,6 +1009,7 @@ if __name__ == "__main__" or os.environ.get("KETAB_GUI_IMPORT"):
         QLabel,
         QLineEdit,
         QMainWindow,
+        QMessageBox,
         QPlainTextEdit,
         QProgressBar,
         QPushButton,
@@ -1069,8 +1369,8 @@ if __name__ == "__main__" or os.environ.get("KETAB_GUI_IMPORT"):
             started = time.monotonic()
 
             def work(report):
-                if not installed(READER):
-                    download(READER, lambda d, t: report(("download", d, t)))
+                if not installed(active().reader_files):
+                    download(active().reader_files, lambda d, t: report(("download", d, t)))
                 report(("loading",))
                 crash_note("loading the reader model")
                 reader()
@@ -1184,8 +1484,11 @@ if __name__ == "__main__" or os.environ.get("KETAB_GUI_IMPORT"):
 
         def show_models(self):
             self.clear(self.models_box)
-            ready = installed(BOOK_NEEDS)
-            size = sum(MODELS[n][0] for n in BOOK_NEEDS if not installed([n])) or sum(MODELS[n][0] for n in BOOK)
+            m = active()
+            ready = installed(m.book_needs)
+            size = sum(m.files[n][0] for n in m.book_needs if not installed([n])) or sum(
+                m.files[n][0] for n in m.book_files
+            )
             self.choose.setEnabled(ready)
             self.choose_hint.setText("" if ready else T("book_need_models"))
             self.models_box.addWidget(label(T("book_models"), bold=True))
@@ -1222,8 +1525,9 @@ if __name__ == "__main__" or os.environ.get("KETAB_GUI_IMPORT"):
         def download(self):
             self.download_stop.clear()
             self.failed = False
-            missing = [n for n in BOOK_NEEDS if not installed([n])]  # the reader too, if nothing was read yet
-            self.progress = (0, sum(MODELS[n][0] for n in missing))
+            m = active()
+            missing = [n for n in m.book_needs if not installed([n])]  # the reader too, if nothing was read yet
+            self.progress = (0, sum(m.files[n][0] for n in missing))
             task = Task(lambda report: download(missing, lambda d, t: report((d, t)), self.download_stop), self)
             self.download_task = task
 
@@ -1354,7 +1658,7 @@ if __name__ == "__main__" or os.environ.get("KETAB_GUI_IMPORT"):
                     b = button("book_stop")
                     b.clicked.connect(lambda _=False, c=c: self.conversions.stop_one(c))
                     row.addWidget(b)
-                if c.state in ("stopped", "failed") and installed(BOOK_NEEDS):
+                if c.state in ("stopped", "failed") and installed(active().book_needs):
                     b = button("book_resume", accent=True)
                     b.clicked.connect(lambda _=False, c=c: self.conversions.start(c))
                     row.addWidget(b)
@@ -1410,13 +1714,44 @@ if __name__ == "__main__" or os.environ.get("KETAB_GUI_IMPORT"):
                 row.addWidget(folder)
                 row.addStretch()
                 box.addLayout(row)
+            title("models_title")
+            m = active()
+            box.addWidget(label(T("models_builtin" if m is PINNED else "models_updated", m.reader_name, m.tag)))
+            if fell_back:
+                box.addWidget(label(T("models_back", fell_back)))
+            box.addWidget(label(T("models_privacy"), faint=True))
+            self.models_status = label("")
+            check = button("models_check")
+            check.clicked.connect(lambda: self.window().check_for_models(self.models_status))
+            weekly = QCheckBox(T("models_weekly"))
+            weekly.setChecked(QSettings("KetabOCR", "KetabOCR").value("models_weekly", False, type=bool))
+            weekly.toggled.connect(lambda on: QSettings("KetabOCR", "KetabOCR").setValue("models_weekly", on))
+            row = QHBoxLayout()
+            row.addWidget(check)
+            if m is not PINNED:
+                builtin = button("models_builtin_button")
+                builtin.clicked.connect(lambda: self.window().use_builtin_models())
+                row.addWidget(builtin)
+            row.addWidget(weekly)
+            row.addStretch()
+            box.addLayout(row)
+            box.addWidget(self.models_status)
             title("about_credit_title")
             box.addWidget(label(T("about_credit")))
             box.addWidget(label(T("about_links")))
             box.addWidget(label(T("about_app")))
             import PySide6
 
-            versions = (APP_VERSION, KETAB_OCR_VERSION, REVISION[:10], sys.version.split()[0], PySide6.__version__)
+            m = active()
+            models = f"{m.tag} {m.revision[:10]}"
+            versions = (
+                APP_VERSION,
+                KETAB_OCR_VERSION,
+                m.reader_name,
+                models,
+                sys.version.split()[0],
+                PySide6.__version__,
+            )
             box.addWidget(label(T("about_versions", *versions), faint=True))
             title("about_privacy_title")
             box.addWidget(label(T("about_privacy")))
@@ -1439,6 +1774,81 @@ if __name__ == "__main__" or os.environ.get("KETAB_GUI_IMPORT"):
             self.build()
             if open_path:
                 self.read_tab.open(open_path)
+            settings = QSettings("KetabOCR", "KetabOCR")
+            week_ago = time.time() - 7 * 24 * 3600
+            if (
+                settings.value("models_weekly", False, type=bool)
+                and settings.value("models_checked", 0.0, type=float) < week_ago
+            ):
+                QTimer.singleShot(5000, lambda: self.check_for_models(None))
+
+        def check_for_models(self, status: QLabel | None) -> None:
+            """Asked from Help (``status`` shows the answer) or by the weekly check (says something only when there is
+            a newer model)."""
+
+            def look(report):
+                try:
+                    return check_models()
+                except Exception:
+                    return "no_network"
+
+            def found(result):
+                QSettings("KetabOCR", "KetabOCR").setValue("models_checked", time.time())
+                if isinstance(result, Offer):
+                    self.offer_models(result)
+                elif status is not None:
+                    status.setText(T(f"models_{result}"))
+
+            if status is not None:
+                status.setText(T("models_checking"))
+            self.models_task = Task(look, self)
+            self.models_task.done.connect(found)
+            self.models_task.start()
+
+        def offer_models(self, offer: Offer) -> None:
+            m = offer.models
+            mb = max(1, round(offer.size / 1e6))
+            answer = QMessageBox.question(self, T("models_title"), T("models_offer", m.reader_name, m.tag, mb))
+            if answer != QMessageBox.StandardButton.Yes:
+                return
+            dialog = QMessageBox(
+                QMessageBox.Icon.Information, T("models_title"), T("models_downloading", 0, mb), parent=self
+            )
+            dialog.setStandardButtons(QMessageBox.StandardButton.Cancel)
+            stop = threading.Event()
+            dialog.rejected.connect(stop.set)
+
+            def progress(p):
+                kind, done, total = p
+                if kind == "download":
+                    dialog.setText(T("models_downloading", round(done / 1e6), max(1, round(total / 1e6))))
+                else:
+                    dialog.setText(T("models_testing"))
+                    dialog.setStandardButtons(QMessageBox.StandardButton.NoButton)
+
+            def done(_):
+                dialog.done(0)
+                self.conversions.models = None
+                QMessageBox.information(self, T("models_title"), T("models_done", m.reader_name, m.tag))
+                self.build(self.tabs.currentIndex())
+
+            def failed(error):
+                cancelled = stop.is_set()  # closing the dialog below sets it too
+                dialog.done(0)
+                if not cancelled:
+                    QMessageBox.warning(self, T("models_title"), T("models_failed", error))
+
+            self.install_task = Task(lambda report: install_update(offer, report, stop), self)
+            self.install_task.progress.connect(progress)
+            self.install_task.done.connect(done)
+            self.install_task.failed.connect(failed)
+            self.install_task.start()
+            dialog.show()
+
+        def use_builtin_models(self) -> None:
+            use_pinned()
+            self.conversions.models = None
+            self.build(self.tabs.currentIndex())
 
         def build(self, tab: int = 0):
             global FA
@@ -1488,6 +1898,7 @@ if __name__ == "__main__" or os.environ.get("KETAB_GUI_IMPORT"):
         app = make_app(sys.argv)
         path = next((a for a in sys.argv[1:] if Path(a).is_file()), None)  # "Open with"
         crash_log_start()
+        check_update_crashes(crash_log_start.last_run_crashed)  # type: ignore[attr-defined]
         window = Window(path)
         window.show()
         code = app.exec()

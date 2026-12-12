@@ -17,7 +17,9 @@ stay published; old apps keep downloading the book models from them.
 
 `.github/workflows/release.yml` runs on the tag. It calls the five builders (reusable workflows: they run the app's
 tests, build its files and hand them over as an artifact; they publish nothing themselves), then builds the book model
-pack `ketab-book-models-<revision>.zip`, writes `SHA256SUMS.txt` over every file and publishes the release.
+pack `ketab-book-models-<revision>.zip` and the model list `models.json` with its `selftest-*.png` lines (what the
+apps read when they check for model updates; [models.md](models.md#model-updates)), writes `SHA256SUMS.txt` over every
+file and publishes the release.
 `scripts/release_notes.py` writes the notes: a table of the apps with their versions (an app whose version did not
 change since the previous `release-*` tag is marked *unchanged*), the ketab-ocr release and model revision used, the
 thanks to Ketab OCR's author, and each changed app's CHANGELOG section.
@@ -43,7 +45,8 @@ from Hugging Face at the pinned revision instead.
    git tag release-2026.12.20 && git push origin release-2026.12.20
    ```
 6. Check the release page: every file there, `sha256sum -c SHA256SUMS.txt`, install the Android APK on a phone and
-   read a sample, convert a book in one app (the book models come from the new release).
+   read a sample, convert a book in one app (the book models come from the new release), and **Check for model
+   updates** in an app built for the previous release (it should offer the new release's models, or say it has them).
 
 Notes per app:
 

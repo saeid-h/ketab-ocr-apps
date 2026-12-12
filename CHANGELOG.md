@@ -91,6 +91,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/).
 - Crash report: if the app closes by itself, **Help and about → If the app closes unexpectedly** has a report to copy
   into an issue, with what the app was doing then and, for crashes in native code, the stack (`crash.log` in the
   app's data folder).
+- Model updates: **Help and about → Check for model updates** moves to a newer Ketab OCR model without a new app
+  version. Only when you ask (or weekly, if you turn it on); the new files are checked and the new reader is tested on
+  sample lines before the switch; **Use the built-in model** goes back.
 
 ### [0.1.0] – 2026-12-10
 
@@ -171,6 +174,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/).
 
 - One release for every app (`release-YYYY.MM.DD`), with the book model pack and one checksum file
   ([ADR 0010](docs/decisions/0010-one-release-for-all-apps.md)); the apps download the pack from the release they came from.
+- `models.json` and its self-test lines in every release: the list the apps read when they check for model updates
+  ([ADR 0011](docs/decisions/0011-model-updates.md)).
 - Models pinned to upstream's Hub tag: the lock's commit is the one the Hub tag `v1.8.0` names; Samples CI and the
   release check that it still does (`fetch_models.py --check-tag`), and `bump_upstream.py` pins the new release's tag.
 

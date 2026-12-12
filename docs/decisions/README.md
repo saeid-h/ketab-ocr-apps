@@ -15,3 +15,4 @@ next number when a choice would surprise a new contributor; never rewrite an acc
 | [0008](0008-macos-swift-port-onnx.md) | macOS: a Swift port on ONNX Runtime and PDFium, OpenCV's routines rewritten in Swift |
 | [0009](0009-ios-sideloaded-ipa.md) | iOS: the macOS app's KetabCore, released as an unsigned `.ipa` for sideloading |
 | [0010](0010-one-release-for-all-apps.md) | one release (`release-YYYY.MM.DD`) carries every app's files and the book model pack |
+| [0011](0011-model-updates.md) | the apps update their models when the user asks: `models.json` on the release, sha256 and a self-test before the switch |

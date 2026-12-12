@@ -177,6 +177,21 @@ privacy note, the versions of the app, ketab-ocr, the models, Python and Qt, and
 
 The **فارسی / English** button at the top switches the language; the app remembers it.
 
+### Model updates
+
+The app reads with the models of the Ketab OCR release it was made for. When Nima Akbarzadeh publishes a better reader,
+the app can move to it without a new app version:
+
+1. In **Help and about → Model updates**, click **Check for model updates**. The app downloads a short list from this
+   app's releases on GitHub (or, if that fails, from Hugging Face).
+2. If there is a newer model, the app says which one and how many MB it is, and asks. Click **Yes**.
+3. The new files are downloaded and checked, and the new reader is tested on a few sample lines. Only if it passes does
+   the app switch to it. If anything goes wrong, the current model stays.
+
+**Check once a week** makes the app look by itself (it is off at first). **Use the built-in model** goes back to the
+models the app came with. If an updated model ever fails to load, or the app closes unexpectedly twice in a row with it,
+the app goes back to the built-in model by itself and says so in this section.
+
 ## 8. Tips for good results
 
 - **Select only the text.** Pictures, rules, page edges and the next column can confuse the reader.
@@ -201,8 +216,9 @@ The **فارسی / English** button at the top switches the language; the app re
 
 - Reading and converting run on your computer. Nothing you open, read or convert is uploaded.
 - The app uses the internet only to download the models from Hugging Face: the reader the first time you read, the book
-  models when you click **Download**. (uv uses it to download Python and the packages on the first start.) Nothing
-  about you or your files is sent.
+  models when you click **Download**, and a newer model when you accept one. Checking for model updates (only when you
+  ask, or weekly if you turn that on) downloads a short list from GitHub. (uv uses the internet to download Python and
+  the packages on the first start.) Nothing about you or your files is sent.
 - The app keeps its models and the list of conversions in `%LOCALAPPDATA%\KetabOCR` on Windows,
   `~/Library/Application Support/KetabOCR` on a Mac and `~/.local/share/KetabOCR` on Linux; the language setting is
   kept where Qt keeps settings; finished books go to `Documents/Ketab OCR`. Nothing else is stored.

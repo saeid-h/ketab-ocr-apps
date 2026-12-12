@@ -41,7 +41,8 @@ def test_models_match_the_lock(gui):
     lock = json.loads((REPO / "models/models.lock.json").read_text(encoding="utf-8"))
     assert lock["revision"] == gui.REVISION
     assert {name: (f["size"], f["sha256"]) for name, f in lock["files"].items()} == gui.MODELS
-    assert set(gui.BOOK) == {name for name, f in lock["files"].items() if f.get("pack") == "book"}
+    assert set(gui.PINNED.book_files) == {name for name, f in lock["files"].items() if f.get("pack") == "book"}
+    assert gui.PINNED.tag == lock["upstream_tag"]
 
 
 def test_page_numbers(gui):
@@ -93,20 +94,20 @@ def test_book_stops_and_goes_on_to_the_reference_markdown(gui, tmp_path):
         assert not (tmp_path / "out" / name).exists(), name
 
 
-def test_book_models_include_the_reader(gui, tmp_path, monkeypatch):
+def test_book_models_include_the_reader(gui, tmp_path):
     """Book mode reads with the reader too: with only the book models in place, they are not ready."""
-    for name in gui.BOOK:
+    m = gui.ModelSet("v0", "0" * 40, "v10", gui.MODELS, tmp_path)
+    for name in m.book_files:
         (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
         (tmp_path / name).symlink_to(CACHE / name)
-    monkeypatch.setattr(gui, "MODEL_DIR", tmp_path)
-    assert gui.installed(gui.BOOK) and not gui.installed(gui.BOOK_NEEDS)
+    assert gui.installed(m.book_files, m) and not gui.installed(m.book_needs, m)
     from ketab_ocr.book.convert import load_models
 
-    for name in gui.READER:
+    for name in m.reader_files:
         (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
         (tmp_path / name).symlink_to(CACHE / name)
-    assert gui.installed(gui.BOOK_NEEDS)
-    load_models(model_dir=tmp_path)  # everything book mode loads is in BOOK_NEEDS
+    assert gui.installed(m.book_needs, m)
+    load_models(model_dir=tmp_path)  # everything book mode loads is in book_needs
 
 
 def test_window_in_both_languages(gui):
