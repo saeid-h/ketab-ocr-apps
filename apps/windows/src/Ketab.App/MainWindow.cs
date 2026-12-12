@@ -1,6 +1,7 @@
 using System.Reflection;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input.Platform;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
@@ -83,6 +84,24 @@ public sealed class AboutView : ScrollViewer
     manual.Margin = new Thickness(0, 8);
     manual.Click += (_, _) => Storage.Open(Manual + (S.Fa ? "fa.md" : "en.md"));
     Add(manual);
+    Add(Ui.Title("crash_title"));
+    var report = CrashLog.Read();
+    Add(Ui.Para(S.T(report == null ? "crash_none" : "crash_some")));
+    if (report != null)
+    {
+      var copy = Ui.Button("crash_copy");
+      var folder = Ui.Button("crash_folder");
+      copy.Click += async (_, _) =>
+      {
+        if (TopLevel.GetTopLevel(this)?.Clipboard is not { } clipboard) return;
+        await clipboard.SetTextAsync(report);
+        copy.Content = S.T("copied");
+      };
+      folder.Click += (_, _) => Storage.Open(Storage.Data);
+      var buttons = Ui.Row(copy, folder);
+      buttons.Margin = new Thickness(0, 6);
+      Add(buttons);
+    }
     Add(Ui.Title("about_credit_title"));
     Add(Ui.Para(S.T("about_credit")));
     Add(new SelectableTextBlock { Text = S.T("about_links"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4) });

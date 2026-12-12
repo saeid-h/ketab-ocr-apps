@@ -159,6 +159,7 @@ public sealed class Conversions
       catch (Exception e)
       {
         Trace.WriteLine(e);
+        CrashLog.Record("Book conversion failed", e.ToString());
         next.State = Conversion.Status.Failed;
       }
       lock (_lock) _running = null;
@@ -171,6 +172,7 @@ public sealed class Conversions
   {
     c.State = Conversion.Status.Running;
     Notify();
+    CrashLog.Note("loading the book models");
     _models ??= LoadModels();
     var job = new BookJob(c.Dir);
     using var pdf = new PdfDocument(c.Pdf);
@@ -179,6 +181,7 @@ public sealed class Conversions
     {
       token.ThrowIfCancellationRequested();
       if (job.IsDone(index)) continue;
+      CrashLog.Note($"converting a book: page {index + 1} of {pdf.PageCount}");
       var timer = Stopwatch.StartNew();
       job.Analyze(_models, pdf, index, name);
       var seconds = timer.Elapsed.TotalSeconds;
@@ -189,6 +192,7 @@ public sealed class Conversions
     token.ThrowIfCancellationRequested();
     c.State = Conversion.Status.Writing;
     Notify();
+    CrashLog.Note("writing a converted book");
     job.Write(c.Pages, c.Title, c.Formats.ToHashSet(), pdf, c.Output);
   }
 
