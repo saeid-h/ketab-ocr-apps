@@ -13,6 +13,7 @@ This file: MIT, https://github.com/saeid-h/ketab-ocr-apps.
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import io
 import json
@@ -66,6 +67,63 @@ OUTPUT = (
     if os.environ.get("KETAB_OCR_DATA")
     else (Path.home() / "Documents/Ketab OCR")
 )
+
+# ---------------------------------------------------------------- crash report
+
+CRASH_LOG = DATA / "crash.log"  # shown in Help, to copy into an issue; no text or images read
+_MARKER = DATA / "running.txt"  # what the app is doing; left behind when it does not end normally
+_faults = None  # the file faulthandler writes crashes in native code to (kept open)
+
+
+def crash_log_start() -> None:
+    """Report the last run if it did not end normally; catch errors that would end this one."""
+    global _faults
+    import faulthandler
+    import platform
+
+    crash_record.environment = (  # type: ignore[attr-defined]
+        f"Ketab OCR {APP_VERSION} (Python), ketab-ocr {KETAB_OCR_VERSION}, {platform.platform()} {platform.machine()}, "
+        f"{os.cpu_count()} CPUs, Python {sys.version.split()[0]}"
+    )
+    DATA.mkdir(parents=True, exist_ok=True)
+    if CRASH_LOG.exists() and CRASH_LOG.stat().st_size > 64 * 1024:  # keep the newest part
+        CRASH_LOG.write_bytes(CRASH_LOG.read_bytes()[-64 * 1024 :])
+    if _MARKER.exists():
+        crash_record("The app closed unexpectedly", "Last activity: " + _MARKER.read_text(encoding="utf-8"))
+    _faults = open(CRASH_LOG, "a", encoding="utf-8")  # noqa: SIM115
+    faulthandler.enable(_faults)
+    crash_note("started")
+    previous = sys.excepthook
+
+    def hook(kind, value, tb):
+        import traceback
+
+        crash_record("Unhandled error", "".join(traceback.format_exception(kind, value, tb)))
+        previous(kind, value, tb)
+
+    sys.excepthook = hook
+    threading.excepthook = lambda a: hook(a.exc_type, a.exc_value, a.exc_traceback)
+
+
+def crash_note(activity: str) -> None:
+    """What the app is doing now: in the report if it crashes meanwhile."""
+    with contextlib.suppress(OSError):
+        _MARKER.write_text(time.strftime("%Y-%m-%d %H:%M:%S ") + activity, encoding="utf-8")
+
+
+def crash_stop() -> None:
+    """On a normal exit."""
+    _MARKER.unlink(missing_ok=True)
+
+
+def crash_record(what: str, details: str) -> None:
+    try:
+        env = getattr(crash_record, "environment", f"Ketab OCR {APP_VERSION} (Python)")
+        with open(CRASH_LOG, "a", encoding="utf-8") as f:
+            f.write(f"=== {time.strftime('%Y-%m-%d %H:%M:%S')} {what}\n{env}\n{details.rstrip()}\n\n")
+    except OSError:
+        pass
+
 
 # ---------------------------------------------------------------- text, English and Farsi
 
@@ -129,6 +187,13 @@ EN = {
     "Article: “I Solved Persian OCR (Here’s the Proof)”",
     "about_app": "This app: github.com/saeid-h/ketab-ocr-apps (MIT licence)",
     "about_versions": "App {0} · ketab-ocr {1} · reader v9 · models {2} · Python {3} · Qt {4}",
+    "crash_title": "If the app closes unexpectedly",
+    "crash_none": "No crash recorded. If the app ever closes by itself, a crash report appears here that you can copy "
+    "and send with your issue on GitHub.",
+    "crash_some": "The app recorded a problem. Please copy the crash report and paste it into an issue on GitHub "
+    "(github.com/saeid-h/ketab-ocr-apps/issues). It holds no text or images you read.",
+    "crash_copy": "Copy crash report",
+    "crash_folder": "Open its folder",
     "about_privacy_title": "Privacy",
     "about_privacy": "Everything runs on your computer. Images, books and text never leave it. The app uses the "
     "internet only to download the models from Hugging Face: the reader on first use, the book models when you ask.",
@@ -239,6 +304,13 @@ FA_TEXT = {
     "مقاله: «I Solved Persian OCR (Here’s the Proof)‎»",
     "about_app": "این برنامه: github.com/saeid-h/ketab-ocr-apps (پروانهٔ MIT)",
     "about_versions": "برنامه {0}\u200f · ketab-ocr {1}\u200f · خواننده v9\u200f · مدل‌ها {2}\u200f · Python {3}\u200f · Qt {4}",
+    "crash_title": "اگر برنامه ناگهان بسته شد",
+    "crash_none": "خطایی ثبت نشده است. اگر برنامه روزی خودبه‌خود بسته شود، گزارشِ خطا این‌جا می‌آید تا آن را کپی کنید "
+    "و همراهِ گزارشِ مشکل در گیت‌هاب بفرستید.",
+    "crash_some": "برنامه مشکلی را ثبت کرده است. لطفاً گزارشِ خطا را کپی کنید و در بخشِ Issues صفحهٔ برنامه در گیت‌هاب "
+    "بچسبانید. متن‌ها و تصویرهایی که خوانده‌اید در آن نیست.",
+    "crash_copy": "کپیِ گزارشِ خطا",
+    "crash_folder": "باز کردنِ پوشه‌اش",
     "about_privacy_title": "حریم خصوصی",
     "about_privacy": "همه‌چیز روی رایانهٔ شما اجرا می‌شود. تصویرها، کتاب‌ها و متن‌ها هرگز از آن خارج نمی‌شوند. برنامه "
     "فقط برای بارگیریِ مدل‌ها از هاگینگ‌فیس از اینترنت استفاده می‌کند: خواننده در اولین استفاده، و مدل‌های کتاب به "
@@ -497,6 +569,7 @@ def convert(c: Conversion, models, stop: threading.Event, changed) -> None:
     for k, item in enumerate(iter_pages(c.pdf, todo) if todo else []):
         if stop.is_set():
             raise InterruptedError
+        crash_note(f"converting a book: page {k + 1} of the {len(todo)} left")
         result = analyze_page(models, item.name, item.image, item.source)
         for name, crop in result.crops.items():
             crop.save(out / "assets" / name)
@@ -512,6 +585,7 @@ def convert(c: Conversion, models, stop: threading.Event, changed) -> None:
         raise InterruptedError
     c.state = "writing"
     changed()
+    crash_note("writing a converted book")
     pages = [Page.from_dict(json.loads(c.page_file(n).read_text(encoding="utf-8"))) for n in c.pages]
     build_outputs(pages, out, c.title)
     for key, name in FORMATS.items():
@@ -589,6 +663,7 @@ class Conversions:
             c.state = "running"
             self.changed()
             if self.models is None:
+                crash_note("loading the book models")
                 from ketab_ocr.book.convert import load_models
 
                 self.models = load_models(model_dir=MODEL_DIR)
@@ -600,7 +675,9 @@ class Conversions:
             import traceback
 
             traceback.print_exc()
+            crash_record("Book conversion failed", traceback.format_exc())
             c.state = "failed"
+        crash_note("idle")
         with self.lock:
             self.running = None
         self.save()
@@ -699,6 +776,9 @@ if __name__ == "__main__" or os.environ.get("KETAB_GUI_IMPORT"):
             try:
                 self.done.emit(self.fn(self.progress.emit))
             except Exception as e:  # shown to the user
+                import traceback
+
+                crash_record("Task failed", traceback.format_exc())
                 self.failed.emit(str(e))
 
     class PageView(QWidget):
@@ -992,9 +1072,14 @@ if __name__ == "__main__" or os.environ.get("KETAB_GUI_IMPORT"):
                 if not installed(READER):
                     download(READER, lambda d, t: report(("download", d, t)))
                 report(("loading",))
+                crash_note("loading the reader model")
                 reader()
                 report(("reading",))
-                return read_selection(gray, box) if selection else read_page(gray)
+                crash_note("reading an image")
+                try:
+                    return read_selection(gray, box) if selection else read_page(gray)
+                finally:
+                    crash_note("idle")
 
             def progress(p):
                 if p[0] == "download":
@@ -1312,6 +1397,19 @@ if __name__ == "__main__" or os.environ.get("KETAB_GUI_IMPORT"):
             row.addWidget(manual)
             row.addStretch()
             box.addLayout(row)
+            title("crash_title")
+            report = CRASH_LOG.read_text(encoding="utf-8", errors="replace") if CRASH_LOG.exists() else ""
+            box.addWidget(label(T("crash_some" if report.strip() else "crash_none")))
+            if report.strip():
+                copy = button("crash_copy")
+                folder = button("crash_folder")
+                copy.clicked.connect(lambda: (QApplication.clipboard().setText(report), copy.setText(T("copied"))))
+                folder.clicked.connect(lambda: QDesktopServices.openUrl(QUrl.fromLocalFile(str(DATA))))
+                row = QHBoxLayout()
+                row.addWidget(copy)
+                row.addWidget(folder)
+                row.addStretch()
+                box.addLayout(row)
             title("about_credit_title")
             box.addWidget(label(T("about_credit")))
             box.addWidget(label(T("about_links")))
@@ -1389,9 +1487,12 @@ if __name__ == "__main__" or os.environ.get("KETAB_GUI_IMPORT"):
     def main() -> None:
         app = make_app(sys.argv)
         path = next((a for a in sys.argv[1:] if Path(a).is_file()), None)  # "Open with"
+        crash_log_start()
         window = Window(path)
         window.show()
-        sys.exit(app.exec())
+        code = app.exec()
+        crash_stop()
+        sys.exit(code)
 
 
 if __name__ == "__main__":
