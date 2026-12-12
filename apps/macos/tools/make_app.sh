@@ -61,6 +61,7 @@ cat > "$C/Info.plist" <<PLIST
   <key>LSMinimumSystemVersion</key><string>14.0</string>
   <key>LSApplicationCategoryType</key><string>public.app-category.productivity</string>
   <key>NSHighResolutionCapable</key><true/>
+  <key>KetabReleaseTag</key><string>${KETAB_RELEASE_TAG:-}</string>
   <key>NSHumanReadableCopyright</key><string>MIT licence. Built on Ketab OCR by Nima Akbarzadeh (Apache-2.0).</string>
 </dict>
 </plist>

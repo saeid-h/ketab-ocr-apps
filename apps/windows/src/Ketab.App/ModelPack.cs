@@ -7,7 +7,7 @@ namespace Ketab.App;
 
 /// <summary>
 /// The book model pack (docs/decisions/0006), as in the Android app: downloaded once, on the user's request, from the
-/// GitHub Release (the same pack the Android app downloads: it depends only on the model revision), or file by file
+/// GitHub Release (the same pack every app downloads: it depends only on the model revision), or file by file
 /// from Hugging Face at the pinned revision if that fails. Every model is checked against the sha256 in
 /// models/models.lock.json, built into the app. Nothing is sent: the download is a plain GET.
 /// </summary>
@@ -15,9 +15,11 @@ public sealed class ModelPack
 {
   public enum Status { Missing, Downloading, Ready, Failed }
 
-  /// <summary>The release the pack is attached to. The pack's name carries the model revision, so a new revision
-  /// means a new pack (and a new release to attach it to).</summary>
-  private const string ReleaseTag = "android-v0.1.0";
+  /// <summary>The release the pack is attached to: every combined release carries it. Release builds get their tag
+  /// (<c>-p:ReleaseTag=release-…</c>, kept as assembly metadata); other builds use the latest release. The pack's name
+  /// carries the model revision, so a release with another revision misses it and Hugging Face is used.</summary>
+  private static readonly string ReleasePath = Assembly.GetExecutingAssembly().GetCustomAttributes<AssemblyMetadataAttribute>()
+    .FirstOrDefault(a => a.Key == "ReleaseTag" && !string.IsNullOrEmpty(a.Value)) is { } tag ? $"download/{tag.Value}" : "latest/download";
 
   private readonly Dictionary<string, (long Size, string Sha256)> _files;
   private readonly string _url;
@@ -48,7 +50,7 @@ public sealed class ModelPack
     _files = lockJson["files"]!.AsObject()
       .Where(f => f.Value!["pack"]?.GetValue<string>() == "book")
       .ToDictionary(f => f.Key, f => (f.Value!["size"]!.GetValue<long>(), f.Value!["sha256"]!.GetValue<string>()));
-    _url = $"https://github.com/saeid-h/ketab-ocr-apps/releases/download/{ReleaseTag}/ketab-book-models-{Revision[..10]}.zip";
+    _url = $"https://github.com/saeid-h/ketab-ocr-apps/releases/{ReleasePath}/ketab-book-models-{Revision[..10]}.zip";
     _mirror = $"https://huggingface.co/{lockJson["hf_repo"]!.GetValue<string>()}/resolve/{Revision}/";
     State = Installed() ? Status.Ready : Status.Missing;
   }

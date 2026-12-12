@@ -25,7 +25,7 @@ import webbrowser
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
-APP_VERSION = "0.1.0"
+APP_VERSION = "0.2.0"
 KETAB_OCR_VERSION = "1.7.0"
 HF_REPO = "iw4p/ketab-ocr"
 # The models are pinned to one Hugging Face revision (models/models.lock.json in the repository) and checked on download.

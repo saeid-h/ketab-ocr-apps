@@ -7,7 +7,7 @@
     <Nullable>enable</Nullable>
     <AssemblyName>KetabOCR</AssemblyName>
     <RootNamespace>Ketab.App</RootNamespace>
-    <Version>0.1.1</Version>
+    <Version>0.2.0</Version>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets/ketab.ico</ApplicationIcon>
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
@@ -28,6 +28,8 @@
     <AvaloniaResource Include="Assets/*.ico;Assets/*.png" />
     <!-- the model pack's file list and hashes (the book models are downloaded in the app: docs/decisions/0006) -->
     <EmbeddedResource Include="../../../../models/models.lock.json" LogicalName="models.lock.json" />
+    <!-- the release the book model pack is downloaded from (release builds: -p:ReleaseTag=release-…) -->
+    <AssemblyMetadata Include="ReleaseTag" Value="$(ReleaseTag)" />
   </ItemGroup>
 
   <!-- The reader and the line finder are bundled, so the app reads offline from the first start. They are pinned in

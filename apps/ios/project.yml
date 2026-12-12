@@ -79,6 +79,7 @@ targets:
         CFBundleDisplayName: Ketab OCR
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        KetabReleaseTag: $(KETAB_RELEASE_TAG)  # the release the book models come from (make_ipa.sh)
         LSRequiresIPhoneOS: true
         UILaunchScreen: {}
         UIApplicationSceneManifest:
