@@ -41,12 +41,12 @@
   <string name="help_limits_title">محدودیت‌ها</string>
   <string name="help_limits">فقط متن چاپی (نه دست‌نویس یا خوشنویسی). زبانهٔ «خواندن» سطر و بند را می‌خواند و از PDF هر بار یک صفحه را؛ زبانهٔ «کتاب‌ها» کلِ کتاب PDF را با چیدمانش تبدیل می‌کند. در کتاب‌ها فرمول‌ها به صورتِ تصویر می‌آیند و متنِ درونِ تصویرها خوانده نمی‌شود.</string>
   <string name="about_credit_title">ساخته‌شده بر پایهٔ Ketab OCR</string>
-  <string name="about_credit">خوانندهٔ متن، Ketab OCR ساختهٔ نیما اکبرزاده (@iw4p) است: مدل‌ها و کدِ متن‌باز OCR فارسی با پروانهٔ Apache-2.0. از او برای ساختن و به اشتراک گذاشتنش سپاسگزاریم.</string>
+  <string name="about_credit">خوانندهٔ متن، Ketab OCR ساختهٔ نیما اکبرزاده (@iw4p) است: مدل‌ها و کدِ متن‌باز OCR فارسی با لیسانسِ Apache-2.0. از او برای ساختن و به اشتراک گذاشتنش سپاسگزاریم.</string>
   <string name="about_links">پروژه: github.com/iw4p/ketab-ocr\nمدل‌ها: huggingface.co/iw4p/ketab-ocr\nمقاله: «\u2068I Solved Persian OCR (Here’s the Proof)\u2069»</string>
-  <string name="about_app">این برنامه: github.com/saeid-h/ketab-ocr-apps (پروانهٔ MIT)</string>
+  <string name="about_app">این برنامه: github.com/saeid-h/ketab-ocr-apps (لیسانسِ MIT)</string>
   <string name="about_versions">برنامه \u2068%1$s\u2069 · خواننده \u2068%2$s\u2069 · \u2068ketab-ocr %3$s\u2069 · مدل‌ها \u2068%4$s\u2069</string>
   <string name="about_privacy">همه‌چیز روی گوشی شما اجرا می‌شود. تصویرها، کتاب‌ها و متن‌ها هرگز از گوشی خارج نمی‌شوند. برنامه فقط برای بارگیریِ مدل‌های کتاب، آن هم به خواستِ شما، از اینترنت استفاده می‌کند.</string>
-  <string name="about_licenses_title">پروانه‌های متن‌باز</string>
+  <string name="about_licenses_title">لیسانس‌های متن‌باز</string>
   <string name="about_licenses">مدل‌ها و کدِ Ketab OCR: Apache-2.0 (نیما اکبرزاده)\nآشکارساز سطرِ PP-OCRv5: Apache-2.0 (PaddlePaddle)\nONNX Runtime: MIT (Microsoft)\nOpenCV: Apache-2.0\nAndroidX و Jetpack Compose: Apache-2.0 (Google)\nقلمِ وزیرمتن: SIL Open Font License 1.1 (صابر راستی‌کردار)</string>
   <string name="book_title">تبدیل کتاب</string>
   <string name="book_intro">کلِ یک کتابِ PDF را با عنوان‌ها، شعرها و پانویس‌هایش به PDF جست‌وجوپذیر، سندِ Word، EPUB یا متن تبدیل کنید. تبدیل روی گوشیِ خودتان انجام می‌شود.</string>
@@ -101,7 +101,7 @@
   <string name="clear_recent_confirm">همهٔ سندهای اخیر و متنشان از این گوشی حذف شوند؟</string>
   <string name="megabytes">%1$s مگابایت</string>
   <string name="settings_help">راهنما و اطلاعات</string>
-  <string name="about_short">قدردانی، حریم خصوصی، نسخه‌ها و پروانه‌ها</string>
+  <string name="about_short">قدردانی، حریم خصوصی، نسخه‌ها و لیسانس‌ها</string>
   <string name="intro_1_title">متن فارسی، آمادهٔ کپی</string>
   <string name="intro_1">فارسیِ چاپی را از عکس، اسکرین‌شات و PDF بخوانید؛ با نیم‌فاصله و اعراب، همان‌طور که چاپ شده.</string>
   <string name="intro_2_title">انتخاب کنید، بخوانید، بررسی کنید</string>

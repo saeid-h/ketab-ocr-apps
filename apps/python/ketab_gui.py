@@ -298,11 +298,11 @@ FA_TEXT = {
     "full_manual": "باز کردن راهنمای کامل",
     "about_credit_title": "ساخته‌شده بر پایهٔ Ketab OCR",
     "about_credit": "خوانندهٔ متن و روشِ تبدیلِ کتاب، Ketab OCR ساختهٔ نیما اکبرزاده (@iw4p) است: مدل‌ها و کدِ متن‌باز "
-    "OCR فارسی با پروانهٔ Apache-2.0. این برنامه بستهٔ پایتونِ او را همان‌طور که هست اجرا می‌کند. از او برای ساختن و به "
+    "OCR فارسی با لیسانسِ Apache-2.0. این برنامه بستهٔ پایتونِ او را همان‌طور که هست اجرا می‌کند. از او برای ساختن و به "
     "اشتراک گذاشتنش سپاسگزاریم.",
     "about_links": "پروژه: github.com/iw4p/ketab-ocr\nمدل‌ها: huggingface.co/iw4p/ketab-ocr\n"
     "مقاله: «I Solved Persian OCR (Here’s the Proof)‎»",
-    "about_app": "این برنامه: github.com/saeid-h/ketab-ocr-apps (پروانهٔ MIT)",
+    "about_app": "این برنامه: github.com/saeid-h/ketab-ocr-apps (لیسانسِ MIT)",
     "about_versions": "برنامه {0}\u200f · ketab-ocr {1}\u200f · خواننده v10\u200f · مدل‌ها {2}\u200f · Python {3}\u200f · Qt {4}",
     "crash_title": "اگر برنامه ناگهان بسته شد",
     "crash_none": "خطایی ثبت نشده است. اگر برنامه روزی خودبه‌خود بسته شود، گزارشِ خطا این‌جا می‌آید تا آن را کپی کنید "
@@ -315,7 +315,7 @@ FA_TEXT = {
     "about_privacy": "همه‌چیز روی رایانهٔ شما اجرا می‌شود. تصویرها، کتاب‌ها و متن‌ها هرگز از آن خارج نمی‌شوند. برنامه "
     "فقط برای بارگیریِ مدل‌ها از هاگینگ‌فیس از اینترنت استفاده می‌کند: خواننده در اولین استفاده، و مدل‌های کتاب به "
     "خواستِ شما.",
-    "about_licenses_title": "پروانه‌های متن‌باز",
+    "about_licenses_title": "لیسانس‌های متن‌باز",
     "about_licenses": "مدل‌ها و کدِ Ketab OCR: Apache-2.0 (نیما اکبرزاده)\nآشکارساز سطرِ PP-OCRv5: Apache-2.0 "
     "(PaddlePaddle)\nONNX Runtime: MIT (Microsoft)\nOpenCV: Apache-2.0\nPDFium (pypdfium2): Apache-2.0 / BSD\n"
     "pikepdf: MPL-2.0؛ Pillow: MIT-CMU؛ NumPy: BSD\nQt for Python (PySide6): LGPL-3.0",

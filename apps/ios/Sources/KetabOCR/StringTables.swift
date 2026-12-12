@@ -109,11 +109,11 @@ extension S {
         "text_title": "Text",
     ]
     static let faText: [String: String] = [
-        "about_app": "این برنامه: github.com/saeid-h/ketab-ocr-apps (پروانهٔ MIT)",
-        "about_credit": "خوانندهٔ متن، Ketab OCR ساختهٔ نیما اکبرزاده (@iw4p) است: مدل‌ها و کدِ متن‌باز OCR فارسی با پروانهٔ Apache-2.0. از او برای ساختن و به اشتراک گذاشتنش سپاسگزاریم.",
+        "about_app": "این برنامه: github.com/saeid-h/ketab-ocr-apps (لیسانسِ MIT)",
+        "about_credit": "خوانندهٔ متن، Ketab OCR ساختهٔ نیما اکبرزاده (@iw4p) است: مدل‌ها و کدِ متن‌باز OCR فارسی با لیسانسِ Apache-2.0. از او برای ساختن و به اشتراک گذاشتنش سپاسگزاریم.",
         "about_credit_title": "ساخته‌شده بر پایهٔ Ketab OCR",
         "about_licenses": "مدل‌ها و کدِ Ketab OCR: Apache-2.0 (نیما اکبرزاده)\nآشکارساز سطرِ PP-OCRv5: Apache-2.0 (PaddlePaddle)\nONNX Runtime: MIT (Microsoft)\nOpenCV (روال‌های تصویری، بازنویسی‌شده به Swift): Apache-2.0\nPDFium: Apache-2.0 / BSD (Google)",
-        "about_licenses_title": "پروانه‌های متن‌باز",
+        "about_licenses_title": "لیسانس‌های متن‌باز",
         "about_links": "پروژه: github.com/iw4p/ketab-ocr\nمدل‌ها: huggingface.co/iw4p/ketab-ocr\nمقاله: «I Solved Persian OCR (Here’s the Proof)\u{200E}»",
         "about_privacy": "همه‌چیز روی دستگاهِ شما اجرا می‌شود. عکس‌ها، کتاب‌ها و متن‌ها هرگز از آن خارج نمی‌شوند. برنامه فقط برای بارگیریِ مدل‌های کتاب، آن هم به خواستِ شما، از اینترنت استفاده می‌کند.",
         "crash_title": "اگر برنامه ناگهان بسته شد",
