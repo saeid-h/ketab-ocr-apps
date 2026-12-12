@@ -17,6 +17,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/).
 - Books: small screenshot crops are read as plain text (a lone number is no longer taken for a page number).
 - Crash report: if the app closes by itself, Help → **If the app closes unexpectedly** has a report to copy into an
   issue. On Android 11+ it includes the system's reason (crash in native code, low memory, not responding).
+- Model updates: Help → **Check for model updates** moves to a newer Ketab OCR model without a new app version. Only
+  when you ask (or weekly, if you turn it on); the new files are checked and the new reader is tested on sample lines
+  before the switch; **Use the built-in model** goes back.
 
 ### [0.1.0] – 2026-12-10
 

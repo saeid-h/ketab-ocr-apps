@@ -74,14 +74,11 @@ class OcrViewModel(app: Application) : AndroidViewModel(app) {
   private val _recent = MutableStateFlow<List<Document>>(emptyList())
   val recent: StateFlow<List<Document>> = _recent.asStateFlow()
 
-  // The models load once, in the background, as soon as the app starts.
-  private val engine: Deferred<KetabOcr> = viewModelScope.async(Dispatchers.Default) {
-    val assets = getApplication<Application>().assets
-    KetabOcr(
-      reader = assets.open("models/v10.onnx").use { it.readBytes() },
-      lines = assets.open("book/lines.onnx").use { it.readBytes() },
-    )
-  }
+  // The models load once, in the background, as soon as the app starts; again after a model update.
+  private var engineGeneration = ActiveModels.generation.value
+  private var engine: Deferred<KetabOcr> = loadEngine()
+
+  private fun loadEngine() = viewModelScope.async(Dispatchers.Default) { ActiveModels.reader(getApplication()) }
 
   // the open PDF; PdfRenderer is not thread-safe, so every use holds the lock
   private var pdf: PdfRenderer? = null
@@ -289,6 +286,12 @@ class OcrViewModel(app: Application) : AndroidViewModel(app) {
     val doc = current.doc ?: return
     if (current.busy != null) return
     viewModelScope.launch {
+      if (engineGeneration != ActiveModels.generation.value) {
+        val old = engine
+        engineGeneration = ActiveModels.generation.value
+        engine = loadEngine()
+        launch { old.await().close() }
+      }
       if (!engine.isCompleted) _state.update { it.copy(busy = Busy.LOADING_MODEL) }
       val ocr = engine.await()
       _state.update { it.copy(busy = Busy.READING) }

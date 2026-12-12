@@ -4,7 +4,7 @@
 
 Ketab OCR reads printed Persian text from photos, scans, screenshots and PDFs, and converts whole PDF books into a
 searchable PDF, a Word document, an EPUB or text. Everything runs on your phone: your images, books and text are never
-uploaded. The internet is used for one thing only, downloading the book models, and only when you ask.
+uploaded. The internet is used only to download the book models and model updates, and only when you ask.
 
 <p align="center"><img src="images/en/demo.gif" width="300" alt="Demo: a page of the test book opened, a paragraph selected and read, then the whole page"></p>
 
@@ -247,6 +247,22 @@ The 🗑 button deletes the book and its files from the app. Save the files you 
 
 <br clear="right">
 
+### Model updates
+
+The app reads with the models of the Ketab OCR release it was made for. When Nima Akbarzadeh publishes a better reader,
+the app can move to it without a new app version:
+
+1. In **Help → Model updates**, tap **Check for model updates**. The app downloads a short list from this app's
+   releases on GitHub (or, if that fails, from Hugging Face).
+2. If there is a newer model, the app says which one and how many MB it is, and asks. Tap **Download**.
+3. The new files are downloaded and checked, and the new reader is tested on a few sample lines. Only if it passes does
+   the app switch to it. If anything goes wrong, the current model stays.
+
+**Check once a week** makes the app look by itself when you open it (it is off at first). **Use the built-in model**
+goes back to the models the app came with. If an updated model ever fails to load, or the app crashes twice in a row
+with it, the app goes back to the built-in model by itself and says so in this section. If the update changed a book
+model and you download the book models later, the changed one comes from Hugging Face with them.
+
 ## 10. Tips for good results
 
 - **Select only the text.** Pictures, rules, page edges and the next column can confuse the reader.
@@ -274,14 +290,15 @@ The 🗑 button deletes the book and its files from the app. Save the files you 
 
 - Reading and converting run on your phone. Nothing you open, read or convert is uploaded.
 - The app uses the internet only to download the book models, when you tap **Download**: from GitHub, or from Hugging
-  Face if GitHub fails. Nothing about you or your files is sent.
+  Face if GitHub fails; and, when you check for model updates, the list of models from GitHub (or Hugging Face) and the
+  new model from Hugging Face. Nothing about you or your files is sent.
 - The app sees only the files you pick or share with it. Photos taken in the app are not saved in your gallery.
 - Recent documents and converted books are stored inside the app on your phone. Delete them in the app, or uninstall
   the app to remove everything.
 
 ## 13. FAQ and troubleshooting
 
-**Does the app need the internet?** Only to download the book models, once. Reading photos and PDFs works offline
+**Does the app need the internet?** Only to download the book models, once, and model updates if you check for them. Reading photos and PDFs works offline
 from the first start, and so does converting books once the models are installed.
 
 **"This image could not be opened."** The file may not be an image, or the app that shared it didn't give access.

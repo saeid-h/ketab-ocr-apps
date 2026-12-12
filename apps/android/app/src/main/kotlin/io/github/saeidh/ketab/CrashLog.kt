@@ -20,13 +20,22 @@ object CrashLog {
   private const val TRACE_CHARS = 8 * 1024
   private lateinit var file: File
   private lateinit var seen: File  // the time of the newest exit already reported
+  private lateinit var pending: File  // written when an error closes the app
+
+  /** The last run ended with a crash (an error that closed the app, or, on Android 11+, one the system recorded). */
+  var lastRunCrashed = false
+    private set
 
   fun start(context: Context) {
     if (::file.isInitialized) return
     file = File(context.filesDir, "crash.log")
     seen = File(context.filesDir, "crash.seen")
+    pending = File(context.filesDir, "crash.pending")
+    lastRunCrashed = pending.exists()
+    pending.delete()
     val previous = Thread.getDefaultUncaughtExceptionHandler()
     Thread.setDefaultUncaughtExceptionHandler { thread, e ->
+      runCatching { pending.writeText("") }
       record("Unhandled error in thread ${thread.name}", e.stackTraceToString())
       previous?.uncaughtException(thread, e)
     }
@@ -72,6 +81,8 @@ object CrashLog {
       ApplicationExitInfo.REASON_EXCESSIVE_RESOURCE_USAGE to "ended by the system: too much resource use",
       ApplicationExitInfo.REASON_INITIALIZATION_FAILURE to "failed to start",
     )
+    val crashes = setOf(ApplicationExitInfo.REASON_CRASH, ApplicationExitInfo.REASON_CRASH_NATIVE, ApplicationExitInfo.REASON_INITIALIZATION_FAILURE)
+    if (exits.any { it.timestamp > last && it.reason in crashes }) lastRunCrashed = true
     for (exit in exits.filter { it.timestamp > last && it.reason in reasons }.sortedBy { it.timestamp }) {
       val time = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date(exit.timestamp))
       val details = buildString {

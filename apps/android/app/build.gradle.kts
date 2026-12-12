@@ -37,6 +37,9 @@ abstract class CopyModels : DefaultTask() {
   @get:Input
   abstract val packJson: Property<String>
 
+  @get:InputFile
+  abstract val lockFile: RegularFileProperty
+
   @get:OutputDirectory
   abstract val outputDir: DirectoryProperty
 
@@ -52,6 +55,8 @@ abstract class CopyModels : DefaultTask() {
       model.copyTo(out.resolve(model.relativeTo(cache).path))
     }
     out.resolve("book-pack.json").writeText(packJson.get())
+    // the models the app came with, for model updates (docs/models.md)
+    lockFile.get().asFile.copyTo(out.resolve("models.lock.json"))
   }
 }
 
@@ -64,6 +69,7 @@ val copyModels = tasks.register<CopyModels>("copyModels") {
     "mirror" to "https://huggingface.co/${lock["hf_repo"]}/resolve/${lock["revision"]}/",
     "files" to packFiles,
   ))))
+  lockFile.set(repoRoot.resolve("models/models.lock.json"))
   outputDir.set(layout.buildDirectory.dir("generated/models"))
 }
 
