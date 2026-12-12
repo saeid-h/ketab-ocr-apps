@@ -71,7 +71,7 @@ Then:
 - Or **drag over the page** to select the lines or paragraph you want and click **Read selection**. A selection works
   best for a few lines to a paragraph of text without pictures. Click outside the lines to clear the selection.
 
-<img src="images/en/02-result.png" width="720" alt="A newspaper page read: every line outlined, the text on the right">
+<img src="images/en/02-result.png" width="720" alt="A book page read: every line outlined, the text on the right">
 
 Each line read is outlined on the page. A **red** outline means the reader is not sure about that line: check it
 against the page. **Click a line** on the page to copy just that line.

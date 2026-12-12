@@ -48,7 +48,7 @@ You can also share an image or PDF to *Ketab OCR* from the gallery or any chat a
 <p align="center">
   <img src="docs/manuals/android/images/en/03-result.png" width="260" alt="Ketab OCR on Android: a scanned paragraph and the text read from it">
   &nbsp;
-  <img src="docs/manuals/android/images/fa/09-done.png" width="260" alt="کتاب OCR روی اندروید: کتابی تبدیل‌شده در رابط فارسی">
+  <img src="docs/manuals/android/images/fa/09-done.png" width="260" alt="Ketab OCR روی اندروید: کتابی تبدیل‌شده در رابط فارسی">
 </p>
 
 ### Windows
@@ -85,7 +85,7 @@ file, drag over the text and click **Read selection**, or **Read page**. The **B
 after a one-time download of the book models (195 MB).
 
 <p align="center">
-  <img src="docs/manuals/macos/images/en/02-result.png" width="640" alt="Ketab OCR on macOS: a newspaper page read, every line outlined">
+  <img src="docs/manuals/macos/images/en/02-result.png" width="640" alt="Ketab OCR on macOS: a book page read, every line outlined">
 </p>
 
 ### iPhone and iPad
@@ -99,7 +99,7 @@ the steps. Then take a photo of a page, choose a picture or a PDF, or paste a sc
 models (195 MB).
 
 <p align="center">
-  <img src="docs/manuals/ios/images/en/02-result.png" width="300" alt="Ketab OCR on iPhone: a newspaper page read, the text below">
+  <img src="docs/manuals/ios/images/en/02-result.png" width="300" alt="Ketab OCR on iPhone: a book page read, the text below">
 </p>
 
 ## How it works

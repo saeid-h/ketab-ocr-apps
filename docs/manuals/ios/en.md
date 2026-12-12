@@ -94,7 +94,7 @@ against the page. **Tap a line** on the page to copy just that line.
 When the page is read, the text opens in a panel over the page, one line per line read. Drag the panel up to see
 more of it, or down to see the page; **Show text** opens it again.
 
-<img src="images/en/02-result.png" width="320" alt="A newspaper page read, the text in a panel below">
+<img src="images/en/02-result.png" width="320" alt="A book page read, the text in a panel below">
 
 You can correct the text there before you use it.
 

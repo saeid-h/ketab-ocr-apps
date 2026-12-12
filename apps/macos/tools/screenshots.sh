@@ -47,8 +47,8 @@ for lang in en fa; do
   mkdir -p "$DATA"
   echo "{\"language\": \"$lang\"}" > "$DATA/settings.json"
   shot $lang 01-home 4
-  shot $lang 02-result 12 KETAB_OCR_OPEN="$ROOT/samples/pages/kaveh_1921_no11_p2.jpg" KETAB_OCR_READ=page
-  shot $lang 03-pdf 14 KETAB_OCR_OPEN="$ROOT/samples/pdf/kaveh_1921_no11_2pages.pdf" KETAB_OCR_PAGE=2 KETAB_OCR_READ=page
+  shot $lang 02-result 12 KETAB_OCR_OPEN="$ROOT/samples/pages/golestan_p3.png" KETAB_OCR_READ=page
+  shot $lang 03-pdf 14 KETAB_OCR_OPEN="$ROOT/samples/book/test_book.pdf" KETAB_OCR_PAGE=5 KETAB_OCR_READ=page
   shot $lang 04-models 4 KETAB_OCR_TAB=books
   # the book models, as the app installs them: the files and a marker with their sha256
   mkdir -p "$DATA/book-models/book"

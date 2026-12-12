@@ -61,7 +61,7 @@ There are four ways to bring in an image:
 - **Drop** an image or a PDF file on the window.
 - **Open with:** right-click an image in File Explorer → *Open with* → choose `KetabOCR.exe`.
 
-<img src="images/en/02-select.png" width="640" alt="A newspaper page with a paragraph selected">
+<img src="images/en/02-select.png" width="640" alt="A book page with a paragraph selected">
 
 Then either:
 
@@ -74,7 +74,7 @@ Then either:
 Each line read is outlined on the page. **Red** outlines mark lines the reader was not sure of: check them. Above the
 text you see the number of lines, the reader's confidence and the time it took.
 
-<img src="images/en/04-page.png" width="640" alt="A whole newspaper page read, every line outlined">
+<img src="images/en/04-page.png" width="640" alt="A whole book page read, every line outlined">
 
 ## 4. The text
 

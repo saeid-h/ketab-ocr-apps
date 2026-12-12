@@ -74,7 +74,7 @@ or choose **Open with → Ketab OCR**.
 
 <br clear="right">
 
-<img src="images/en/02-select.png" width="260" align="right" alt="A paragraph selected on a newspaper page">
+<img src="images/en/02-select.png" width="260" align="right" alt="A paragraph selected on a book page">
 
 The image opens on its own screen.
 

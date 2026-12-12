@@ -71,7 +71,7 @@ There are three ways to bring in an image:
   **Win+Shift+S** on Windows or **⌃⇧⌘4** on a Mac, then paste it in the app.
 - **Drop** an image or a PDF file on the window.
 
-<img src="images/en/02-select.png" width="640" alt="A newspaper page with a paragraph selected">
+<img src="images/en/02-select.png" width="640" alt="A book page with a paragraph selected">
 
 Then either:
 
@@ -87,7 +87,7 @@ without the internet.
 Above the text you see the number of lines, the reader's confidence and the time it took. If some lines may have
 mistakes, a red note says so.
 
-<img src="images/en/04-page.png" width="640" alt="A whole newspaper page read, every line outlined">
+<img src="images/en/04-page.png" width="640" alt="A whole book page read, every line outlined">
 
 After **Read page**, each line read is outlined on the page. **Red** outlines mark lines the reader was not sure of:
 check them.

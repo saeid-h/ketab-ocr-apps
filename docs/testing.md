@@ -31,6 +31,10 @@ without the line finder; on the touching lines it needs the finder (`plain` mode
 | `golden/<image>/crop_<i>.png` | the line crops, with the line finder | count equal, size within 2 px |
 | `golden/<image>/input_<i>.npy` | each crop scaled to the model's input (float32 `[48, W]`) | for debugging a port |
 
+The test book (Golestan, `book/test_book.pdf`, and its page 3 as `pages/golestan_p3.png`) is also what the manuals,
+screenshots and demos show: clean, typeset and public-domain text. The *Kaveh* scans stay for the tests: real 1921
+letterpress with show-through, a harder case than anyone's screenshots.
+
 Book mode has its own reference: `expected/book/` holds what ketab-ocr's book converter makes of the typeset test book
 `book/test_book.pdf` (see [MANIFEST](../samples/MANIFEST.md#the-test-book)). A port must give each page the same lines
 (text exact, role and paragraph start equal, box within 3 px), the same reading order, couplet pairs, contents entries

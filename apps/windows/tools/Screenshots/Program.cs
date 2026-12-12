@@ -81,24 +81,24 @@ foreach (var lang in args.Length > 0 ? args : ["en", "fa"])
   var w = NewWindow();
   Shot(w, lang, "01-home");
 
-  // Read: a paragraph selected on a newspaper page, then read
+  // Read: a paragraph selected on a page of the test book (Golestan), then read
   var read = Find<ReadView>(w);
-  Finish(read.Open(Path.Combine(repo, "samples/pages/kaveh_1921_no11_p3.jpg")));
+  Finish(read.Open(Path.Combine(repo, "samples/pages/golestan_p3.png")));
   Pump(300);
   var page = Find<PageView>(w);
-  page.Select(new Rect(655, 745, 480, 200));
+  page.Select(new Rect(78, 235, 1010, 330));
   Shot(w, lang, "02-select");
   Click(ButtonOf(w, "read_selection"));
   Wait(() => page.Lines.Count > 0);
   Shot(w, lang, "03-result");
   Click(ButtonOf(w, "read_page"));
-  Wait(() => page.Lines.Count > 20);
+  Wait(() => page.Lines.Count > 10);
   Shot(w, lang, "04-page");
 
   // a PDF page
   Finish(read.Open(Path.Combine(repo, "samples/book/test_book.pdf")));
   Wait(() => page.Bitmap != null && page.Lines.Count == 0);
-  Find<NumericUpDown>(w).Value = 2;
+  Find<NumericUpDown>(w).Value = 5;
   Pump(1500);
   Click(ButtonOf(w, "read_page"));
   Wait(() => page.Lines.Count > 0);
