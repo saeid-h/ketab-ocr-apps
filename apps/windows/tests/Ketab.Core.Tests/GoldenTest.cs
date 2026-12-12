@@ -6,8 +6,8 @@ namespace Ketab.Core.Tests;
 /// <summary>Both readers, made once for all golden tests.</summary>
 public sealed class Readers : IDisposable
 {
-  public KetabOcr WithFinder { get; } = new(Repo.Model("models/v9.onnx"), Repo.Model("book/lines.onnx"));
-  public KetabOcr Plain { get; } = new(Repo.Model("models/v9.onnx"), null);
+  public KetabOcr WithFinder { get; } = new(Repo.Model("models/v10.onnx"), Repo.Model("book/lines.onnx"));
+  public KetabOcr Plain { get; } = new(Repo.Model("models/v10.onnx"), null);
 
   public void Dispose()
   {

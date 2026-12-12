@@ -200,7 +200,7 @@ public sealed class Conversions
   {
     var pack = ModelPack.Instance;
     return new BookModels(
-      new KetabOcr(Storage.Bundled("models/v9.onnx"), Storage.Bundled("book/lines.onnx")),
+      new KetabOcr(Storage.Bundled("models/v10.onnx"), Storage.Bundled("book/lines.onnx")),
       new LayoutDetector(pack.File("book/layout.onnx")),
       new CoupletModel(pack.File("book/couplets.onnx")),
       new EnglishReader(pack.File("book/english.onnx")),

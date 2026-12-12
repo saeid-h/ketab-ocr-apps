@@ -24,7 +24,7 @@ done
 install_name_tool -id @rpath/libpdfium.dylib "$C/Frameworks/libpdfium.dylib"
 
 # the reader and the line finder; the book models are downloaded in the app
-cp "$ROOT/models/.cache/models/v9.onnx" "$C/Resources/models/models/"
+cp "$ROOT/models/.cache/models/v10.onnx" "$C/Resources/models/models/"
 cp "$ROOT/models/.cache/book/lines.onnx" "$C/Resources/models/book/"
 cp "$ROOT/models/models.lock.json" "$C/Resources/"
 cp "$ROOT/LICENSE" "$ROOT/NOTICE" "$C/Resources/licenses/"

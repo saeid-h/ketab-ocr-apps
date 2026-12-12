@@ -30,8 +30,8 @@ class GoldenTest {
     @BeforeClass
     @JvmStatic
     fun load() {
-      withFinder = KetabOcr(bytes("models/v9.onnx"), bytes("book/lines.onnx"))
-      plain = KetabOcr(bytes("models/v9.onnx"), null)
+      withFinder = KetabOcr(bytes("models/v10.onnx"), bytes("book/lines.onnx"))
+      plain = KetabOcr(bytes("models/v10.onnx"), null)
       reference = JSONObject(String(bytes("expected/reference.json"))).getJSONObject("images")
     }
 

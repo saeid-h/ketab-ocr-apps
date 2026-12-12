@@ -36,6 +36,7 @@ public sealed class ModelPack
   public event Action? Changed;
 
   public string Revision { get; }
+  public string UpstreamTag { get; }
   public long Size => _files.Values.Sum(f => f.Size);
 
   private ModelPack()
@@ -43,6 +44,7 @@ public sealed class ModelPack
     using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("models.lock.json")!;
     var lockJson = JsonNode.Parse(stream)!;
     Revision = lockJson["revision"]!.GetValue<string>();
+    UpstreamTag = lockJson["upstream_tag"]!.GetValue<string>();
     _files = lockJson["files"]!.AsObject()
       .Where(f => f.Value!["pack"]?.GetValue<string>() == "book")
       .ToDictionary(f => f.Key, f => (f.Value!["size"]!.GetValue<long>(), f.Value!["sha256"]!.GetValue<string>()));

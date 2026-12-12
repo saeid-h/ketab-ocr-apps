@@ -109,7 +109,7 @@ public sealed class AboutView : ScrollViewer
     var version = Assembly.GetExecutingAssembly().GetName().Version!;
     Add(new TextBlock
     {
-      Text = S.T("about_versions", $"{version.Major}.{version.Minor}.{version.Build}", "v9", "1.6.1", ModelPack.Instance.Revision[..10]),
+      Text = S.T("about_versions", $"{version.Major}.{version.Minor}.{version.Build}", "v10", ModelPack.Instance.UpstreamTag, ModelPack.Instance.Revision[..10]),
       Opacity = 0.7, Margin = new Thickness(0, 6), TextWrapping = TextWrapping.Wrap,
     });
     Add(Ui.Title("about_privacy_title"));

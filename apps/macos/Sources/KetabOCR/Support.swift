@@ -25,7 +25,7 @@ enum Storage {
     static let repo = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
         .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
 
-    /// A bundled model, e.g. "models/v9.onnx": in the app's Resources/models, or the repository's model cache.
+    /// A bundled model, e.g. "models/v10.onnx": in the app's Resources/models, or the repository's model cache.
     static func bundled(_ name: String) -> URL {
         if let res = Bundle.main.resourceURL?.appendingPathComponent("models/\(name)"), FileManager.default.fileExists(atPath: res.path) {
             return res

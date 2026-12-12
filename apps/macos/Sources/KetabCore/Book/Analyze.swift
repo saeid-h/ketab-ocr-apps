@@ -15,12 +15,12 @@ public final class BookModels: @unchecked Sendable {
         self.reader = reader; self.layout = layout; self.couplets = couplets; self.english = english; self.tables = tables
     }
 
-    /// The models from a folder laid out as the model pack: models/v9.onnx and book/*.onnx.
+    /// The models from a folder laid out as the model pack: models/v10.onnx and book/*.onnx.
     public convenience init(folder: URL, threads: Int = 0) throws {
         func data(_ path: String) throws -> Data { try Data(contentsOf: folder.appendingPathComponent(path)) }
         func optional(_ path: String) -> Data? { try? data(path) }
         try self.init(
-            reader: KetabOcr(reader: data("models/v9.onnx"), lines: data("book/lines.onnx"), threads: threads),
+            reader: KetabOcr(reader: data("models/v10.onnx"), lines: data("book/lines.onnx"), threads: threads),
             layout: LayoutDetector(model: data("book/layout.onnx"), threads: threads),
             couplets: CoupletModel(model: data("book/couplets.onnx"), threads: threads),
             english: optional("book/english.onnx").map { try EnglishReader(model: $0, threads: threads) },

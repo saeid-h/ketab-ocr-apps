@@ -38,7 +38,7 @@ class BookGoldenTest {
   fun bookMatchesPython() {
     val env = OrtEnvironment.getEnvironment()
     val models = BookModels(
-      reader = KetabOcr(bytes("models/v9.onnx"), bytes("book/lines.onnx")),
+      reader = KetabOcr(bytes("models/v10.onnx"), bytes("book/lines.onnx")),
       layout = LayoutDetector(env, file("book/layout.onnx")),
       couplets = CoupletModel(env, file("book/couplets.onnx")),
       english = EnglishReader(env, file("book/english.onnx")),

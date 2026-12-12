@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["ketab-ocr==1.6.1", "PySide6>=6.8"]
+# dependencies = ["ketab-ocr==1.7.0", "PySide6>=6.8"]
 # ///
 """Ketab OCR desktop: read printed Persian from images, screenshots and PDFs, and convert PDF books, with the
 ketab-ocr package itself (no port). Run it with uv, on Windows, macOS or Linux:
@@ -26,19 +26,19 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 APP_VERSION = "0.1.0"
-KETAB_OCR_VERSION = "1.6.1"
+KETAB_OCR_VERSION = "1.7.0"
 HF_REPO = "iw4p/ketab-ocr"
 # The models are pinned to one Hugging Face revision (models/models.lock.json in the repository) and checked on download.
-REVISION = "be242846e44186d500231c10f3ec3f9a5e43c535"
+REVISION = "0ceafb03a68d9aa74376417e6bb516c2d6705342"
 MODELS = {  # name -> (size, sha256)
-    "models/v9.onnx": (23339549, "7c40152be091cc055e9c01dbf24eefb0fc5444da3c31b6778a3c23bb91c6539c"),
+    "models/v10.onnx": (23339550, "98208e30cc78d10baa4db833f6152904b70ff36d9690fb96dc310ae23e15d144"),
     "book/lines.onnx": (4826590, "6e58ad7b36ebe196f8dfabc26bb5a47e2dde247d8aba0c084149a00ef67af85e"),
     "book/layout.onnx": (171722087, "64adb853ad237a360abba97dbebd40e57e6074368c1ad6673b11430e9d0a565d"),
     "book/couplets.onnx": (7651657, "dde9a28ca81d40702cce02293f76321425727a976eb74cddb74b15693f649139"),
     "book/english.onnx": (7851242, "4fe33db7096d5f684c4432f857f395c82a6cdfae783bee493aff207ee1e888fb"),
     "book/tables.onnx": (7758305, "d57a942af6a2f57d6a4a0372573c696a2379bf5857c45e2ac69993f3b334514b"),
 }
-READER = ["models/v9.onnx", "book/lines.onnx"]
+READER = ["models/v10.onnx", "book/lines.onnx"]
 BOOK = ["book/layout.onnx", "book/couplets.onnx", "book/english.onnx", "book/tables.onnx"]
 BOOK_NEEDS = READER + BOOK  # book mode reads the lines with the reader too
 # the files ketab-ocr's build_outputs writes; the ones not chosen are deleted after it
@@ -60,7 +60,7 @@ def _data_dir() -> Path:
 
 
 DATA = _data_dir()
-# laid out as on the Hub (models/v9.onnx, book/*.onnx); KETAB_OCR_MODELS points at another such folder (the tests do)
+# laid out as on the Hub (models/v10.onnx, book/*.onnx); KETAB_OCR_MODELS points at another such folder (the tests do)
 MODEL_DIR = Path(os.environ.get("KETAB_OCR_MODELS", DATA / "models"))
 OUTPUT = (
     Path(os.environ["KETAB_OCR_DATA"]) / "Documents/Ketab OCR"
@@ -186,7 +186,7 @@ EN = {
     "about_links": "Project: github.com/iw4p/ketab-ocr\nModels: huggingface.co/iw4p/ketab-ocr\n"
     "Article: “I Solved Persian OCR (Here’s the Proof)”",
     "about_app": "This app: github.com/saeid-h/ketab-ocr-apps (MIT licence)",
-    "about_versions": "App {0} · ketab-ocr {1} · reader v9 · models {2} · Python {3} · Qt {4}",
+    "about_versions": "App {0} · ketab-ocr {1} · reader v10 · models {2} · Python {3} · Qt {4}",
     "crash_title": "If the app closes unexpectedly",
     "crash_none": "No crash recorded. If the app ever closes by itself, a crash report appears here that you can copy "
     "and send with your issue on GitHub.",
@@ -303,7 +303,7 @@ FA_TEXT = {
     "about_links": "پروژه: github.com/iw4p/ketab-ocr\nمدل‌ها: huggingface.co/iw4p/ketab-ocr\n"
     "مقاله: «I Solved Persian OCR (Here’s the Proof)‎»",
     "about_app": "این برنامه: github.com/saeid-h/ketab-ocr-apps (پروانهٔ MIT)",
-    "about_versions": "برنامه {0}\u200f · ketab-ocr {1}\u200f · خواننده v9\u200f · مدل‌ها {2}\u200f · Python {3}\u200f · Qt {4}",
+    "about_versions": "برنامه {0}\u200f · ketab-ocr {1}\u200f · خواننده v10\u200f · مدل‌ها {2}\u200f · Python {3}\u200f · Qt {4}",
     "crash_title": "اگر برنامه ناگهان بسته شد",
     "crash_none": "خطایی ثبت نشده است. اگر برنامه روزی خودبه‌خود بسته شود، گزارشِ خطا این‌جا می‌آید تا آن را کپی کنید "
     "و همراهِ گزارشِ مشکل در گیت‌هاب بفرستید.",
@@ -455,7 +455,7 @@ def reader():
         if _reader is None:
             from ketab_ocr import KetabOCR
 
-            _reader = KetabOCR(MODEL_DIR / "models/v9.onnx", lines=MODEL_DIR / "book/lines.onnx")
+            _reader = KetabOCR(MODEL_DIR / "models/v10.onnx", lines=MODEL_DIR / "book/lines.onnx")
         return _reader
 
 
@@ -480,8 +480,8 @@ def read_page(gray) -> list[Line]:
     """A whole page, as book mode reads it: every line the line finder sees, read on its own, in reading order
     (columns right to left; the book rules without the layout model). Falls back to ``read_selection`` when the
     finder sees no line."""
-    from ketab_ocr.book.analyze import line_crop
-    from ketab_ocr.book.rules import layout
+    from ketab_ocr.book.layout.rules import layout
+    from ketab_ocr.book.lines.detect import line_crop
 
     ocr = reader()
     boxes = ocr.finder.detect(gray)
@@ -556,8 +556,8 @@ class Conversion:
 
 def convert(c: Conversion, models, stop: threading.Event, changed) -> None:
     """Analyses the pages not done yet, then writes the book (unless stopped)."""
-    from ketab_ocr.book.analyze import analyze_page
     from ketab_ocr.book.convert import build_outputs
+    from ketab_ocr.book.layout.analyze import analyze_page
     from ketab_ocr.book.page import Page
     from ketab_ocr.book.source import iter_pages
 

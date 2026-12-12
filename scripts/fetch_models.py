@@ -5,7 +5,7 @@
 """Download the model files pinned in models/models.lock.json into models/.cache/ and check their sha256.
 
     uv run scripts/fetch_models.py            # all pinned files
-    uv run scripts/fetch_models.py models/v9.onnx
+    uv run scripts/fetch_models.py models/v10.onnx
 
 Files already present with the right hash are not downloaded again.
 """

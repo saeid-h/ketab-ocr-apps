@@ -102,7 +102,7 @@ class BookWorker(context: Context, params: WorkerParameters) : CoroutineWorker(c
     val env = OrtEnvironment.getEnvironment()
     val assets = applicationContext.assets
     return Models(
-      reader = KetabOcr(assets.open("models/v9.onnx").use { it.readBytes() }, assets.open("book/lines.onnx").use { it.readBytes() }),
+      reader = KetabOcr(assets.open("models/v10.onnx").use { it.readBytes() }, assets.open("book/lines.onnx").use { it.readBytes() }),
       layout = LayoutDetector(env, pack.file("book/layout.onnx").path),
       couplets = CoupletModel(env, pack.file("book/couplets.onnx").path),
       english = EnglishReader(env, pack.file("book/english.onnx").path),

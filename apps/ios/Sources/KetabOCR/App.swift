@@ -102,7 +102,7 @@ struct AboutView: View {
                     para("about_credit")
                     Text(S.t("about_links")).font(.footnote).foregroundStyle(.secondary).textSelection(.enabled)
                     para("about_app")
-                    Text(S.t("about_versions", Storage.appVersion, "v9", ModelPack.shared.upstreamTag, String(ModelPack.shared.revision.prefix(10))))
+                    Text(S.t("about_versions", Storage.appVersion, "v10", ModelPack.shared.upstreamTag, String(ModelPack.shared.revision.prefix(10))))
                         .font(.footnote).foregroundStyle(.secondary)
                 }
                 Section(S.t("about_privacy_title")) { para("about_privacy") }

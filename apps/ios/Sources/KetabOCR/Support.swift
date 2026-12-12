@@ -19,7 +19,7 @@ enum Storage {
             : FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
     }
 
-    /// A model inside the app, e.g. "models/v9.onnx".
+    /// A model inside the app, e.g. "models/v10.onnx".
     static func bundled(_ name: String) -> URL { Bundle.main.resourceURL!.appendingPathComponent("models/\(name)") }
 
     static var lockFile: URL { Bundle.main.resourceURL!.appendingPathComponent("models.lock.json") }

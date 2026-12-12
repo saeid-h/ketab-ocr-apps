@@ -20,7 +20,7 @@ namespace Ketab.App;
 public sealed class ReadView : Grid
 {
   private static readonly Lazy<KetabOcr> Reader = new(() =>
-    new KetabOcr(Storage.Bundled("models/v9.onnx"), Storage.Bundled("book/lines.onnx")));
+    new KetabOcr(Storage.Bundled("models/v10.onnx"), Storage.Bundled("book/lines.onnx")));
   private static readonly SemaphoreSlim ReaderLock = new(1, 1);
 
   private readonly PageView _page = new();

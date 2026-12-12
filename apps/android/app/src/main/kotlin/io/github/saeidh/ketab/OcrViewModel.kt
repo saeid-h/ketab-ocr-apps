@@ -78,7 +78,7 @@ class OcrViewModel(app: Application) : AndroidViewModel(app) {
   private val engine: Deferred<KetabOcr> = viewModelScope.async(Dispatchers.Default) {
     val assets = getApplication<Application>().assets
     KetabOcr(
-      reader = assets.open("models/v9.onnx").use { it.readBytes() },
+      reader = assets.open("models/v10.onnx").use { it.readBytes() },
       lines = assets.open("book/lines.onnx").use { it.readBytes() },
     )
   }

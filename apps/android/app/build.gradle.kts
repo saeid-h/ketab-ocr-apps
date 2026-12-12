@@ -11,7 +11,7 @@ plugins {
 val repoRoot = rootProject.file("../..")
 @Suppress("UNCHECKED_CAST")
 val lock = JsonSlurper().parse(repoRoot.resolve("models/models.lock.json")) as Map<String, Any>
-val bundledModels = listOf("models/v9.onnx", "book/lines.onnx")
+val bundledModels = listOf("models/v10.onnx", "book/lines.onnx")
 
 // The book models are not bundled: they are the model pack (scripts/make_model_pack.py), attached to the app's GitHub
 // Release and downloaded in the app (docs/decisions/0006). The app checks each file against these hashes.
@@ -78,7 +78,7 @@ android {
     targetSdk = libs.versions.targetSdk.get().toInt()
     versionCode = 1
     versionName = appVersion
-    buildConfigField("String", "MODEL_VERSION", "\"v9\"")
+    buildConfigField("String", "MODEL_VERSION", "\"v10\"")
     buildConfigField("String", "UPSTREAM_VERSION", "\"${lock["upstream_tag"]}\"")
     buildConfigField("String", "MODEL_REVISION", "\"${(lock["revision"] as String).take(10)}\"")
   }

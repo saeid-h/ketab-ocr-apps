@@ -69,7 +69,7 @@ final class BookModelCache: @unchecked Sendable {
             if let models { return models }
             func data(_ name: String) throws -> Data { try Data(contentsOf: pack[name]!) }
             let m = try BookModels(
-                reader: KetabOcr(reader: Data(contentsOf: Storage.bundled("models/v9.onnx")), lines: Data(contentsOf: Storage.bundled("book/lines.onnx"))),
+                reader: KetabOcr(reader: Data(contentsOf: Storage.bundled("models/v10.onnx")), lines: Data(contentsOf: Storage.bundled("book/lines.onnx"))),
                 layout: LayoutDetector(model: data("book/layout.onnx")),
                 couplets: CoupletModel(model: data("book/couplets.onnx")),
                 english: EnglishReader(model: data("book/english.onnx")),

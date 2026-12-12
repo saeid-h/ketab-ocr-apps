@@ -54,7 +54,7 @@ final class Reader: @unchecked Sendable {
         lock.lock()
         defer { lock.unlock() }
         if ocr == nil {
-            ocr = try KetabOcr(reader: Data(contentsOf: Storage.bundled("models/v9.onnx")),
+            ocr = try KetabOcr(reader: Data(contentsOf: Storage.bundled("models/v10.onnx")),
                                lines: Data(contentsOf: Storage.bundled("book/lines.onnx")))
         }
         return try body(ocr!)

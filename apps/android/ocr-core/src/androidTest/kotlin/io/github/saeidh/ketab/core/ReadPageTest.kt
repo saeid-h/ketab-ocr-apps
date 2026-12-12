@@ -16,7 +16,7 @@ class ReadPageTest {
 
   @Test
   fun wholePageHasLines() {
-    KetabOcr(bytes("models/v9.onnx"), bytes("book/lines.onnx")).use { ocr ->
+    KetabOcr(bytes("models/v10.onnx"), bytes("book/lines.onnx")).use { ocr ->
       for (name in listOf("pages/kaveh_1921_no11_p2.jpg", "pages/kaveh_1921_no11_p3.jpg")) {
         val bitmap = assets.open(name).use(BitmapFactory::decodeStream)
         val lines = ocr.readPage(bitmap)

@@ -26,14 +26,14 @@
       "page": "test_book_p0004",
       "lines": 19,
       "truth_lines": 20,
-      "cer": 4.83,
+      "cer": 0.11,
       "roles_same": 15
     },
     {
       "page": "test_book_p0005",
       "lines": 17,
       "truth_lines": 17,
-      "cer": 3.89,
+      "cer": 0.0,
       "roles_same": 17
     },
     {

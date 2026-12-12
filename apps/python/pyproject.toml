@@ -4,7 +4,7 @@
 name = "ketab-gui-dev"
 version = "0.1.0"
 requires-python = ">=3.10"
-dependencies = ["ketab-ocr==1.6.1", "PySide6>=6.8"]  # the same as ketab_gui.py's header (a test checks)
+dependencies = ["ketab-ocr==1.7.0", "PySide6>=6.8"]  # the same as ketab_gui.py's header (a test checks)
 
 [dependency-groups]
 dev = ["pytest>=8", "ruff>=0.8"]
