@@ -103,7 +103,8 @@ def main() -> None:
     print("\n".join(rows))
     print(
         f"\n`ketab-book-models-{lock['revision'][:10]}.zip` is the book models pack (Apache-2.0): the apps download it "
-        "when you first convert a book; you don't need to download it yourself. `SHA256SUMS.txt` holds the "
+        "when you first convert a book; you don't need to download it yourself. `models.json` is the model list "
+        "the apps read when you check for model updates. `SHA256SUMS.txt` holds the "
         "checksums of every file.\n"
     )
     print(

@@ -3,6 +3,7 @@
   "revision": "0ceafb03a68d9aa74376417e6bb516c2d6705342",
   "upstream_tag": "v1.8.0",
   "pypi": "ketab-ocr==1.8.0",
+  "contract": 1,
   "files": {
     "models/v10.onnx": {
       "size": 23339550,
