@@ -96,3 +96,17 @@ and captures only its own window (`screencapture -l`), in both languages, readin
 book. The first run may ask to allow screen recording for the terminal.
 
 Keep the file names the manuals use; replace both languages together.
+
+### Demo GIFs
+
+Each manual opens with a short demo, `images/<lang>/demo.gif` (12 fps or less, at most 900 px wide, a palette per
+GIF; a few hundred KB). All show page 3 of the test book (`samples/pages/golestan_p3.png`). Needs `ffmpeg`.
+
+- **Python** and **Windows** render the real window offscreen, frame by frame:
+  `KETAB_OCR_DATA=<scratch> uv run --project apps/python apps/python/tools/demo.py en` (then `fa`), and
+  `KETAB_OCR_DATA=<scratch> dotnet run --project apps/windows/tools/Screenshots -- demo en fa`.
+- **Android**: on an emulator, `adb shell screenrecord /sdcard/demo.mp4` while choosing the image, dragging over the
+  first paragraph, reading it and opening the text; then ffmpeg (double speed, last frame held 2.5 s, 360 px wide).
+- **iOS**: `xcrun simctl io <device> recordVideo` while the app starts with `KETAB_OCR_OPEN=<page>` and
+  `KETAB_OCR_READ=page` (as `screenshots.sh` does); then ffmpeg (from the app's start, 1.5× speed, 320 px wide).
+- **macOS**: `screencapture -v -l <window id>` of the app's own window (never the whole screen), the same steps.

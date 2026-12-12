@@ -74,6 +74,63 @@ MainWindow NewWindow()
   return w;
 }
 
+// `-- demo en fa`: the manual's demo GIF instead (images/<lang>/demo.gif): open a page of the test book, select a
+// paragraph, read it, read the whole page. Frames go to a scratch folder; ffmpeg makes the GIF.
+if (args.Length > 0 && args[0] == "demo")
+{
+  foreach (var lang in args.Length > 1 ? args[1..] : ["en", "fa"])
+  {
+    S.Fa = lang == "fa";
+    var frames = Directory.CreateTempSubdirectory("ketab-demo").FullName;
+    var count = 0;
+    var w = NewWindow();
+    void Record(double seconds, Func<bool>? until = null)
+    {
+      var timer = Stopwatch.StartNew();
+      while (until == null ? timer.Elapsed.TotalSeconds < seconds : !until())
+      {
+        Pump(100);
+        w.UpdateLayout();
+        w.CaptureRenderedFrame()!.Save(Path.Combine(frames, $"{count++:D5}.png"));
+      }
+    }
+    var read = Find<ReadView>(w);
+    Record(1);
+    Finish(read.Open(Path.Combine(repo, "samples/pages/golestan_p3.png")));
+    Record(1);
+    var page = Find<PageView>(w);
+    for (var k = 1; k <= 10; k++)  // the first paragraph, dragged open from its top-right corner
+    {
+      page.Select(new Rect(78 + 1010 - 101 * k, 235, 101 * k, 33 * k));
+      Record(0.1);
+    }
+    Record(0.5);
+    Click(ButtonOf(w, "read_selection"));
+    Record(0, () => page.Lines.Count > 0);
+    Record(2);
+    Click(ButtonOf(w, "read_page"));
+    Record(0, () => page.Lines.Count > 10);
+    Record(3);
+    w.Close();
+    var gif = Path.Combine(output, lang, "demo.gif");
+    const string scale = "fps=10,scale='min(900,iw)':-1:flags=lanczos";
+    var pattern = Path.Combine(frames, "%05d.png");
+    var palette = Path.Combine(frames, "palette.png");
+    foreach (var ffmpeg in new[]
+    {
+      $"-v error -y -framerate 10 -i \"{pattern}\" -vf \"{scale},palettegen=stats_mode=diff\" \"{palette}\"",
+      $"-v error -y -framerate 10 -i \"{pattern}\" -i \"{palette}\" -lavfi \"{scale} [x]; [x][1:v] paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle\" \"{gif}\"",
+    })
+    {
+      using var p = Process.Start("ffmpeg", ffmpeg)!;
+      p.WaitForExit();
+      if (p.ExitCode != 0) throw new InvalidOperationException("ffmpeg failed");
+    }
+    Console.WriteLine($"{gif}: {count} frames, {new FileInfo(gif).Length / 1024} KB");
+  }
+  return;
+}
+
 var pack = ModelPack.Instance;
 foreach (var lang in args.Length > 0 ? args : ["en", "fa"])
 {

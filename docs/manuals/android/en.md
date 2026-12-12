@@ -6,6 +6,8 @@ Ketab OCR reads printed Persian text from photos, scans, screenshots and PDFs, a
 searchable PDF, a Word document, an EPUB or text. Everything runs on your phone: your images, books and text are never
 uploaded. The internet is used for one thing only, downloading the book models, and only when you ask.
 
+<p align="center"><img src="images/en/demo.gif" width="300" alt="Demo: a page of the test book opened, a paragraph selected and read, then the whole page"></p>
+
 The text reader and the book pipeline are [Ketab OCR](https://github.com/iw4p/ketab-ocr) by Nima Akbarzadeh
 ([@iw4p](https://github.com/iw4p)). This app is a native Android port of his pipeline and gives the same results as his
 Python package. See [credits](../../credits.md).

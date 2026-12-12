@@ -6,6 +6,8 @@ Ketab OCR reads printed Persian text from photos, scans, screenshots and PDFs, a
 searchable PDF, a Word document, an EPUB, Markdown and plain text. Everything runs on your iPhone or iPad: your
 photos, books and text are never uploaded. The internet is used only to download the book models, when you ask.
 
+<p align="center"><img src="images/en/demo.gif" width="300" alt="Demo: a page of the test book opened and read, the text in a panel below"></p>
+
 The text reader and the book pipeline are [Ketab OCR](https://github.com/iw4p/ketab-ocr) by Nima Akbarzadeh
 ([@iw4p](https://github.com/iw4p)); this app is a native iPhone version of his pipeline. See
 [credits](../../credits.md).
