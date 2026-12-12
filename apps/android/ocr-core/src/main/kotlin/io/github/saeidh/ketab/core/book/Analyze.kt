@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Derived from iw4p/ketab-ocr src/ketab_ocr/book/analyze.py (Apache-2.0, https://github.com/iw4p/ketab-ocr).
+// Derived from iw4p/ketab-ocr src/ketab_ocr/book/layout/analyze.py, layout/assets.py, lines/detect.py (Apache-2.0, https://github.com/iw4p/ketab-ocr).
 // Modified: ported from Python to Kotlin. See NOTICE in the repository root.
 package io.github.saeidh.ketab.core.book
 
@@ -63,6 +63,7 @@ object Analyze {
   private const val TEXT_PICTURE_LINES = 8
   private const val TEXT_PICTURE_SHARE = 0.6
   private const val SNIPPET_LINES = 8
+  private const val FEW_LINES = 2
   private const val TEXT_COVER = 0.5
   private const val TEXT_INK = 0.85
   private const val WHOLE_PAGE = 0.85
@@ -93,8 +94,18 @@ object Analyze {
   fun toGray(mat: Mat): Gray = Gray(mat.cols(), mat.rows(), ByteArray(mat.cols() * mat.rows()).also { mat.get(0, 0, it) })
 
   fun detect(models: BookModels, gray: Mat, g: Gray): Detections {
-    val boxes = models.reader.detectLines(gray).map { box(it.x0, it.y0, it.x1, it.y1) }
+    var boxes = Boxes.partOverlaps(models.reader.detectLines(gray).map { box(it.x0, it.y0, it.x1, it.y1) }, gray)
     val regions = models.layout.detect(g)
+    var read = read(models, gray, boxes)
+    val joined = Boxes.verseRows(boxes, read.first)
+    if (joined !== boxes) {  // a page of couplets with half-lines in pieces: read the joined lines
+      boxes = joined
+      read = read(models, gray, boxes)
+    }
+    return Detections(boxes, read.first, read.second, read.third, regions)
+  }
+
+  private fun read(models: BookModels, gray: Mat, boxes: List<Box>): Triple<List<String>, List<String>, Set<Int>> {
     val crops = boxes.map { lineCrop(gray, it) }
     val reads = if (crops.isEmpty()) emptyList() else models.reader.recognize(crops, crop = true, split = false)
     val texts = reads.map { it.text }.toMutableList()
@@ -113,7 +124,7 @@ object Analyze {
       }
     }
     crops.forEach { it.release() }
-    return Detections(boxes, texts, visuals, english, regions)
+    return Triple(texts, visuals, english)
   }
 
   /** The line with a margin: 0.3 line heights left and right, 0.1 above and below; past the image's edge the margin
@@ -145,13 +156,21 @@ object Analyze {
   ): AnalyzedPage {
     val width = gray.width
     val height = gray.height
-    val texty = textPictures(det.regions, det.boxes, det.texts)
+    val texty = textPictures(det.regions, det.boxes, det.texts, width.toDouble() * height)
     val tabular = tablesSeenAsPictures(det.regions, det.boxes, det.texts) + coveredByText(det.regions, det.boxes, det.texts, mat, gray)
-    val regions = det.regions.filter { r ->
+    var regions = det.regions.filter { r ->
       !(r in texty && area(r.box) >= WHOLE_PAGE * width * height) && r !in tabular
     }
-    val layout = structure(det.boxes, det.texts, regions, gray, couplets)
-    val roles = layout.roles.mapIndexed { i, r -> if (PAGE_OF.matches(det.texts[i])) Role.PAGE_NUMBER else r }
+    val layout: Structure
+    val roles: List<Role>
+    if (fewLines(det.boxes, height)) {
+      regions = emptyList()
+      layout = plain(det.boxes)
+      roles = layout.roles
+    } else {
+      layout = structure(det.boxes, det.texts, regions, gray, couplets)
+      roles = layout.roles.mapIndexed { i, r -> if (PAGE_OF.matches(det.texts[i])) Role.PAGE_NUMBER else r }
+    }
     val lines = det.boxes.indices.map { i ->
       Line(
         box = IntArray(4) { pyRoundInt(det.boxes[i][it]) },
@@ -205,7 +224,46 @@ object Analyze {
       roles[a] = Role.POETRY
       roles[b] = Role.POETRY
     }
-    return Structure(roles, base.order, base.starts, pairs, base.entries)
+    val order = pairsInOrder(base.order, pairs.filter { (a, b) -> rtl(texts[a]) && rtl(texts[b]) })
+    return Structure(roles, order, base.starts, pairs, base.entries)
+  }
+
+  /** An image of at most FEW_LINES lines stacked one above the other (a screenshot crop, a button, a lone number), no
+   *  taller than SNIPPET_LINES line heights. Book rules (page numbers, list marks, blocks, pictures) misread such
+   *  crops. Two lines side by side (a couplet) are not. */
+  private fun fewLines(boxes: List<Box>, height: Int): Boolean {
+    if (boxes.isEmpty() || boxes.size > FEW_LINES || height > SNIPPET_LINES * lineHeight(boxes)) return false
+    if (boxes.size == 2) {
+      val (a, b) = boxes.sortedBy { it[1] }
+      if (b[1] < a[3] - 0.3 * (a[3] - a[1])) return false
+    }
+    return true
+  }
+
+  /** Lines top to bottom, all body text, one paragraph. */
+  private fun plain(boxes: List<Box>): Structure {
+    val order = boxes.indices.sortedBy { boxes[it][1] }
+    return Structure(List(boxes.size) { Role.BODY }, order, setOf(order[0]), emptyList(), emptyList())
+  }
+
+  /** More Persian or Arabic letters than Latin ones: a line read right to left. */
+  private fun rtl(text: String?): Boolean {
+    val t = text ?: ""
+    return t.count { it in '\u0600'..'\u06FF' } > t.count { it in 'A'..'Z' || it in 'a'..'z' }
+  }
+
+  /** The reading order with each couplet as right half then left half, where the first of the two stood. The rules
+   *  may have missed a couplet the model found, ordering its halves as two separate lines. Only right-to-left pairs
+   *  are passed in: Latin side-by-side lines (answer options) keep the rules' order. */
+  private fun pairsInOrder(order: List<Int>, pairs: List<Pair<Int, Int>>): List<Int> {
+    var out = order.toMutableList()
+    for ((right, left) in pairs) {
+      if (right !in out || left !in out) continue
+      val at = min(out.indexOf(right), out.indexOf(left))
+      out = out.filter { it != right && it != left }.toMutableList()
+      out.addAll(at, listOf(right, left))
+    }
+    return out
   }
 
   /** Code the detector missed: stacked statements are a code block, and program-like lines next to code are code. */
@@ -269,12 +327,17 @@ object Analyze {
     return inside.count { WORD.findAll(texts[it]).count() >= 2 } to inside.size
   }
 
-  /** The picture regions that are made of text lines (an org chart, scanned text). */
-  private fun textPictures(regions: List<Region>, boxes: List<Box>, texts: List<String>): Set<Region> =
+  /** The picture regions that are made of text lines (an org chart, scanned text). A picture covering the whole
+   *  image (WHOLE_PAGE of pageArea: a screenshot crop the detector took for a picture) needs only one line with a
+   *  Persian/Arabic word, as long as such lines are most of its lines. */
+  private fun textPictures(regions: List<Region>, boxes: List<Box>, texts: List<String>, pageArea: Double = 0.0): Set<Region> =
     regions.filter { r ->
       if (r.label != "picture" || r.score < ASSET_MIN_SCORE) return@filter false
       val (wordy, inside) = wordyLines(r, boxes, texts)
-      wordy >= TEXT_PICTURE_LINES && wordy >= TEXT_PICTURE_SHARE * inside
+      if (wordy >= TEXT_PICTURE_LINES && wordy >= TEXT_PICTURE_SHARE * inside) return@filter true
+      if (pageArea == 0.0 || area(r.box) < WHOLE_PAGE * pageArea) return@filter false
+      val worded = boxes.indices.count { containsCenter(r.box, boxes[it]) && WORD.containsMatchIn(texts[it]) }
+      worded > 0 && worded >= TEXT_PICTURE_SHARE * inside
     }.toSet()
 
   /** Picture regions also found as a table that hold enough lines of words: the table is kept. */
