@@ -164,7 +164,7 @@ the Files app: **On My iPhone → Ketab OCR → *title***.
 
 The **Help and about** tab has the language switch (**فارسی** / English; the app remembers your choice), a short guide, a link
 to this manual, the credits to Ketab OCR and its author, the versions of the app, the reader and the models, the
-privacy note and the open-source licences.
+privacy note and the open-source licences. If the app has ever closed by itself, **If the app closes unexpectedly** there has a crash report to copy ([FAQ](#11-faq-and-troubleshooting)).
 
 <img src="images/en/06-help.png" width="320" alt="The Help and about tab">
 
@@ -224,6 +224,8 @@ photos of pages into one PDF.
 
 **How do I uninstall it?** Touch and hold its icon, then **Remove App → Delete App**. This also deletes the book
 models and the books in its Files folder, so move any books you want to keep first.
+
+**The app closed by itself.** Start it again and open the **Help and about** tab: under **If the app closes unexpectedly**, tap or click **Copy crash report** and paste it into a [new issue](https://github.com/saeid-h/ketab-ocr-apps/issues/new/choose), with what you were doing (for example, which page of how long a book). The report holds no text or images you read. On iPhone this also notes when the system closed the app for using too much memory, for example during a long book.
 
 ## Credits and licence
 

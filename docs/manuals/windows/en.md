@@ -152,7 +152,7 @@ and its working files; the finished files in Documents stay.
 <img src="images/en/11-help.png" width="640" alt="Help and about">
 
 The **Help and about** tab has short instructions and tips, a link to this manual, the credits to Ketab OCR, the
-privacy note, the versions of the app, the reader and the models, and the open-source licences.
+privacy note, the versions of the app, the reader and the models, and the open-source licences. If the app has ever closed by itself, **If the app closes unexpectedly** there has a crash report to copy ([FAQ](#11-faq-and-troubleshooting)).
 
 The **فارسی / English** button at the top switches the language; the app remembers it.
 
@@ -220,6 +220,8 @@ browser and use **From a file…**.
 **How do I uninstall?** Delete `KetabOCR-<version>-windows-x64.exe`, and the folder `%LOCALAPPDATA%\KetabOCR` (paste
 this into File Explorer's address bar) to remove the book models and conversions. Your finished books in
 `Documents\Ketab OCR` are yours to keep or delete.
+
+**The app closed by itself.** Start it again and open the **Help and about** tab: under **If the app closes unexpectedly**, tap or click **Copy crash report** and paste it into a [new issue](https://github.com/saeid-h/ketab-ocr-apps/issues/new/choose), with what you were doing (for example, which page of how long a book). The report holds no text or images you read. The report is also a file: `%LOCALAPPDATA%\KetabOCR\crash.log`.
 
 ## Credits and licence
 

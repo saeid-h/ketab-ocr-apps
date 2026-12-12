@@ -141,7 +141,7 @@ done, also after you quit the app. When it is done, **Open folder** shows the fi
 
 The **Help and about** tab has a short guide, the credits to Ketab OCR and its author, the versions of the app, the
 reader and the models, the privacy note and the open-source licences. **Help → Ketab OCR Help** in the menu bar opens
-this manual.
+this manual. If the app has ever closed by itself, **If the app closes unexpectedly** there has a crash report to copy ([FAQ](#11-faq-and-troubleshooting)).
 
 <img src="images/en/06-help.png" width="720" alt="The Help and about tab">
 
@@ -200,6 +200,8 @@ runs on Intel Macs.
 **How do I uninstall it?** Drag **Ketab OCR** from Applications to the Bin, and delete
 `~/Library/Application Support/KetabOCR` (in Finder: **Go → Go to Folder…**) to remove the book models and the list
 of conversions. Your finished books in `Documents/Ketab OCR` are yours to keep or delete.
+
+**The app closed by itself.** Start it again and open the **Help and about** tab: under **If the app closes unexpectedly**, tap or click **Copy crash report** and paste it into a [new issue](https://github.com/saeid-h/ketab-ocr-apps/issues/new/choose), with what you were doing (for example, which page of how long a book). The report holds no text or images you read. The report is also a file: `~/Library/Application Support/KetabOCR/crash.log` (**Show in Finder** opens it).
 
 ## Credits and licence
 

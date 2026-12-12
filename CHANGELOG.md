@@ -5,6 +5,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## Android
 
+### Unreleased
+
+- Crash report: if the app closes by itself, Help → **If the app closes unexpectedly** has a report to copy into an
+  issue. On Android 11+ it includes the system's reason (crash in native code, low memory, not responding).
+
 ### [0.1.0] – 2026-12-10
 
 - First release: read printed Persian text from a photo, a screenshot or an image shared from another app.
@@ -31,6 +36,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## Windows
 
+### Unreleased
+
+- Crash report: if the app closes by itself, **Help and about → If the app closes unexpectedly** has a report to copy
+  into an issue, with what the app was doing then (also as `%LOCALAPPDATA%\KetabOCR\crash.log`).
+
 ### [0.1.1] – 2026-12-10
 
 - ONNX Runtime's usage telemetry is turned off: its Windows builds collect it unless the app opts out, and the
@@ -54,6 +64,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## Python
 
+### Unreleased
+
+- Crash report: if the app closes by itself, **Help and about → If the app closes unexpectedly** has a report to copy
+  into an issue, with what the app was doing then and, for crashes in native code, the stack (`crash.log` in the
+  app's data folder).
+
 ### [0.1.0] – 2026-12-10
 
 - First release: one file, `ketab_gui.py`, run with `uv run` on Windows, macOS and Linux. It runs the ketab-ocr
@@ -68,6 +84,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/).
 - English and Farsi interface (right to left), Help and About with credits to Ketab OCR.
 
 ## macOS
+
+### Unreleased
+
+- Crash report: if the app closes by itself, **Help and about → If the app closes unexpectedly** has a report to copy
+  into an issue, with the stack of the crash and what the app was doing then.
+- ONNX Runtime's telemetry is turned off (the app sends nothing), and the book models are unpacked by the app itself.
 
 ### [0.1.0] – 2026-12-10
 
@@ -86,6 +108,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/).
 - Ketab OCR reader `v9` and the PP-OCRv5 line finder (ketab-ocr 1.6.1), bundled: reading works offline.
 
 ## iOS
+
+### Unreleased
+
+- Crash report: if the app closes by itself, **Help and about → If the app closes unexpectedly** has a report to copy
+  into an issue, with the stack of the crash, or a note that the system closed the app (for example for memory).
 
 ### [0.1.0] – 2026-12-10
 

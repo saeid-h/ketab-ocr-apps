@@ -238,7 +238,8 @@ The 🗑 button deletes the book and its files from the app. Save the files you 
 <img src="images/en/11-help.png" width="200" align="right" alt="Help screen">
 <img src="images/en/12-about.png" width="200" align="right" alt="About screen">
 
-- **Help** gives short instructions and tips, and a link to this manual.
+- **Help** gives short instructions and tips, a link to this manual and, if the app has ever closed by itself, a
+  crash report to copy ([FAQ](#13-faq-and-troubleshooting)).
 - **About** shows the credits, the privacy note, the versions of the app, the reader and the models, and the
   open-source licences.
 
@@ -318,6 +319,8 @@ processor for Word), or use **Save** or **Share** instead.
 
 **How do I uninstall?** Press and hold the app icon → **Uninstall**. This removes the app, its recent documents,
 converted books and models.
+
+**The app closed by itself.** Start it again and open **Help** (the **?** at the top of the Read tab): under **If the app closes unexpectedly**, tap or click **Copy crash report** and paste it into a [new issue](https://github.com/saeid-h/ketab-ocr-apps/issues/new/choose), with what you were doing (for example, which page of how long a book). The report holds no text or images you read. On Android 11 and later the report also says why the system ended the app, for example too little memory during a long book.
 
 ## Credits and licence
 
