@@ -1,13 +1,12 @@
 # Pipeline spec: what every port must do
 
-The exact algorithm of ketab-ocr's line mode (ketab-ocr 1.6.1: `src/ketab_ocr/ocr.py`, `bidi.py`,
-`book/text_lines.py`), written down for porting. The Python code in [upstream/ketab-ocr](../upstream/) is the
+The exact algorithm of ketab-ocr's line mode (ketab-ocr 1.7.0: `src/ketab_ocr/ocr.py`, `bidi.py`,
+`book/models/text_lines.py`), written down for porting. The Python code in [upstream/ketab-ocr](../upstream/) is the
 authority when this page and the code disagree; the golden tests ([testing.md](testing.md)) decide whether a port is
 right. The Android port ([apps/android/ocr-core](../apps/android/ocr-core/src/main/kotlin/io/github/saeidh/ketab/core/))
 follows this page function for function and can serve as a second example.
 
-Page mode and book mode (layout, reading order, couplets, tables, EPUB/DOCX/PDF writers) will be added here in
-Phase 1b/1c.
+Book mode is not spelled out step by step: its ports follow the upstream files one to one ([section 9](#9-book-mode-where-each-upstream-file-went)).
 
 ## Overview
 
@@ -131,11 +130,10 @@ the ink and the lines) and `read` (`gentle=True`, the pixels the reader sees).
 
 `new_w = max(8, min(1600, round(w·48 / h)))`; `resize(INTER_AREA)` to `(new_w, 48)`; `x = 1 − v/255` (float32; ink 1).
 
-## 6. Reader (`models/v9.onnx`)
+## 6. Reader (`models/v10.onnx`)
 
 - Metadata: `alphabet` (JSON list of 181 strings; class `k` is `alphabet[k−1]`, class 0 the CTC blank),
-  `line_height` (48). Its `version` field says `v7` although the file is `v9`: show the version from
-  `models.lock.json`.
+  `line_height` (48), `version`. Show the version from `models.lock.json` (older files carried a wrong label).
 - Inputs: `image` float32 `[N, 1, 48, W]` with `W = round_up(max width + 16, 4)`, every line left-aligned and padded
   with 0; `widths` int64 `[N]`, each line's own width. Outputs: `logprobs` `[N, T, 182]`, `lengths` int64 `[N]`.
 - **Batching**: sort the lines by width; a batch grows while `count · width_of_next ≤ 65 536`. Results are put back
@@ -161,3 +159,28 @@ The model reads left to right, so its output is visual order. `logical_from_visu
 written in `bidi.py`, with Python's `unicodedata.bidirectional` classes (unassigned → `ON`; boundary neutrals such as
 ZWNJ are skipped and take their neighbour's level). Port `bidi.py` literally: its small departures from the full
 UAX #9 (no explicit embeddings, the N0 simplification) are part of the contract. Then strip the result.
+
+## 9. Book mode: where each upstream file went
+
+Book mode is ported file for file; the golden book test ([testing.md](testing.md)) checks every port against the
+Python output for the test book, line for line, with the same roles, reading order and Markdown.
+
+| ketab-ocr 1.7.0 (`src/ketab_ocr/book/`) | C# (`apps/windows/src/Ketab.Core/Book/`) | Kotlin (`…/core/book/`) | Swift (`KetabCore/Book/`) |
+|---|---|---|---|
+| `lines/detect.py`, `layout/analyze.py`, `layout/assets.py` | `Analyze.cs` | `Analyze.kt` | `Analyze.swift` |
+| `lines/boxes.py` | `Boxes.cs` | `Boxes.kt` | `Boxes.swift` |
+| `layout/rules.py`, `layout/book_rules.py`, `layout/footnotes.py` | `Rules.cs`, `BookRules.cs`, `Footnotes.cs` | same names | same names |
+| `models/*.py` | `Models.cs` | `BookModels.kt` and others | `Models.swift` |
+| `output/*.py` | `Export.cs`, `Render.cs`, `SearchablePdf.cs` | same names | same names |
+
+Added in 1.6.2 and 1.7.0 (each port has them under the Python names):
+
+- `part_overlaps`: two wide boxes side by side on a row (couplet halves) that overlap are cut at the widest blank
+  column between them (ink: Otsu threshold of the page).
+- `verse_rows`: on a page with a gutter of couplets (`_gutter`) that `rules.is_verse` accepts, pieces of one
+  half-line are joined and specks in the gutter dropped; when the boxes change, every line is read again.
+- `_pairs_in_order`: the reading order puts each right-to-left couplet right half first, where its first half stood.
+- `_few_lines` / `_plain`: one or two stacked lines in a short image are body text in top-to-bottom order, with no
+  regions (no page numbers, pictures or blocks).
+- `text_pictures(…, page_area)`: a picture covering the whole image is text when one of its lines has a Persian word
+  and such lines are most of its lines.

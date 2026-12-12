@@ -19,7 +19,7 @@ Persian OCR stayed hard and what changed:
   ring), which once reached 41% in one font and was trained back down.
 
 The reader is a CNN + transformer with CTC loss, 5.6 M parameters, reading a 48-pixel-high line, running on a CPU,
-exported to ONNX (and Core ML). On scanned books it makes 0.68% character errors (v9), against 1.91% for a
+exported to ONNX (and Core ML). On scanned books it makes 0.67% character errors (v10), against 1.91% for a
 multi-billion-parameter vision-language model on a GPU; full tables are on the
 [model page](https://huggingface.co/iw4p/ketab-ocr#benchmarks).
 

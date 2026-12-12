@@ -4,7 +4,7 @@
 
 ```
 ketab-ocr-apps/
-├─ upstream/ketab-ocr      the original project, a git submodule pinned to a release tag (v1.6.1)
+├─ upstream/ketab-ocr      the original project, a git submodule pinned to a release tag (v1.7.0)
 ├─ models/
 │  ├─ models.lock.json     Hugging Face repo + commit, the files apps use, their sizes and sha256
 │  └─ .cache/              the downloaded files (git-ignored), filled by scripts/fetch_models.py
@@ -46,7 +46,7 @@ When upstream releases, one script moves all three ([upstream-updates.md](upstre
 
 - **Runtime**: ONNX Runtime for Android and OpenCV for Android, the same versions as the Python reference uses
   (ONNX Runtime 1.32.0, OpenCV 5.1.0) so the golden tests can compare pixels.
-- **Models**: the Gradle task `copyModels` copies `models/v9.onnx` and `book/lines.onnx` from `models/.cache` into the
+- **Models**: the Gradle task `copyModels` copies `models/v10.onnx` and `book/lines.onnx` from `models/.cache` into the
   APK's assets. They are loaded once, in the background, when the app starts.
 - **Threads**: decoding on `Dispatchers.IO`, reading on `Dispatchers.Default`; the UI shows progress.
 - **Images**: decoded with `ImageDecoder` (EXIF rotation applied), scaled to at most 2400 px on the long side.

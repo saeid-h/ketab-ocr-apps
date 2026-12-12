@@ -7,7 +7,7 @@ tested against what the reference does on the same images, **at every step**: a 
 luck but cuts its lines differently fails.
 
 ```
-samples/lines/*.png ──► scripts/make_golden.py (ketab-ocr 1.6.1, pinned models) ──► samples/expected/reference.json
+samples/lines/*.png ──► scripts/make_golden.py (ketab-ocr 1.7.0, pinned models) ──► samples/expected/reference.json
                                                                                   samples/golden/<image>/…
                     ──► each app's golden tests ──► same contrast, boxes, crops and text?
 ```

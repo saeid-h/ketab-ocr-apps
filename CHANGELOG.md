@@ -7,6 +7,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ### Unreleased
 
+- Ketab OCR 1.7.0 and its new reader `v10` (bundled; same size and speed as `v9`): fewer errors on text from screens,
+  phones and small print.
+- Verse pages in books read in the right order: couplets come out right half then left half, couplet halves
+  that ran into each other are cut apart, half-lines split into pieces are joined, and stray specks between the
+  halves are no longer read as letters. On the test book's verse pages the errors drop from 4.8% and 3.9% to
+  0.1% and 0%.
+- Books: small screenshot crops are read as plain text (a lone number is no longer taken for a page number).
 - Crash report: if the app closes by itself, Help → **If the app closes unexpectedly** has a report to copy into an
   issue. On Android 11+ it includes the system's reason (crash in native code, low memory, not responding).
 
@@ -38,6 +45,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ### Unreleased
 
+- Ketab OCR 1.7.0 and its new reader `v10` (bundled; same size and speed as `v9`): fewer errors on text from screens,
+  phones and small print.
+- Verse pages in books read in the right order: couplets come out right half then left half, couplet halves
+  that ran into each other are cut apart, half-lines split into pieces are joined, and stray specks between the
+  halves are no longer read as letters. On the test book's verse pages the errors drop from 4.8% and 3.9% to
+  0.1% and 0%.
+- Books: small screenshot crops are read as plain text (a lone number is no longer taken for a page number).
 - Crash report: if the app closes by itself, **Help and about → If the app closes unexpectedly** has a report to copy
   into an issue, with what the app was doing then (also as `%LOCALAPPDATA%\KetabOCR\crash.log`).
 
@@ -66,6 +80,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ### Unreleased
 
+- Ketab OCR 1.7.0 and its new reader `v10` (bundled; same size and speed as `v9`): fewer errors on text from screens,
+  phones and small print.
+- Verse pages in books read in the right order: couplets come out right half then left half, couplet halves
+  that ran into each other are cut apart, half-lines split into pieces are joined, and stray specks between the
+  halves are no longer read as letters. On the test book's verse pages the errors drop from 4.8% and 3.9% to
+  0.1% and 0%.
+- Books: small screenshot crops are read as plain text (a lone number is no longer taken for a page number).
 - Crash report: if the app closes by itself, **Help and about → If the app closes unexpectedly** has a report to copy
   into an issue, with what the app was doing then and, for crashes in native code, the stack (`crash.log` in the
   app's data folder).
@@ -87,6 +108,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ### Unreleased
 
+- Ketab OCR 1.7.0 and its new reader `v10` (bundled; same size and speed as `v9`): fewer errors on text from screens,
+  phones and small print.
+- Verse pages in books read in the right order: couplets come out right half then left half, couplet halves
+  that ran into each other are cut apart, half-lines split into pieces are joined, and stray specks between the
+  halves are no longer read as letters. On the test book's verse pages the errors drop from 4.8% and 3.9% to
+  0.1% and 0%.
+- Books: small screenshot crops are read as plain text (a lone number is no longer taken for a page number).
 - Crash report: if the app closes by itself, **Help and about → If the app closes unexpectedly** has a report to copy
   into an issue, with the stack of the crash and what the app was doing then.
 - ONNX Runtime's telemetry is turned off (the app sends nothing), and the book models are unpacked by the app itself.
@@ -111,6 +139,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ### Unreleased
 
+- Ketab OCR 1.7.0 and its new reader `v10` (bundled; same size and speed as `v9`): fewer errors on text from screens,
+  phones and small print.
+- Verse pages in books read in the right order: couplets come out right half then left half, couplet halves
+  that ran into each other are cut apart, half-lines split into pieces are joined, and stray specks between the
+  halves are no longer read as letters. On the test book's verse pages the errors drop from 4.8% and 3.9% to
+  0.1% and 0%.
+- Books: small screenshot crops are read as plain text (a lone number is no longer taken for a page number).
 - Crash report: if the app closes by itself, **Help and about → If the app closes unexpectedly** has a report to copy
   into an issue, with the stack of the crash, or a note that the system closed the app (for example for memory).
 

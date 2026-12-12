@@ -7,18 +7,18 @@ GitHub releases of ketab-ocr carry no model files; the Python package downloads 
 
 | file | size | what | used by |
 |---|---|---|---|
-| `models/v9.onnx` | 23 MB | the reader, default since ketab-ocr 1.6 (v3–v8 are kept) | all apps |
+| `models/v10.onnx` | 23 MB | the reader, default since ketab-ocr 1.7 (v3–v9 are kept) | all apps |
 | `book/lines.onnx` | 4.8 MB | line finder (PP-OCRv5 mobile DBNet) | all apps |
 | `book/layout.onnx` | 172 MB | page layout regions (RT-DETRv2) | page / book mode (Phase 1b+) |
 | `book/couplets.onnx` | 7.7 MB | pairs the halves of verse lines | book mode |
 | `book/english.onnx` | 7.9 MB | English line recognizer for small Latin text | book mode |
 | `book/tables.onnx` | 7.8 MB | table structure (SLANet+) | book mode |
-| `coreml/v9.mlpackage`, `coreml/book/*.mlpackage`, `*_alphabet.json`, `tables_tokens.json` | | Core ML versions | macOS, iOS |
+| `coreml/v10.mlpackage`, `coreml/book/*.mlpackage`, `*_alphabet.json`, `tables_tokens.json` | | Core ML versions | macOS, iOS |
 | `pytorch/v*.safetensors` | | training weights | fine-tuning only |
 | `config.json` | | default version and file list | |
 
-The reader's ONNX metadata holds `alphabet` (181 symbols; class 0 is the CTC blank) and `line_height` (48). Note: the
-`version` field inside `v9.onnx` says `v7`; apps show the version from the lock file instead.
+The reader's ONNX metadata holds `alphabet` (181 symbols; class 0 is the CTC blank), `line_height` (48) and `version`
+(`v10`; before Hub commit `0ceafb03`, 2026-12-11, `v9.onnx` said `v7`, so apps show the version from the lock file).
 
 ## Pinning
 
@@ -30,7 +30,7 @@ The reader's ONNX metadata holds `alphabet` (181 symbols; class 0 is the CTC bla
 
 ```bash
 uv run scripts/fetch_models.py              # every pinned file into models/.cache/, sha256-checked
-uv run scripts/fetch_models.py models/v9.onnx
+uv run scripts/fetch_models.py models/v10.onnx
 ```
 
 Files already downloaded with the right hash are kept. Builds copy from `models/.cache/`; they fail with a hint to run
@@ -42,6 +42,7 @@ the script when a file is missing. To pin more files (for example `book/layout.o
 | app | models bundled | app download |
 |---|---|---|
 | Android 0.1 | `v9.onnx` + `lines.onnx` = 28 MB | 55 MB (arm64) |
+| Android 0.2 | `v10.onnx` + `lines.onnx` = 28 MB | about the same |
 
 Book mode needs `layout.onnx` (172 MB); bundling it would triple the app. Phase 1b decides between a download on
 first use and a smaller export ([ROADMAP](../ROADMAP.md)).

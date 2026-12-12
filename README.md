@@ -108,12 +108,12 @@ models (195 MB).
 
 ```
 image ──► gray, contrast evened out ──► line finder (PP-OCRv5 DBNet) ──► one crop per line ──► Ketab OCR reader ──► text
-              (OpenCV, as in ketab-ocr)       book/lines.onnx                (ketab-ocr's rules)      models/v9.onnx (CTC)    (bidi order)
+              (OpenCV, as in ketab-ocr)       book/lines.onnx                (ketab-ocr's rules)      models/v10.onnx (CTC)   (bidi order)
 ```
 
 | part | what | where |
 |---|---|---|
-| models | Ketab OCR reader `v9` and the line finder, bundled in each app; the book models (layout, couplets, English lines, tables) as a download; all pinned to one Hugging Face revision | [models/models.lock.json](models/models.lock.json) |
+| models | Ketab OCR reader `v10` and the line finder, bundled in each app; the book models (layout, couplets, English lines, tables) as a download; all pinned to one Hugging Face revision | [models/models.lock.json](models/models.lock.json) |
 | reference | the [`ketab-ocr`](https://pypi.org/project/ketab-ocr/) Python package and its source as a submodule | [upstream/ketab-ocr](upstream/) |
 | ports | the pre- and post-processing of `ketab-ocr`, rewritten for each platform, step for step | [docs/pipeline-spec.md](docs/pipeline-spec.md) |
 | tests | shared samples and the reference's output at every step; each app must match | [docs/testing.md](docs/testing.md) |
