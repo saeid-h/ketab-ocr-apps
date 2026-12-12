@@ -28,8 +28,8 @@ package. See [credits](../../credits.md).
 
 There is nothing to install: the app is one file.
 
-1. Open the [releases page](https://github.com/saeid-h/ketab-ocr-apps/releases) and find the newest **Windows**
-   release (its tag starts with `windows-v`).
+1. Open the [latest release](https://github.com/saeid-h/ketab-ocr-apps/releases/latest) (one release carries every app; its tag starts with
+   `release-`).
 2. Download `KetabOCR-<version>-windows-x64.exe` and put it where you like, for example on the desktop.
 3. Double-click it. The app is not code-signed yet, so Windows may show *Windows protected your PC*: click
    **More info**, then **Run anyway**. Windows asks this only the first time.

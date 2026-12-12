@@ -1,10 +1,8 @@
 # Ketab OCR apps – Persian OCR on every device
 
-[![Android release](https://img.shields.io/github/v/release/saeid-h/ketab-ocr-apps?filter=android-*&label=android)](https://github.com/saeid-h/ketab-ocr-apps/releases?q=android)
+[![Release](https://img.shields.io/github/v/release/saeid-h/ketab-ocr-apps?filter=release-*&label=release)](https://github.com/saeid-h/ketab-ocr-apps/releases/latest)
 [![Android CI](https://github.com/saeid-h/ketab-ocr-apps/actions/workflows/android.yml/badge.svg)](https://github.com/saeid-h/ketab-ocr-apps/actions/workflows/android.yml)
-[![macOS release](https://img.shields.io/github/v/release/saeid-h/ketab-ocr-apps?filter=macos-*&label=macos)](https://github.com/saeid-h/ketab-ocr-apps/releases?q=macos)
 [![macOS CI](https://github.com/saeid-h/ketab-ocr-apps/actions/workflows/macos.yml/badge.svg)](https://github.com/saeid-h/ketab-ocr-apps/actions/workflows/macos.yml)
-[![iOS release](https://img.shields.io/github/v/release/saeid-h/ketab-ocr-apps?filter=ios-*&label=ios)](https://github.com/saeid-h/ketab-ocr-apps/releases?q=ios)
 [![iOS CI](https://github.com/saeid-h/ketab-ocr-apps/actions/workflows/ios.yml/badge.svg)](https://github.com/saeid-h/ketab-ocr-apps/actions/workflows/ios.yml)
 [![Samples CI](https://github.com/saeid-h/ketab-ocr-apps/actions/workflows/samples.yml/badge.svg)](https://github.com/saeid-h/ketab-ocr-apps/actions/workflows/samples.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
@@ -31,17 +29,17 @@ iPhone app.
 
 | platform | status | download | manual |
 |---|---|---|---|
-| **Android** 9+ | ✅ 0.1: photos, screenshots and PDF pages; whole PDF books to searchable PDF, Word, EPUB, Markdown and text | [APK](https://github.com/saeid-h/ketab-ocr-apps/releases?q=android) | [English](docs/manuals/android/en.md) · [فارسی](docs/manuals/android/fa.md) |
-| **Windows** 10/11 | ✅ 0.1: images, screenshots and PDF pages; whole PDF books to searchable PDF, Word, EPUB, Markdown and text | [`.exe`](https://github.com/saeid-h/ketab-ocr-apps/releases?q=windows), nothing to install | [English](docs/manuals/windows/en.md) · [فارسی](docs/manuals/windows/fa.md) |
-| **Python** (Windows, macOS, Linux) | ✅ 0.1: images, screenshots and PDF pages; whole PDF books to searchable PDF, Word, EPUB, Markdown and HTML | [`ketab_gui.py`](https://github.com/saeid-h/ketab-ocr-apps/releases?q=python), run with `uv run` | [English](docs/manuals/python/en.md) · [فارسی](docs/manuals/python/fa.md) |
-| **macOS** 14+ (Apple silicon) | ✅ 0.1: images, screenshots and PDF pages; whole PDF books to searchable PDF, Word, EPUB, Markdown and text | [`.dmg`](https://github.com/saeid-h/ketab-ocr-apps/releases?q=macos) | [English](docs/manuals/macos/en.md) · [فارسی](docs/manuals/macos/fa.md) |
-| **iPhone / iPad** iOS 17+ | ✅ 0.1: photos, screenshots and PDF pages; whole PDF books to searchable PDF, Word, EPUB, Markdown and text | [`.ipa`](https://github.com/saeid-h/ketab-ocr-apps/releases?q=ios), sideloaded | [English](docs/manuals/ios/en.md) · [فارسی](docs/manuals/ios/fa.md) |
+| **Android** 9+ | ✅ 0.1: photos, screenshots and PDF pages; whole PDF books to searchable PDF, Word, EPUB, Markdown and text | [APK](https://github.com/saeid-h/ketab-ocr-apps/releases/latest) | [English](docs/manuals/android/en.md) · [فارسی](docs/manuals/android/fa.md) |
+| **Windows** 10/11 | ✅ 0.1: images, screenshots and PDF pages; whole PDF books to searchable PDF, Word, EPUB, Markdown and text | [`.exe`](https://github.com/saeid-h/ketab-ocr-apps/releases/latest), nothing to install | [English](docs/manuals/windows/en.md) · [فارسی](docs/manuals/windows/fa.md) |
+| **Python** (Windows, macOS, Linux) | ✅ 0.1: images, screenshots and PDF pages; whole PDF books to searchable PDF, Word, EPUB, Markdown and HTML | [`ketab_gui.py`](https://github.com/saeid-h/ketab-ocr-apps/releases/latest), run with `uv run` | [English](docs/manuals/python/en.md) · [فارسی](docs/manuals/python/fa.md) |
+| **macOS** 14+ (Apple silicon) | ✅ 0.1: images, screenshots and PDF pages; whole PDF books to searchable PDF, Word, EPUB, Markdown and text | [`.dmg`](https://github.com/saeid-h/ketab-ocr-apps/releases/latest) | [English](docs/manuals/macos/en.md) · [فارسی](docs/manuals/macos/fa.md) |
+| **iPhone / iPad** iOS 17+ | ✅ 0.1: photos, screenshots and PDF pages; whole PDF books to searchable PDF, Word, EPUB, Markdown and text | [`.ipa`](https://github.com/saeid-h/ketab-ocr-apps/releases/latest), sideloaded | [English](docs/manuals/ios/en.md) · [فارسی](docs/manuals/ios/fa.md) |
 
 Every app reads images and converts whole books; the [roadmap](ROADMAP.md) shows what comes next.
 
 ### Android
 
-Download `ketab-ocr-android-<version>-arm64-v8a.apk` from the [latest Android release](https://github.com/saeid-h/ketab-ocr-apps/releases?q=android)
+Download `ketab-ocr-android-<version>-arm64-v8a.apk` from the [latest release](https://github.com/saeid-h/ketab-ocr-apps/releases/latest)
 and open it on the phone (allow *install unknown apps* for your browser or file manager once).
 Then: **Choose image**, **Take photo** or **Open PDF** → drag over the text → **Read selection** → copy, share or save.
 You can also share an image or PDF to *Ketab OCR* from the gallery or any chat app. To convert a book, open the
@@ -55,7 +53,7 @@ You can also share an image or PDF to *Ketab OCR* from the gallery or any chat a
 
 ### Windows
 
-Download `KetabOCR-<version>-windows-x64.exe` from the [latest Windows release](https://github.com/saeid-h/ketab-ocr-apps/releases?q=windows)
+Download `KetabOCR-<version>-windows-x64.exe` from the [latest release](https://github.com/saeid-h/ketab-ocr-apps/releases/latest)
 and run it: it is one file, nothing to install (Windows 10 or 11, 64-bit). The app isn't code-signed, so the first time
 Windows may show *Windows protected your PC*: click **More info → Run anyway**. Then open an image or PDF, paste a
 screenshot (Ctrl+V) or drop a file, drag over the text and click **Read selection**, or **Read page**. The **Books**
@@ -71,7 +69,7 @@ Install [uv](https://docs.astral.sh/uv/getting-started/installation/) once, then
 release (it brings its own Python and packages; the first start takes a minute or two):
 
 ```bash
-uv run https://github.com/saeid-h/ketab-ocr-apps/releases/download/python-v0.1.0/ketab_gui.py
+uv run https://github.com/saeid-h/ketab-ocr-apps/releases/latest/download/ketab_gui.py
 ```
 
 It runs the `ketab-ocr` package itself, so it reads exactly as the reference does. The reader (28 MB) is downloaded
@@ -79,7 +77,7 @@ on first use and the book models (195 MB) when you ask.
 
 ### macOS
 
-Download `KetabOCR-<version>-macos-arm64.dmg` from the [latest macOS release](https://github.com/saeid-h/ketab-ocr-apps/releases?q=macos),
+Download `KetabOCR-<version>-macos-arm64.dmg` from the [latest release](https://github.com/saeid-h/ketab-ocr-apps/releases/latest),
 open it and drag **Ketab OCR** to Applications (a Mac with Apple silicon, macOS 14 or newer). The app isn't notarized
 by Apple: the first time, allow it in **System Settings → Privacy & Security → Open Anyway**
 ([how](docs/manuals/macos/en.md#1-install-and-start)). Then open an image or PDF, paste a screenshot (⌘V) or drop a
@@ -93,7 +91,7 @@ after a one-time download of the book models (195 MB).
 ### iPhone and iPad
 
 The app isn't on the App Store: download `KetabOCR-<version>-ios.ipa` from the
-[latest iOS release](https://github.com/saeid-h/ketab-ocr-apps/releases?q=ios) and install it from a Windows PC or a Mac
+[latest release](https://github.com/saeid-h/ketab-ocr-apps/releases/latest) and install it from a Windows PC or a Mac
 with [Sideloadly](https://sideloadly.io) or [AltStore](https://altstore.io), signed with your own Apple ID (iOS 17 or
 newer; with a free Apple ID it has to be refreshed every 7 days). The [manual](docs/manuals/ios/en.md#1-install) has
 the steps. Then take a photo of a page, choose a picture or a PDF, or paste a screenshot, drag over the text and tap

@@ -30,8 +30,8 @@ Python package. See [credits](../../credits.md).
 
 The app is not in Google Play yet. Install it from GitHub:
 
-1. On your phone, open the [releases page](https://github.com/saeid-h/ketab-ocr-apps/releases) and find the newest
-   **Android** release (its tag starts with `android-v`).
+1. On your phone, open the [latest release](https://github.com/saeid-h/ketab-ocr-apps/releases/latest) (one release carries every app; its tag starts with
+   `release-`).
 2. Download the APK that matches your phone:
 
    | File | Phones |

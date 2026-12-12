@@ -37,12 +37,11 @@ right Python and the packages the app needs, without touching the rest of your c
 2. **Start the app** straight from its release:
 
    ```bash
-   uv run https://github.com/saeid-h/ketab-ocr-apps/releases/download/python-v0.1.0/ketab_gui.py
+   uv run https://github.com/saeid-h/ketab-ocr-apps/releases/latest/download/ketab_gui.py
    ```
 
-   (for a newer version, change `0.1.0` in the link). Or download `ketab_gui.py` from the newest **Python** release on the
-   [releases page](https://github.com/saeid-h/ketab-ocr-apps/releases) (its tag starts with `python-v`), and in the
-   folder where you saved it run `uv run ketab_gui.py`.
+   (the link always gives the newest version). Or download `ketab_gui.py` from the
+   [latest release](https://github.com/saeid-h/ketab-ocr-apps/releases/latest), and in the folder where you saved it run `uv run ketab_gui.py`.
 
 The first start takes a minute or two: uv downloads Python, Qt and the reader's packages (a few hundred MB, kept for
 next time). Later starts take a few seconds.

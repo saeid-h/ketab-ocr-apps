@@ -32,8 +32,8 @@ phone. A free Apple ID works.
 
 **What you need:** a Windows PC or a Mac, the phone's USB cable, and an Apple ID.
 
-1. Download `KetabOCR-<version>-ios.ipa` from the newest **iOS** release on the
-   [releases page](https://github.com/saeid-h/ketab-ocr-apps/releases?q=ios) (its tag starts with `ios-v`).
+1. Download `KetabOCR-<version>-ios.ipa` from the
+   [latest release](https://github.com/saeid-h/ketab-ocr-apps/releases/latest) (one release carries every app; its tag starts with `release-`).
 2. Install it with one of these (both are free; follow their own instructions for the first setup):
    - **[Sideloadly](https://sideloadly.io)** (Windows, Mac): connect the phone with the cable, drag the `.ipa` into
      Sideloadly, enter your Apple ID and click **Start**.

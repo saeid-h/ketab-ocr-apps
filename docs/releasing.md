@@ -1,46 +1,59 @@
 # Releasing
 
-## Versions and tags
+## One release for every app
 
-Every app has its own [semantic version](https://semver.org/) and tag prefix; a tag starts that app's release
-workflow, which builds the files and attaches them to a GitHub Release.
+Each app keeps its own [semantic version](https://semver.org/), but they are released together: one tag
+`release-YYYY.MM.DD` publishes **every** app's files in one GitHub Release, also those of apps that did not change
+([ADR 0010](decisions/0010-one-release-for-all-apps.md)). The 0.1 releases (`android-v0.1.0`, `windows-v0.1.1`, …)
+stay published; old apps keep downloading the book models from them.
 
-| app | tag | release files | workflow |
+| app | version in | release files | builder |
 |---|---|---|---|
-| Android | `android-v0.1.0` | `ketab-ocr-android-<v>-arm64-v8a.apk`, `-armeabi-v7a.apk`, `-x86_64.apk`, `SHA256SUMS.txt`, the manuals | `.github/workflows/android-release.yml` |
-| Windows | `windows-v0.1.0` | `KetabOCR-<v>-windows-x64.exe` (one file, nothing to install), `SHA256SUMS.txt`, the manuals | `.github/workflows/windows-release.yml` |
-| Python | `python-v0.1.0` | `ketab_gui.py`, `SHA256SUMS.txt`, the manuals | `.github/workflows/python-release.yml` |
-| macOS | `macos-v0.1.0` | `KetabOCR-<v>-macos-arm64.dmg`, `SHA256SUMS.txt`, the manuals | `.github/workflows/macos-release.yml` |
-| iOS | `ios-v0.1.0` | `KetabOCR-<v>-ios.ipa` (unsigned, for sideloading), `SHA256SUMS.txt`, the manuals | `.github/workflows/ios-release.yml` |
+| Android | `appVersion` (and `versionCode` +1) in `apps/android/app/build.gradle.kts` | `ketab-ocr-android-<v>-arm64-v8a.apk`, `-armeabi-v7a.apk`, `-x86_64.apk`, manual zip | `android-release.yml` |
+| Windows | `<Version>` in `apps/windows/src/Ketab.App/Ketab.App.csproj` | `KetabOCR-<v>-windows-x64.exe` (one file, nothing to install), manual zip | `windows-release.yml` |
+| Python | `APP_VERSION` in `apps/python/ketab_gui.py` | `ketab_gui.py`, manual zip | `python-release.yml` |
+| macOS | `apps/macos/VERSION` | `KetabOCR-<v>-macos-arm64.dmg`, manual zip | `macos-release.yml` |
+| iOS | `apps/ios/VERSION` | `KetabOCR-<v>-ios.ipa` (unsigned, for sideloading), manual zip | `ios-release.yml` |
 
-Release notes name the ketab-ocr release and model revision used and thank Ketab OCR's author.
+`.github/workflows/release.yml` runs on the tag. It calls the five builders (reusable workflows: they run the app's
+tests, build its files and hand them over as an artifact; they publish nothing themselves), then builds the book model
+pack `ketab-book-models-<revision>.zip`, writes `SHA256SUMS.txt` over every file and publishes the release.
+`scripts/release_notes.py` writes the notes: a table of the apps with their versions (an app whose version did not
+change since the previous `release-*` tag is marked *unchanged*), the ketab-ocr release and model revision used, the
+thanks to Ketab OCR's author, and each changed app's CHANGELOG section.
 
-## Android release, step by step
+### Where the apps get the book models
 
-1. On `main`, with CI green: set `versionCode` (+1) and `versionName` in `apps/android/app/build.gradle.kts`; move the
-   `CHANGELOG.md` entry from *unreleased* to the date.
-2. Update the manual's screenshots if the UI changed (see below).
-3. Commit (`chore(android): release 0.1.0`), then tag and push:
+Release builds get their tag at build time (Android `-PreleaseTag`, Windows `-p:ReleaseTag`, macOS and iOS
+`KETAB_RELEASE_TAG` into Info.plist) and download `ketab-book-models-<revision>.zip` from that release. Other builds
+(CI, local) use `releases/latest`. When the file is not there (another model revision), the apps download the models
+from Hugging Face at the pinned revision instead.
+
+### Step by step
+
+1. On `main`, with every CI green: set each changed app's version (above); in `CHANGELOG.md` turn each app's
+   `### Unreleased` into `### [<version>] – <date>`.
+2. Update the manuals' screenshots if a UI changed (see below).
+3. Test the apps from the CI artifacts (Windows `.exe`, Android APK, …) on real devices.
+4. Dry run (optional): push a tag `release-test-<n>`. The workflow builds everything and makes a **draft** release
+   (unreleased CHANGELOG sections allowed). Check the files and notes, then delete the draft and the tag:
+   `gh release delete release-test-<n> --cleanup-tag`.
+5. Commit (`chore: release 2026.12.20`), then tag and push:
    ```bash
-   git tag android-v0.1.0 && git push origin android-v0.1.0
+   git tag release-2026.12.20 && git push origin release-2026.12.20
    ```
-4. The workflow fetches the models, runs the unit tests, builds the signed release APKs and publishes the release.
-   Check the release page, install the arm64 APK on a phone, read a sample.
+6. Check the release page: every file there, `sha256sum -c SHA256SUMS.txt`, install the Android APK on a phone and
+   read a sample, convert a book in one app (the book models come from the new release).
 
-### Windows release
+Notes per app:
 
-1. Set `<Version>` in `apps/windows/src/Ketab.App/Ketab.App.csproj` and write the `## Windows` section of the
-   CHANGELOG.
-2. Test the `KetabOCR.exe` from the Windows CI run (its artifact) on a Windows PC: read an image, a PDF page, convert
-   a book.
-3. Tag `windows-v<version>` on `main` and push the tag. The workflow runs the tests on Windows, builds the `.exe` and
-   publishes the release. The `.exe` is not code-signed: Windows SmartScreen asks once (More info → Run anyway); the
-   manuals say so.
+- **Android** releases are signed with the release key (below); without the secrets the builder fails.
+- **Windows**: the `.exe` is not code-signed. SmartScreen asks once (More info → Run anyway); the manuals say so.
+- **macOS**: the app is signed ad hoc only (not notarized): users allow it once in System Settings.
+- **iOS**: the `.ipa` is unsigned; users sign it with their own Apple ID when they install it (Sideloadly, AltStore).
+- **Python**: check it with `uv run https://github.com/saeid-h/ketab-ocr-apps/releases/download/<tag>/ketab_gui.py`.
 
-The app downloads the book models from the pack attached to the Android release of the same model revision
-(`ModelPack.ReleaseTag` in `apps/windows/src/Ketab.App/ModelPack.cs`), or from Hugging Face.
-
-### Signing
+## Android signing
 
 Android only installs updates signed with the same key, so the release key must never change or leak:
 
@@ -57,33 +70,6 @@ keytool -genkeypair -v -keystore ketab-release.jks -alias ketab -keyalg RSA -key
 base64 -i ketab-release.jks | gh secret set ANDROID_KEYSTORE_BASE64
 gh secret set ANDROID_KEYSTORE_PASSWORD; gh secret set ANDROID_KEY_ALIAS; gh secret set ANDROID_KEY_PASSWORD
 ```
-
-## Python release, step by step
-
-1. On `main`, with Python CI green: set `APP_VERSION` in `apps/python/ketab_gui.py`; move the `CHANGELOG.md` entry
-   under `## Python` from *unreleased* to the date.
-2. Update the manual's screenshots if the UI changed (see below).
-3. Commit (`chore(python): release 0.1.0`), then tag and push: `git tag python-v0.1.0 && git push origin python-v0.1.0`.
-4. The workflow checks that the tag matches `APP_VERSION`, runs the tests and publishes `ketab_gui.py` with the
-   checksums and the manuals. Check it with `uv run https://github.com/saeid-h/ketab-ocr-apps/releases/download/python-v0.1.0/ketab_gui.py`.
-
-## macOS release, step by step
-
-1. On `main`, with macOS CI green: set the version in `apps/macos/VERSION`; move the `CHANGELOG.md` entry under
-   `## macOS` from *unreleased* to the date.
-2. Update the manual's screenshots if the UI changed (see below).
-3. Commit (`chore(macos): release 0.1.0`), then tag and push: `git tag macos-v0.1.0 && git push origin macos-v0.1.0`.
-4. The workflow checks that the tag matches `VERSION`, runs the tests, builds the app and publishes the `.dmg` with the
-   checksums and the manuals. The app is signed ad hoc only (not notarized): users allow it once in System Settings.
-
-## iOS release, step by step
-
-1. On `main`, with iOS CI green: set the version in `apps/ios/VERSION`; move the `CHANGELOG.md` entry under `## iOS`
-   from *unreleased* to the date.
-2. Update the manual's screenshots if the UI changed (see below).
-3. Commit (`chore(ios): release 0.1.0`), then tag and push: `git tag ios-v0.1.0 && git push origin ios-v0.1.0`.
-4. The workflow checks that the tag matches `VERSION`, builds the unsigned `.ipa` and publishes it with the checksums
-   and the manuals. Users sign it with their own Apple ID when they install it (Sideloadly, AltStore).
 
 ## Manual screenshots
 

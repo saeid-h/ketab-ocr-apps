@@ -1,6 +1,7 @@
 # Changelog
 
-Each app has its own versions and tags (`android-v0.1.0`, `windows-v…`, `python-v…`, `macos-v…`, `ios-v…`).
+Each app has its own versions. Since 0.2 they are released together: one tag `release-YYYY.MM.DD` carries every app
+(the 0.1 releases had a tag per app: `android-v0.1.0`, `windows-v…`, `python-v…`, `macos-v…`, `ios-v…`).
 The format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## Android
@@ -165,6 +166,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/).
 - English and Farsi interface (right to left), Help and about with credits to Ketab OCR.
 
 ## Repository
+
+### Unreleased
+
+- One release for every app (`release-YYYY.MM.DD`), with the book model pack and one checksum file
+  ([ADR 0010](docs/decisions/0010-one-release-for-all-apps.md)); the apps download the pack from the release they came from.
 
 ### 2026-12-09
 

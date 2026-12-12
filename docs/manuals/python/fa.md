@@ -41,14 +41,13 @@ Word، EPUB، مارک‌داون و HTML تبدیل می‌کند. همهٔ ک�
 <div dir="ltr">
 
 ```bash
-uv run https://github.com/saeid-h/ketab-ocr-apps/releases/download/python-v0.1.0/ketab_gui.py
+uv run https://github.com/saeid-h/ketab-ocr-apps/releases/latest/download/ketab_gui.py
 ```
 
 </div>
 
-   (برای نسخه‌های بعدی، `0.1.0` را در پیوند عوض کنید.) یا `ketab_gui.py` را از تازه‌ترین انتشارِ **Python** در
-   [صفحهٔ انتشارها](https://github.com/saeid-h/ketab-ocr-apps/releases) بارگیری کنید (برچسبش با `python-v` شروع
-   می‌شود) و در همان پوشه <span dir="ltr">`uv run ketab_gui.py`</span> را اجرا کنید.
+   (این پیوند همیشه تازه‌ترین نسخه را می‌دهد.) یا `ketab_gui.py` را از [تازه‌ترین انتشار](https://github.com/saeid-h/ketab-ocr-apps/releases/latest) بارگیری
+   کنید و در همان پوشه <span dir="ltr">`uv run ketab_gui.py`</span> را اجرا کنید.
 
 اجرای اول یکی دو دقیقه طول می‌کشد: uv پایتون، Qt و بسته‌های خواننده را بارگیری می‌کند (چند صد مگابایت، که برای دفعه‌های
 بعد نگه داشته می‌شود). اجراهای بعدی چند ثانیه‌اند.
@@ -66,7 +65,7 @@ uv run https://github.com/saeid-h/ketab-ocr-apps/releases/download/python-v0.1.0
 - **خواندن:** تصویر یا PDF باز کنید، اسکرین‌شات بچسبانید یا فایلی را رها کنید، سپس همه‌اش یا بخشی را که انتخاب می‌کنید
   بخوانید.
 - **کتاب‌ها:** کلِ یک کتابِ PDF را با عنوان‌ها، شعرها، پانویس‌ها، جدول‌ها و تصویرهایش تبدیل کنید.
-- **راهنما و درباره:** راهنمای کوتاه، قدردانی، حریم خصوصی، نسخه‌ها و پروانه‌ها.
+- **راهنما و درباره:** راهنمای کوتاه، قدردانی، حریم خصوصی، نسخه‌ها و لیسانس‌ها.
 
 دکمهٔ گوشهٔ بالا میان **فارسی** و **English** جابه‌جا می‌کند.
 
@@ -177,9 +176,9 @@ uv run https://github.com/saeid-h/ketab-ocr-apps/releases/download/python-v0.1.0
 <img src="images/fa/11-help.png" width="640" alt="راهنما و درباره">
 
 زبانهٔ **راهنما و درباره** راهنما و نکته‌های کوتاه، پیوندِ همین راهنما، قدردانی از «کتاب OCR»، یادداشتِ حریم خصوصی،
-نسخه‌های برنامه، ketab-ocr، مدل‌ها، پایتون و Qt، و پروانه‌های متن‌باز را دارد. اگر برنامه روزی خودبه‌خود بسته شده باشد، بخشِ **اگر برنامه ناگهان بسته شد** در آن گزارشِ خطایی برای کپی دارد ([پرسش‌های رایج](#۱۱-پرسشهای-رایج-و-رفع-اشکال)).
+نسخه‌های برنامه، ketab-ocr، مدل‌ها، پایتون و Qt، و لیسانس‌های متن‌باز را دارد. اگر برنامه روزی خودبه‌خود بسته شده باشد، بخشِ **اگر برنامه ناگهان بسته شد** در آن گزارشِ خطایی برای کپی دارد ([پرسش‌های رایج](#۱۱-پرسشهای-رایج-و-رفع-اشکال)).
 
-<img src="images/fa/12-about.png" width="640" alt="قدردانی، حریم خصوصی و پروانه‌ها">
+<img src="images/fa/12-about.png" width="640" alt="قدردانی، حریم خصوصی و لیسانس‌ها">
 
 دکمهٔ **فارسی / English** در بالا زبان را عوض می‌کند و برنامه آن را به یاد می‌سپارد.
 
@@ -253,15 +252,15 @@ uv run https://github.com/saeid-h/ketab-ocr-apps/releases/download/python-v0.1.0
 
 **برنامه خودبه‌خود بسته شد.** دوباره اجرایش کنید و زبانهٔ **راهنما و درباره** را باز کنید: زیرِ **اگر برنامه ناگهان بسته شد**، **کپیِ گزارشِ خطا** را بزنید و آن را در یک [issueِ تازه](https://github.com/saeid-h/ketab-ocr-apps/issues/new/choose) بچسبانید، همراه با این‌که چه می‌کردید (مثلاً صفحهٔ چندمِ کتابی چندصفحه‌ای). متن‌ها و تصویرهایی که خوانده‌اید در گزارش نیست. گزارش در فایلِ `crash.log` در پوشهٔ داده‌های برنامه هم هست (در ویندوز ‎`%LOCALAPPDATA%\KetabOCR`، در مک ‎`~/Library/Application Support/KetabOCR` و در لینوکس ‎`~/.local/share/KetabOCR`).
 
-## قدردانی و پروانه
+## قدردانی و لیسانس
 
-مدل‌ها و کدِ «کتاب OCR» ساختهٔ نیما اکبرزاده ([@iw4p](https://github.com/iw4p)) با پروانهٔ Apache-2.0 است:
+مدل‌ها و کدِ «کتاب OCR» ساختهٔ نیما اکبرزاده ([@iw4p](https://github.com/iw4p)) با لیسانسِ Apache-2.0 است:
 [پروژه](https://github.com/iw4p/ketab-ocr) · [مدل‌ها](https://huggingface.co/iw4p/ketab-ocr) ·
 [بسته](https://pypi.org/project/ketab-ocr/) ·
 [مقاله](https://iw4p.medium.com/i-solved-persian-ocr-heres-the-proof-76aa1c1841b7). از او برای ساختن و به اشتراک
 گذاشتنشان سپاسگزاریم.
 
-این برنامه پروانهٔ MIT دارد: [github.com/saeid-h/ketab-ocr-apps](https://github.com/saeid-h/ketab-ocr-apps). پروانه‌های
+این برنامه لیسانسِ MIT دارد: [github.com/saeid-h/ketab-ocr-apps](https://github.com/saeid-h/ketab-ocr-apps). لیسانس‌های
 دیگران در صفحهٔ «درباره» و در [NOTICE](../../../NOTICE) آمده‌اند.
 
 </div>

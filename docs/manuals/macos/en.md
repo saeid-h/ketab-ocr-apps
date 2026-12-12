@@ -26,8 +26,8 @@ The text reader and the book pipeline are [Ketab OCR](https://github.com/iw4p/ke
 
 ## 1. Install and start
 
-1. Download `KetabOCR-<version>-macos-arm64.dmg` from the newest **macOS** release on the
-   [releases page](https://github.com/saeid-h/ketab-ocr-apps/releases?q=macos) (its tag starts with `macos-v`).
+1. Download `KetabOCR-<version>-macos-arm64.dmg` from the
+   [latest release](https://github.com/saeid-h/ketab-ocr-apps/releases/latest) (one release carries every app; its tag starts with `release-`).
 2. Open the `.dmg` and drag **Ketab OCR** onto **Applications**.
 3. Open **Ketab OCR** from Applications or Launchpad.
 
