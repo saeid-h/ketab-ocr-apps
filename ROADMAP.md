@@ -14,7 +14,7 @@ Each phase is a GitHub milestone; its parts are issues.
 | 3 | Python | one-file PySide6 app run with `uv run`, on top of the `ketab-ocr` package; all modes | ✅ `python-v0.1.0` |
 | 4 | macOS | SwiftUI app with a Swift port on ONNX Runtime and PDFium ([ADR 0008](docs/decisions/0008-macos-swift-port-onnx.md)): image, page and book mode; `.dmg` release | ✅ `macos-v0.1.0` |
 | 5 | iOS | SwiftUI app for iPhone and iPad on the macOS app's `KetabCore` sources ([ADR 0009](docs/decisions/0009-ios-sideloaded-ipa.md)): image, page and book mode; unsigned `.ipa` for sideloading | ✅ `ios-v0.1.0` |
-| 6 | all | 0.2 for every app in one release ([ADR 0010](docs/decisions/0010-one-release-for-all-apps.md)): Ketab OCR 1.8.0 and reader `v10`, verse order in books, crash reports, model updates ([ADR 0011](docs/decisions/0011-model-updates.md)), the Windows crash fix | ⏳ ready on `release/0.2`; waiting for issue #7 and the model-repo contract |
+| 6 | all | 0.2 for every app in one release ([ADR 0010](docs/decisions/0010-one-release-for-all-apps.md)): Ketab OCR 1.8.0 and reader `v10`, verse order in books, crash reports, model updates ([ADR 0011](docs/decisions/0011-model-updates.md)), the Windows crash fix | ✅ `release-2026.12.13` |
 
 ## Open questions for later phases
 
