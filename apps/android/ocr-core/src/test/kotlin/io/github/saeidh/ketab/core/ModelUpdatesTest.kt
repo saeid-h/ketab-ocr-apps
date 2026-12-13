@@ -31,6 +31,7 @@ class ModelUpdatesTest {
   private var corrupt = false
   private var cer = 0.0
   private val downloads = mutableListOf<String>()
+  private val served = mutableMapOf<String, ByteArray>()  // stand-ins for model files CI does not fetch
   private val testedReaders = mutableListOf<String>()
 
   @After
@@ -73,7 +74,12 @@ class ModelUpdatesTest {
         val after = url.substringAfter("/resolve/")
         val name = after.substring(41)
         downloads += "$name@${after.take(40)}"
-        if (corrupt) target.writeBytes(ByteArray(model(name).length().toInt())) else model(name).copyTo(target, overwrite = true)
+        val stand = served[name]
+        when {
+          stand != null -> target.writeBytes(stand)
+          corrupt -> target.writeBytes(ByteArray(model(name).length().toInt()))
+          else -> model(name).copyTo(target, overwrite = true)
+        }
         progress(target.length())
       }
     }
@@ -185,6 +191,9 @@ class ModelUpdatesTest {
 
   @Test
   fun bookModelsInstalledAfterAnUpdateGetItsChangedFiles() {
+    val english = "a stand-in for book/english.onnx".toByteArray()  // Android CI fetches only the bundled models
+    served["book/english.onnx"] = english
+    list.getJSONObject("files").put("book/english.onnx", JSONObject().put("size", english.size).put("sha256", ModelUpdates.sha256(english)))
     val u = updates("book/english.onnx")
     val offer = offer(u, book = false)
     assertFalse("book/english.onnx" in offer.download)  // no book models yet: nothing of theirs to download
