@@ -1,6 +1,6 @@
 # Ketab OCR desktop (Python): user manual
 
-[فارسی](fa.md) · Version 0.1 · Windows, macOS and Linux
+[فارسی](fa.md) · Version 0.2 · Windows, macOS and Linux
 
 Ketab OCR reads printed Persian text from images, scans, screenshots and PDFs, and converts whole PDF books into a
 searchable PDF, a Word document, an EPUB, Markdown and HTML. Everything runs on your computer: your images, books and

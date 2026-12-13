@@ -1,10 +1,10 @@
 # Ketab OCR for Windows: user manual
 
-[فارسی](fa.md) · Version 0.1 · Windows 10 or 11, 64-bit
+[فارسی](fa.md) · Version 0.2 · Windows 10 or 11, 64-bit
 
 Ketab OCR reads printed Persian text from images, scans, screenshots and PDFs, and converts whole PDF books into a
 searchable PDF, a Word document, an EPUB or text. Everything runs on your computer: your images, books and text are
-never uploaded. The internet is used for one thing only, downloading the book models, and only when you ask.
+never uploaded. The internet is used only to download the book models and model updates, and only when you ask.
 
 <p align="center"><img src="images/en/demo.gif" width="720" alt="Demo: a page of the test book opened, a paragraph selected and read, then the whole page"></p>
 

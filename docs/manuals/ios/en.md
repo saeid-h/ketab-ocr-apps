@@ -1,6 +1,6 @@
 # Ketab OCR for iPhone and iPad: user manual
 
-[فارسی](fa.md) · Version 0.1 · iPhone and iPad with iOS / iPadOS 17 or newer
+[فارسی](fa.md) · Version 0.2 · iPhone and iPad with iOS / iPadOS 17 or newer
 
 Ketab OCR reads printed Persian text from photos, scans, screenshots and PDFs, and converts whole PDF books into a
 searchable PDF, a Word document, an EPUB, Markdown and plain text. Everything runs on your iPhone or iPad: your

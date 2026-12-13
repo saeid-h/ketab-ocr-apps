@@ -1,6 +1,6 @@
 # Ketab OCR for macOS: user manual
 
-[فارسی](fa.md) · Version 0.1 · Macs with Apple silicon (M1 or newer), macOS 14 Sonoma or newer
+[فارسی](fa.md) · Version 0.2 · Macs with Apple silicon (M1 or newer), macOS 14 Sonoma or newer
 
 Ketab OCR reads printed Persian text from images, scans, screenshots and PDFs, and converts whole PDF books into a
 searchable PDF, a Word document, an EPUB, Markdown and plain text. Everything runs on your Mac: your images, books and

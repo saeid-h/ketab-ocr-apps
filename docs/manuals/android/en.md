@@ -1,6 +1,6 @@
 # Ketab OCR for Android: user manual
 
-[فارسی](fa.md) · Version 0.1 · Android 9 or newer
+[فارسی](fa.md) · Version 0.2 · Android 9 or newer
 
 Ketab OCR reads printed Persian text from photos, scans, screenshots and PDFs, and converts whole PDF books into a
 searchable PDF, a Word document, an EPUB or text. Everything runs on your phone: your images, books and text are never

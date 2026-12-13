@@ -22,8 +22,11 @@ iPhone app.
 <p align="center"><img src="docs/manuals/windows/images/en/demo.gif" width="720" alt="Ketab OCR on Windows: a page of the test book opened, a paragraph selected and read, then the whole page"></p>
 
 - **On the device:** the 5.6 M-parameter Ketab OCR reader runs on the phone or laptop CPU. Images, books and text
-  never leave it; the Android app uses the internet only to download the book models, when you ask.
+  never leave it; the apps use the internet only to download the book models and model updates, when you ask (the
+  Python app also downloads the reader the first time you read).
 - **As printed:** half-spaces, vowel marks, digits and English words inside Persian come out as the page prints them.
+- **New models without a new app:** Help → *Check for model updates* moves to a newer Ketab OCR model, after
+  checking its files and testing it on sample lines; *Use the built-in model* goes back.
 - **The same everywhere:** every app is tested step by step against the Python reference on the same
   [samples](samples/MANIFEST.md), so a photo reads the same on every platform.
 
@@ -31,11 +34,11 @@ iPhone app.
 
 | platform | status | download | manual |
 |---|---|---|---|
-| **Android** 9+ | ✅ 0.1: photos, screenshots and PDF pages; whole PDF books to searchable PDF, Word, EPUB, Markdown and text | [APK](https://github.com/saeid-h/ketab-ocr-apps/releases/latest) | [English](docs/manuals/android/en.md) · [فارسی](docs/manuals/android/fa.md) |
-| **Windows** 10/11 | ✅ 0.1: images, screenshots and PDF pages; whole PDF books to searchable PDF, Word, EPUB, Markdown and text | [`.exe`](https://github.com/saeid-h/ketab-ocr-apps/releases/latest), nothing to install | [English](docs/manuals/windows/en.md) · [فارسی](docs/manuals/windows/fa.md) |
-| **Python** (Windows, macOS, Linux) | ✅ 0.1: images, screenshots and PDF pages; whole PDF books to searchable PDF, Word, EPUB, Markdown and HTML | [`ketab_gui.py`](https://github.com/saeid-h/ketab-ocr-apps/releases/latest), run with `uv run` | [English](docs/manuals/python/en.md) · [فارسی](docs/manuals/python/fa.md) |
-| **macOS** 14+ (Apple silicon) | ✅ 0.1: images, screenshots and PDF pages; whole PDF books to searchable PDF, Word, EPUB, Markdown and text | [`.dmg`](https://github.com/saeid-h/ketab-ocr-apps/releases/latest) | [English](docs/manuals/macos/en.md) · [فارسی](docs/manuals/macos/fa.md) |
-| **iPhone / iPad** iOS 17+ | ✅ 0.1: photos, screenshots and PDF pages; whole PDF books to searchable PDF, Word, EPUB, Markdown and text | [`.ipa`](https://github.com/saeid-h/ketab-ocr-apps/releases/latest), sideloaded | [English](docs/manuals/ios/en.md) · [فارسی](docs/manuals/ios/fa.md) |
+| **Android** 9+ | ✅ 0.2: photos, screenshots and PDF pages; whole PDF books to searchable PDF, Word, EPUB, Markdown and text | [APK](https://github.com/saeid-h/ketab-ocr-apps/releases/latest) | [English](docs/manuals/android/en.md) · [فارسی](docs/manuals/android/fa.md) |
+| **Windows** 10/11 | ✅ 0.2: images, screenshots and PDF pages; whole PDF books to searchable PDF, Word, EPUB, Markdown and text | [`.exe`](https://github.com/saeid-h/ketab-ocr-apps/releases/latest), nothing to install | [English](docs/manuals/windows/en.md) · [فارسی](docs/manuals/windows/fa.md) |
+| **Python** (Windows, macOS, Linux) | ✅ 0.2: images, screenshots and PDF pages; whole PDF books to searchable PDF, Word, EPUB, Markdown and HTML | [`ketab_gui.py`](https://github.com/saeid-h/ketab-ocr-apps/releases/latest), run with `uv run` | [English](docs/manuals/python/en.md) · [فارسی](docs/manuals/python/fa.md) |
+| **macOS** 14+ (Apple silicon) | ✅ 0.2: images, screenshots and PDF pages; whole PDF books to searchable PDF, Word, EPUB, Markdown and text | [`.dmg`](https://github.com/saeid-h/ketab-ocr-apps/releases/latest) | [English](docs/manuals/macos/en.md) · [فارسی](docs/manuals/macos/fa.md) |
+| **iPhone / iPad** iOS 17+ | ✅ 0.2: photos, screenshots and PDF pages; whole PDF books to searchable PDF, Word, EPUB, Markdown and text | [`.ipa`](https://github.com/saeid-h/ketab-ocr-apps/releases/latest), sideloaded | [English](docs/manuals/ios/en.md) · [فارسی](docs/manuals/ios/fa.md) |
 
 Every app reads images and converts whole books; the [roadmap](ROADMAP.md) shows what comes next.
 
