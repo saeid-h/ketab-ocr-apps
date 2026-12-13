@@ -19,8 +19,6 @@ namespace Ketab.App;
 /// and saved.</summary>
 public sealed class ReadView : Grid
 {
-  private static readonly Lazy<KetabOcr> Reader = new(() =>
-    new KetabOcr(Storage.Bundled("models/v9.onnx"), Storage.Bundled("book/lines.onnx")));
   private static readonly SemaphoreSlim ReaderLock = new(1, 1);
 
   private readonly PageView _page = new();
@@ -234,8 +232,9 @@ public sealed class ReadView : Grid
     if (_gray == null || _busy) return;
     _busy = true;
     if (area == null) _page.ClearSelection();
-    _status.Text = Reader.IsValueCreated ? S.T("reading") : S.T("loading_model");
+    _status.Text = Models.ReaderLoaded ? S.T("reading") : S.T("loading_model");
     Update();
+    CrashLog.Note(Models.ReaderLoaded ? "reading an image" : "loading the reader model, then reading an image");
     var gray = _gray;
     var timer = Stopwatch.StartNew();
     try
@@ -245,7 +244,7 @@ public sealed class ReadView : Grid
         await ReaderLock.WaitAsync();
         try
         {
-          var ocr = Reader.Value;
+          var ocr = Models.Reader();
           Dispatcher.UIThread.Post(() => _status.Text = S.T("reading"));
           if (area is not { } a) return ocr.ReadPage(gray).Select(l => Box(l, 0, 0)).ToList();
           var x = (int)Math.Floor(a.X);
@@ -271,9 +270,11 @@ public sealed class ReadView : Grid
     catch (Exception e)
     {
       _status.Text = e.Message;
+      CrashLog.Record("Reading failed", e.ToString());
     }
     finally
     {
+      CrashLog.Note("idle");
       _busy = false;
       Update();
     }

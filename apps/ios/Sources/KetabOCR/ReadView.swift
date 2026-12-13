@@ -129,6 +129,7 @@ struct LineBox: Sendable {
         if !selected { selection = nil }
         busy = true
         status = Reader.shared.isLoaded ? "reading" : "loading_model"
+        CrashLog.note(Reader.shared.isLoaded ? "reading an image" : "loading the reader model, then reading an image")
         let started = Date()
         let shown = shown
         Task.detached {
@@ -153,6 +154,8 @@ struct LineBox: Sendable {
 
     private func finish(_ result: Result<[LineBox], Error>, _ shown: Int, _ seconds: Double) {
         busy = false
+        CrashLog.note("idle")
+        if case .failure(let error) = result { CrashLog.record("Reading failed", String(describing: error)) }
         guard shown == self.shown else { return }  // another image was opened meanwhile
         switch result {
         case .success(let found):

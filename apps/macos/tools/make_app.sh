@@ -24,7 +24,7 @@ done
 install_name_tool -id @rpath/libpdfium.dylib "$C/Frameworks/libpdfium.dylib"
 
 # the reader and the line finder; the book models are downloaded in the app
-cp "$ROOT/models/.cache/models/v9.onnx" "$C/Resources/models/models/"
+cp "$ROOT/models/.cache/models/v10.onnx" "$C/Resources/models/models/"
 cp "$ROOT/models/.cache/book/lines.onnx" "$C/Resources/models/book/"
 cp "$ROOT/models/models.lock.json" "$C/Resources/"
 cp "$ROOT/LICENSE" "$ROOT/NOTICE" "$C/Resources/licenses/"
@@ -61,6 +61,7 @@ cat > "$C/Info.plist" <<PLIST
   <key>LSMinimumSystemVersion</key><string>14.0</string>
   <key>LSApplicationCategoryType</key><string>public.app-category.productivity</string>
   <key>NSHighResolutionCapable</key><true/>
+  <key>KetabReleaseTag</key><string>${KETAB_RELEASE_TAG:-}</string>
   <key>NSHumanReadableCopyright</key><string>MIT licence. Built on Ketab OCR by Nima Akbarzadeh (Apache-2.0).</string>
 </dict>
 </plist>

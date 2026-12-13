@@ -1,10 +1,12 @@
 # Ketab OCR for iPhone and iPad: user manual
 
-[فارسی](fa.md) · Version 0.1 · iPhone and iPad with iOS / iPadOS 17 or newer
+[فارسی](fa.md) · Version 0.2 · iPhone and iPad with iOS / iPadOS 17 or newer
 
 Ketab OCR reads printed Persian text from photos, scans, screenshots and PDFs, and converts whole PDF books into a
 searchable PDF, a Word document, an EPUB, Markdown and plain text. Everything runs on your iPhone or iPad: your
-photos, books and text are never uploaded. The internet is used only to download the book models, when you ask.
+photos, books and text are never uploaded. The internet is used only to download the book models and model updates, when you ask.
+
+<p align="center"><img src="images/en/demo.gif" width="300" alt="Demo: a page of the test book opened and read, the text in a panel below"></p>
 
 The text reader and the book pipeline are [Ketab OCR](https://github.com/iw4p/ketab-ocr) by Nima Akbarzadeh
 ([@iw4p](https://github.com/iw4p)); this app is a native iPhone version of his pipeline. See
@@ -32,8 +34,8 @@ phone. A free Apple ID works.
 
 **What you need:** a Windows PC or a Mac, the phone's USB cable, and an Apple ID.
 
-1. Download `KetabOCR-<version>-ios.ipa` from the newest **iOS** release on the
-   [releases page](https://github.com/saeid-h/ketab-ocr-apps/releases?q=ios) (its tag starts with `ios-v`).
+1. Download `KetabOCR-<version>-ios.ipa` from the
+   [latest release](https://github.com/saeid-h/ketab-ocr-apps/releases/latest) (one release carries every app; its tag starts with `release-`).
 2. Install it with one of these (both are free; follow their own instructions for the first setup):
    - **[Sideloadly](https://sideloadly.io)** (Windows, Mac): connect the phone with the cable, drag the `.ipa` into
      Sideloadly, enter your Apple ID and click **Start**.
@@ -94,7 +96,7 @@ against the page. **Tap a line** on the page to copy just that line.
 When the page is read, the text opens in a panel over the page, one line per line read. Drag the panel up to see
 more of it, or down to see the page; **Show text** opens it again.
 
-<img src="images/en/02-result.png" width="320" alt="A newspaper page read, the text in a panel below">
+<img src="images/en/02-result.png" width="320" alt="A book page read, the text in a panel below">
 
 You can correct the text there before you use it.
 
@@ -164,9 +166,25 @@ the Files app: **On My iPhone → Ketab OCR → *title***.
 
 The **Help and about** tab has the language switch (**فارسی** / English; the app remembers your choice), a short guide, a link
 to this manual, the credits to Ketab OCR and its author, the versions of the app, the reader and the models, the
-privacy note and the open-source licences.
+privacy note and the open-source licences. If the app has ever closed by itself, **If the app closes unexpectedly** there has a crash report to copy ([FAQ](#11-faq-and-troubleshooting)).
 
 <img src="images/en/06-help.png" width="320" alt="The Help and about tab">
+
+### Model updates
+
+The app reads with the models of the Ketab OCR release it was made for. When Nima Akbarzadeh publishes a better reader,
+the app can move to it without a new app version:
+
+1. In **Help and about → Model updates**, tap **Check for model updates**. The app downloads a short list from this
+   app's releases on GitHub (or, if that fails, from Hugging Face).
+2. If there is a newer model, the app says which one and how many MB it is, and asks. Tap **Download**.
+3. The new files are downloaded and checked, and the new reader is tested on a few sample lines. Only if it passes does
+   the app switch to it. If anything goes wrong, the current model stays.
+
+**Check once a week** makes the app look by itself when it starts (it is off at first). **Use the built-in model** goes
+back to the models the app came with. If an updated model ever fails to load, or the app closes unexpectedly twice in a
+row with it, the app goes back to the built-in model by itself and says so in this section. If the update changed a
+book model and you download the book models later, the changed one comes from Hugging Face with them.
 
 ## 8. Tips for good results
 
@@ -192,9 +210,9 @@ privacy note and the open-source licences.
 
 Everything runs on your iPhone or iPad. Photos, PDFs, books and text never leave it, and the app collects nothing. It
 uses the internet only to download the book models, when you tap **Download**: a plain download from GitHub or
-Hugging Face, sending nothing of yours. The camera is used only when you tap the camera button.
+Hugging Face, sending nothing of yours; and, when you check for model updates, the list of models from GitHub (or Hugging Face) and the new model from Hugging Face. The camera is used only when you tap the camera button.
 
-The app keeps its settings, the book models and conversions in progress in its own private storage; finished books go
+The app keeps its settings, the book models, an updated model and conversions in progress in its own private storage; finished books go
 to its folder in Files (**On My iPhone → Ketab OCR**).
 
 ## 11. FAQ and troubleshooting
@@ -224,6 +242,8 @@ photos of pages into one PDF.
 
 **How do I uninstall it?** Touch and hold its icon, then **Remove App → Delete App**. This also deletes the book
 models and the books in its Files folder, so move any books you want to keep first.
+
+**The app closed by itself.** Start it again and open the **Help and about** tab: under **If the app closes unexpectedly**, tap or click **Copy crash report** and paste it into a [new issue](https://github.com/saeid-h/ketab-ocr-apps/issues/new/choose), with what you were doing (for example, which page of how long a book). The report holds no text or images you read. On iPhone this also notes when the system closed the app for using too much memory, for example during a long book.
 
 ## Credits and licence
 

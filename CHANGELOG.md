@@ -1,9 +1,25 @@
 # Changelog
 
-Each app has its own versions and tags (`android-v0.1.0`, `windows-v…`, `python-v…`, `macos-v…`, `ios-v…`).
+Each app has its own versions. Since 0.2 they are released together: one tag `release-YYYY.MM.DD` carries every app
+(the 0.1 releases had a tag per app: `android-v0.1.0`, `windows-v…`, `python-v…`, `macos-v…`, `ios-v…`).
 The format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## Android
+
+### [0.2.0] – 2026-12-13
+
+- Ketab OCR 1.8.0 and the new reader `v10` from 1.7.0 (bundled; same size and speed as `v9`): fewer errors on text from screens,
+  phones and small print.
+- Verse pages in books read in the right order: couplets come out right half then left half, couplet halves
+  that ran into each other are cut apart, half-lines split into pieces are joined, and stray specks between the
+  halves are no longer read as letters. On the test book's verse pages the errors drop from 4.8% and 3.9% to
+  0.1% and 0%.
+- Books: small screenshot crops are read as plain text (a lone number is no longer taken for a page number).
+- Crash report: if the app closes by itself, Help → **If the app closes unexpectedly** has a report to copy into an
+  issue. On Android 11+ it includes the system's reason (crash in native code, low memory, not responding).
+- Model updates: Help → **Check for model updates** moves to a newer Ketab OCR model without a new app version. Only
+  when you ask (or weekly, if you turn it on); the new files are checked and the new reader is tested on sample lines
+  before the switch; **Use the built-in model** goes back.
 
 ### [0.1.0] – 2026-12-10
 
@@ -31,6 +47,26 @@ The format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## Windows
 
+### [0.2.0] – 2026-12-13
+
+- Ketab OCR 1.8.0 and the new reader `v10` from 1.7.0 (bundled; same size and speed as `v9`): fewer errors on text from screens,
+  phones and small print.
+- Verse pages in books read in the right order: couplets come out right half then left half, couplet halves
+  that ran into each other are cut apart, half-lines split into pieces are joined, and stray specks between the
+  halves are no longer read as letters. On the test book's verse pages the errors drop from 4.8% and 3.9% to
+  0.1% and 0%.
+- Books: small screenshot crops are read as plain text (a lone number is no longer taken for a page number).
+- Crash report: if the app closes by itself, **Help and about → If the app closes unexpectedly** has a report to copy
+  into an issue, with what the app was doing then (also as `%LOCALAPPDATA%\KetabOCR\crash.log`).
+- Model updates: **Help and about → Check for model updates** moves to a newer Ketab OCR model without a new app
+  version. Only when you ask (or weekly, if you turn it on); the new files are checked and the new reader is tested on
+  sample lines before the switch; **Use the built-in model** goes back.
+- The **Books** and **Help and about** tabs scroll again: on a small window their lower part could not be
+  reached.
+- Fixed a crash in native code while finding lines: the line finder's run options could be freed by .NET's garbage
+  collector while ONNX Runtime still read them, most likely while a book was being converted. This was the crash in
+  issue #7.
+
 ### [0.1.1] – 2026-12-10
 
 - ONNX Runtime's usage telemetry is turned off: its Windows builds collect it unless the app opts out, and the
@@ -54,6 +90,22 @@ The format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## Python
 
+### [0.2.0] – 2026-12-13
+
+- Ketab OCR 1.8.0 and the new reader `v10` from 1.7.0 (bundled; same size and speed as `v9`): fewer errors on text from screens,
+  phones and small print.
+- Verse pages in books read in the right order: couplets come out right half then left half, couplet halves
+  that ran into each other are cut apart, half-lines split into pieces are joined, and stray specks between the
+  halves are no longer read as letters. On the test book's verse pages the errors drop from 4.8% and 3.9% to
+  0.1% and 0%.
+- Books: small screenshot crops are read as plain text (a lone number is no longer taken for a page number).
+- Crash report: if the app closes by itself, **Help and about → If the app closes unexpectedly** has a report to copy
+  into an issue, with what the app was doing then and, for crashes in native code, the stack (`crash.log` in the
+  app's data folder).
+- Model updates: **Help and about → Check for model updates** moves to a newer Ketab OCR model without a new app
+  version. Only when you ask (or weekly, if you turn it on); the new files are checked and the new reader is tested on
+  sample lines before the switch; **Use the built-in model** goes back.
+
 ### [0.1.0] – 2026-12-10
 
 - First release: one file, `ketab_gui.py`, run with `uv run` on Windows, macOS and Linux. It runs the ketab-ocr
@@ -68,6 +120,22 @@ The format follows [Keep a Changelog](https://keepachangelog.com/).
 - English and Farsi interface (right to left), Help and About with credits to Ketab OCR.
 
 ## macOS
+
+### [0.2.0] – 2026-12-13
+
+- Ketab OCR 1.8.0 and the new reader `v10` from 1.7.0 (bundled; same size and speed as `v9`): fewer errors on text from screens,
+  phones and small print.
+- Verse pages in books read in the right order: couplets come out right half then left half, couplet halves
+  that ran into each other are cut apart, half-lines split into pieces are joined, and stray specks between the
+  halves are no longer read as letters. On the test book's verse pages the errors drop from 4.8% and 3.9% to
+  0.1% and 0%.
+- Books: small screenshot crops are read as plain text (a lone number is no longer taken for a page number).
+- Crash report: if the app closes by itself, **Help and about → If the app closes unexpectedly** has a report to copy
+  into an issue, with the stack of the crash and what the app was doing then.
+- ONNX Runtime's telemetry is turned off (the app sends nothing), and the book models are unpacked by the app itself.
+- Model updates: **Help and about → Check for model updates** moves to a newer Ketab OCR model without a new app
+  version. Only when you ask (or weekly, if you turn it on); the new files are checked and the new reader is tested on
+  sample lines before the switch; **Use the built-in model** goes back.
 
 ### [0.1.0] – 2026-12-10
 
@@ -87,6 +155,21 @@ The format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## iOS
 
+### [0.2.0] – 2026-12-13
+
+- Ketab OCR 1.8.0 and the new reader `v10` from 1.7.0 (bundled; same size and speed as `v9`): fewer errors on text from screens,
+  phones and small print.
+- Verse pages in books read in the right order: couplets come out right half then left half, couplet halves
+  that ran into each other are cut apart, half-lines split into pieces are joined, and stray specks between the
+  halves are no longer read as letters. On the test book's verse pages the errors drop from 4.8% and 3.9% to
+  0.1% and 0%.
+- Books: small screenshot crops are read as plain text (a lone number is no longer taken for a page number).
+- Crash report: if the app closes by itself, **Help and about → If the app closes unexpectedly** has a report to copy
+  into an issue, with the stack of the crash, or a note that the system closed the app (for example for memory).
+- Model updates: **Help and about → Check for model updates** moves to a newer Ketab OCR model without a new app
+  version. Only when you ask (or weekly, if you turn it on); the new files are checked and the new reader is tested on
+  sample lines before the switch; **Use the built-in model** goes back.
+
 ### [0.1.0] – 2026-12-10
 
 - First release, for iPhone and iPad (iOS 17+): a SwiftUI app, released as an unsigned `.ipa` to install with
@@ -103,6 +186,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/).
 - English and Farsi interface (right to left), Help and about with credits to Ketab OCR.
 
 ## Repository
+
+### 2026-12-13
+
+- One release for every app (`release-YYYY.MM.DD`), with the book model pack and one checksum file
+  ([ADR 0010](docs/decisions/0010-one-release-for-all-apps.md)); the apps download the pack from the release they came from.
+- `models.json` and its self-test lines in every release: the list the apps read when they check for model updates
+  ([ADR 0011](docs/decisions/0011-model-updates.md)).
+- Models pinned to upstream's Hub tag: the lock's commit is the one the Hub tag `v1.8.0` names; Samples CI and the
+  release check that it still does (`fetch_models.py --check-tag`), and `bump_upstream.py` pins the new release's tag.
 
 ### 2026-12-09
 

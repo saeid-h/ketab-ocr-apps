@@ -21,7 +21,7 @@ public class BookGoldenTest(ITestOutputHelper output)
   public void BookMatchesPython()
   {
     using var models = new BookModels(
-      new KetabOcr(Repo.Model("models/v9.onnx"), Repo.Model("book/lines.onnx")),
+      new KetabOcr(Repo.Model("models/v10.onnx"), Repo.Model("book/lines.onnx")),
       new LayoutDetector(Repo.Model("book/layout.onnx")),
       new CoupletModel(Repo.Model("book/couplets.onnx")),
       new EnglishReader(Repo.Model("book/english.onnx")),

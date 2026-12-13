@@ -1,6 +1,6 @@
 # 0006 – Book models as a pack attached to the release, downloaded by the app
 
-Status: accepted, 2026-12-09
+Status: accepted, 2026-12-09. Where the pack is attached: changed by [0010](0010-one-release-for-all-apps.md).
 
 ## Context
 

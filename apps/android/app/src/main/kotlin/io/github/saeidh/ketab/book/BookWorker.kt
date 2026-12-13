@@ -20,6 +20,8 @@ import androidx.work.CoroutineWorker
 import androidx.work.ForegroundInfo
 import androidx.work.WorkerParameters
 import io.github.saeidh.ketab.MainActivity
+import io.github.saeidh.ketab.ActiveModels
+import io.github.saeidh.ketab.CrashLog
 import io.github.saeidh.ketab.R
 import io.github.saeidh.ketab.core.KetabOcr
 import io.github.saeidh.ketab.core.book.BookJob
@@ -78,6 +80,7 @@ class BookWorker(context: Context, params: WorkerParameters) : CoroutineWorker(c
   }
 
   override suspend fun doWork(): Result {
+    CrashLog.start(applicationContext)  // the worker can run without the app's screen
     var models: Models? = null
     try {
       while (true) {
@@ -98,13 +101,16 @@ class BookWorker(context: Context, params: WorkerParameters) : CoroutineWorker(c
 
   private fun load(pack: BookModels): Models {
     val env = OrtEnvironment.getEnvironment()
-    val assets = applicationContext.assets
+    val context = applicationContext
+    val updates = ActiveModels.updates(context)
+    updates.fetchMissing(updates.active.bookFiles) { _, _ -> }  // a model update's book files, if the pack came after it
+    fun file(name: String) = ActiveModels.bookFile(context, name).path
     return Models(
-      reader = KetabOcr(assets.open("models/v9.onnx").use { it.readBytes() }, assets.open("book/lines.onnx").use { it.readBytes() }),
-      layout = LayoutDetector(env, pack.file("book/layout.onnx").path),
-      couplets = CoupletModel(env, pack.file("book/couplets.onnx").path),
-      english = EnglishReader(env, pack.file("book/english.onnx").path),
-      tables = TableModel(env, pack.file("book/tables.onnx").path),
+      reader = ActiveModels.reader(context),
+      layout = LayoutDetector(env, file("book/layout.onnx")),
+      couplets = CoupletModel(env, file("book/couplets.onnx")),
+      english = EnglishReader(env, file("book/english.onnx")),
+      tables = TableModel(env, file("book/tables.onnx")),
     )
   }
 
@@ -143,6 +149,7 @@ class BookWorker(context: Context, params: WorkerParameters) : CoroutineWorker(c
       throw e
     } catch (e: Throwable) {  // also OutOfMemoryError: the job is marked, the next one still runs
       Log.w("KetabOCR", "book conversion failed", e)
+      CrashLog.record("Book conversion failed", e.stackTraceToString())
       jobs.update(id) { it.copy(state = BookJobs.State.FAILED, failed = true) }
       notifyDone(start.title, failed = true)
     }

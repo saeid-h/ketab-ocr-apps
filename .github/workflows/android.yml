@@ -27,7 +27,7 @@ jobs:
         with:
           path: models/.cache
           key: models-android-${{ hashFiles('models/models.lock.json') }}
-      - run: uv run scripts/fetch_models.py models/v9.onnx book/lines.onnx  # only what the APK bundles
+      - run: uv run scripts/fetch_models.py models/v10.onnx book/lines.onnx  # only what the APK bundles
       - name: Unit tests
         run: apps/android/gradlew -p apps/android :ocr-core:testDebugUnitTest
       - name: Build debug APKs

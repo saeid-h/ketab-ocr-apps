@@ -3,6 +3,7 @@ package io.github.saeidh.ketab.book
 import android.content.Context
 import android.net.Uri
 import android.util.Log
+import io.github.saeidh.ketab.ActiveModels
 import io.github.saeidh.ketab.R
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -33,6 +34,7 @@ import kotlin.coroutines.coroutineContext
  * One instance per process ([get]): a download keeps going when the user leaves the screen.
  */
 class BookModels private constructor(context: Context) {
+  private val app = context.applicationContext
   sealed interface State {
     data object Missing : State
     data class Downloading(val done: Long, val total: Long) : State
@@ -157,6 +159,9 @@ class BookModels private constructor(context: Context) {
         root.deleteRecursively()
         if (!tmp.renameTo(root)) throw IOException("cannot move the models into place")
         marker.writeText(fingerprint())
+        // a model update in use may have changed some book models: those too
+        val updates = ActiveModels.updates(app)
+        updates.fetchMissing(updates.active.bookFiles) { done, total -> _state.value = State.Downloading(done, total) }
         State.Ready
       } catch (e: kotlinx.coroutines.CancellationException) {
         tmp.deleteRecursively()

@@ -24,6 +24,9 @@ public sealed class App : Application
   {
     if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
     {
+      CrashLog.Start();
+      Models.Updates.CheckCrashes(CrashLog.LastRunCrashed);
+      desktop.Exit += (_, _) => CrashLog.Stop();
       S.Fa = Storage.LoadFarsi();
       var open = desktop.Args?.FirstOrDefault(File.Exists);  // "Open with" Ketab OCR
       desktop.MainWindow = new MainWindow(open);

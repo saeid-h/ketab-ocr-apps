@@ -159,6 +159,7 @@ public sealed class Conversions
       catch (Exception e)
       {
         Trace.WriteLine(e);
+        CrashLog.Record("Book conversion failed", e.ToString());
         next.State = Conversion.Status.Failed;
       }
       lock (_lock) _running = null;
@@ -171,6 +172,7 @@ public sealed class Conversions
   {
     c.State = Conversion.Status.Running;
     Notify();
+    CrashLog.Note("loading the book models");
     _models ??= LoadModels();
     var job = new BookJob(c.Dir);
     using var pdf = new PdfDocument(c.Pdf);
@@ -179,6 +181,7 @@ public sealed class Conversions
     {
       token.ThrowIfCancellationRequested();
       if (job.IsDone(index)) continue;
+      CrashLog.Note($"converting a book: page {index + 1} of {pdf.PageCount}");
       var timer = Stopwatch.StartNew();
       job.Analyze(_models, pdf, index, name);
       var seconds = timer.Elapsed.TotalSeconds;
@@ -189,18 +192,21 @@ public sealed class Conversions
     token.ThrowIfCancellationRequested();
     c.State = Conversion.Status.Writing;
     Notify();
+    CrashLog.Note("writing a converted book");
     job.Write(c.Pages, c.Title, c.Formats.ToHashSet(), pdf, c.Output);
   }
 
   private static BookModels LoadModels()
   {
-    var pack = ModelPack.Instance;
+    var u = Models.Updates;
+    if (u.Missing(u.Active.BookFiles).Count > 0)  // a model update's book files, if the pack came after it
+      u.FetchMissing(u.Active.BookFiles, (_, _) => { }).GetAwaiter().GetResult();
     return new BookModels(
-      new KetabOcr(Storage.Bundled("models/v9.onnx"), Storage.Bundled("book/lines.onnx")),
-      new LayoutDetector(pack.File("book/layout.onnx")),
-      new CoupletModel(pack.File("book/couplets.onnx")),
-      new EnglishReader(pack.File("book/english.onnx")),
-      new TableModel(pack.File("book/tables.onnx")));
+      new KetabOcr(u.Path(u.Active.ReaderFile), u.Path("book/lines.onnx")),
+      new LayoutDetector(u.Path("book/layout.onnx")),
+      new CoupletModel(u.Path("book/couplets.onnx")),
+      new EnglishReader(u.Path("book/english.onnx")),
+      new TableModel(u.Path("book/tables.onnx")));
   }
 
   /// <summary>Frees the book models when the pack is deleted.</summary>

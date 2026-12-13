@@ -22,6 +22,13 @@ class Settings private constructor(context: Context) {
   private val _history = MutableStateFlow(prefs.getBoolean("history", true))
   val history: StateFlow<Boolean> = _history.asStateFlow()
 
+  /** Look for model updates once a week (off at first). */
+  private val _modelsWeekly = MutableStateFlow(prefs.getBoolean("models_weekly", false))
+  val modelsWeekly: StateFlow<Boolean> = _modelsWeekly.asStateFlow()
+
+  /** When the app last looked for model updates (ms since 1970). */
+  val modelsChecked: Long get() = prefs.getLong("models_checked", 0L)
+
   private val _onboarded = MutableStateFlow(prefs.getBoolean("onboarded", false))
   val onboarded: StateFlow<Boolean> = _onboarded.asStateFlow()
 
@@ -38,6 +45,15 @@ class Settings private constructor(context: Context) {
   fun setHistory(keep: Boolean) {
     prefs.edit().putBoolean("history", keep).apply()
     _history.value = keep
+  }
+
+  fun setModelsWeekly(on: Boolean) {
+    prefs.edit().putBoolean("models_weekly", on).apply()
+    _modelsWeekly.value = on
+  }
+
+  fun setModelsChecked(time: Long) {
+    prefs.edit().putLong("models_checked", time).apply()
   }
 
   fun setOnboarded() {

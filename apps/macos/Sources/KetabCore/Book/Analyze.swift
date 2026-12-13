@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Derived from iw4p/ketab-ocr src/ketab_ocr/book/analyze.py (Apache-2.0, https://github.com/iw4p/ketab-ocr).
+// Derived from iw4p/ketab-ocr src/ketab_ocr/book/layout/analyze.py, layout/assets.py, lines/detect.py (Apache-2.0, https://github.com/iw4p/ketab-ocr).
 // Modified: ported from Python to Swift (by way of the C# port in apps/windows). See NOTICE in the repository root.
 import Foundation
 
@@ -15,12 +15,12 @@ public final class BookModels: @unchecked Sendable {
         self.reader = reader; self.layout = layout; self.couplets = couplets; self.english = english; self.tables = tables
     }
 
-    /// The models from a folder laid out as the model pack: models/v9.onnx and book/*.onnx.
+    /// The models from a folder laid out as the model pack: models/v10.onnx and book/*.onnx.
     public convenience init(folder: URL, threads: Int = 0) throws {
         func data(_ path: String) throws -> Data { try Data(contentsOf: folder.appendingPathComponent(path)) }
         func optional(_ path: String) -> Data? { try? data(path) }
         try self.init(
-            reader: KetabOcr(reader: data("models/v9.onnx"), lines: data("book/lines.onnx"), threads: threads),
+            reader: KetabOcr(reader: data("models/v10.onnx"), lines: data("book/lines.onnx"), threads: threads),
             layout: LayoutDetector(model: data("book/layout.onnx"), threads: threads),
             couplets: CoupletModel(model: data("book/couplets.onnx"), threads: threads),
             english: optional("book/english.onnx").map { try EnglishReader(model: $0, threads: threads) },
@@ -60,6 +60,7 @@ public enum Analyze {
     static let textPictureLines = 8
     static let textPictureShare = 0.6
     static let snippetLines = 8.0
+    static let fewLinesMax = 2  // FEW_LINES
     static let textCover = 0.5
     static let textInk = 0.85
     static let wholePage = 0.85
@@ -85,8 +86,19 @@ public enum Analyze {
     }
 
     static func detect(_ models: BookModels, _ gray: Gray) throws -> Detections {
-        let boxes = try models.reader.detectLines(gray).map { [$0.x0, $0.y0, $0.x1, $0.y1] }
+        var boxes = Boxes.partOverlaps(try models.reader.detectLines(gray).map { [$0.x0, $0.y0, $0.x1, $0.y1] }, gray)
         let regions = try models.layout.detect(gray)
+        var read = try readLines(models, gray, boxes)
+        let joined = Boxes.verseRows(boxes, read.texts)
+        if joined != boxes {  // a page of couplets with half-lines in pieces: read the joined lines
+            boxes = joined
+            read = try readLines(models, gray, boxes)
+        }
+        return Detections(boxes: boxes, texts: read.texts, visuals: read.visuals, english: read.english, regions: regions)
+    }
+
+    static func readLines(_ models: BookModels, _ gray: Gray, _ boxes: [[Double]]) throws
+        -> (texts: [String], visuals: [String], english: Set<Int>) {
         let crops = boxes.map { lineCrop(gray, $0) }
         let reads = crops.isEmpty ? [] : try models.reader.recognize(crops, crop: true, split: false)
         var texts = reads.map(\.text)
@@ -102,7 +114,7 @@ public enum Analyze {
                 }
             }
         }
-        return Detections(boxes: boxes, texts: texts, visuals: visuals, english: english, regions: regions)
+        return (texts, visuals, english)
     }
 
     /// The line with a margin: 0.3 line heights left and right, 0.1 above and below; past the image's edge the margin
@@ -130,14 +142,22 @@ public enum Analyze {
                           _ tables: TableModel?) throws -> AnalyzedPage {
         let width = gray.width
         let height = gray.height
-        let texty = textPictures(det.regions, det.boxes, det.texts)
+        let texty = textPictures(det.regions, det.boxes, det.texts, Double(width * height))
         var tabular = tablesSeenAsPictures(det.regions, det.boxes, det.texts)
         tabular.formUnion(coveredByText(det.regions, det.boxes, det.texts, gray))
-        let regions = det.regions.filter {
+        var regions = det.regions.filter {
             !(texty.contains($0) && Geo.area($0.box) >= wholePage * Double(width * height)) && !tabular.contains($0)
         }
-        let layout = try structure(det.boxes, det.texts, regions, gray, couplets)
-        let roles = layout.roles.enumerated().map { pageOf.isMatch(det.texts[$0.offset]) ? Role.pageNumber : $0.element }
+        let layout: StructureResult
+        let roles: [Role]
+        if fewLines(det.boxes, height) {
+            regions = []
+            layout = plain(det.boxes)
+            roles = layout.roles
+        } else {
+            layout = try structure(det.boxes, det.texts, regions, gray, couplets)
+            roles = layout.roles.enumerated().map { pageOf.isMatch(det.texts[$0.offset]) ? Role.pageNumber : $0.element }
+        }
         let lines = det.boxes.indices.map { i in
             Line(box: det.boxes[i].map(pyRound), text: det.texts[i], visual: det.visuals[i], role: roles[i],
                  start: layout.starts.contains(i), reader: det.english.contains(i) ? "english" : "ketab")
@@ -185,7 +205,49 @@ public enum Analyze {
             roles[p.a] = .poetry
             roles[p.b] = .poetry
         }
-        return StructureResult(roles: roles, order: base.order, starts: base.starts, pairs: pairs, entries: base.entries)
+        let order = pairsInOrder(base.order, pairs.filter { rtl(texts[$0.a]) && rtl(texts[$0.b]) })
+        return StructureResult(roles: roles, order: order, starts: base.starts, pairs: pairs, entries: base.entries)
+    }
+
+    /// An image of at most fewLinesMax lines stacked one above the other (a screenshot crop, a button, a lone number),
+    /// no taller than snippetLines line heights. Book rules (page numbers, list marks, blocks, pictures) misread such
+    /// crops. Two lines side by side (a couplet) are not.
+    static func fewLines(_ boxes: [[Double]], _ height: Int) -> Bool {
+        if boxes.isEmpty || boxes.count > fewLinesMax || Double(height) > snippetLines * Geo.lineHeight(boxes) { return false }
+        if boxes.count == 2 {
+            let sorted = boxes.enumerated().sorted { ($0.element[1], $0.offset) < ($1.element[1], $1.offset) }.map(\.element)
+            let (a, b) = (sorted[0], sorted[1])
+            if b[1] < a[3] - 0.3 * (a[3] - a[1]) { return false }
+        }
+        return true
+    }
+
+    /// Lines top to bottom, all body text, one paragraph.
+    static func plain(_ boxes: [[Double]]) -> StructureResult {
+        let order = boxes.indices.sorted { (boxes[$0][1], $0) < (boxes[$1][1], $1) }
+        return StructureResult(roles: boxes.map { _ in .body }, order: order, starts: [order[0]], pairs: [], entries: [])
+    }
+
+    /// More Persian or Arabic letters than Latin ones: a line read right to left.
+    static func rtl(_ text: String) -> Bool {
+        let scalars = text.unicodeScalars
+        return scalars.filter { (0x0600...0x06FF).contains($0.value) }.count
+            > scalars.filter { ("A"..."Z").contains($0) || ("a"..."z").contains($0) }.count
+    }
+
+    /// The reading order with each couplet as right half then left half, where the first of the two stood. The rules
+    /// may have missed a couplet the model found, ordering its halves as two separate lines. Only right-to-left pairs
+    /// are passed in: Latin side-by-side lines (answer options) keep the rules' order.
+    static func pairsInOrder(_ order: [Int], _ pairs: [IntPair]) -> [Int] {
+        var out = order
+        for p in pairs {
+            let (right, left) = (p.a, p.b)
+            guard let r = out.firstIndex(of: right), let l = out.firstIndex(of: left) else { continue }
+            let at = min(r, l)
+            out.removeAll { $0 == right || $0 == left }
+            out.insert(contentsOf: [right, left], at: at)
+        }
+        return out
     }
 
     /// Code the detector missed: stacked statements are a code block, and program-like lines next to code are code.
@@ -249,12 +311,17 @@ public enum Analyze {
         return (inside.filter { word.count(texts[$0]) >= 2 }.count, inside.count)
     }
 
-    /// The picture regions that are made of text lines (an org chart, scanned text).
-    static func textPictures(_ regions: [Region], _ boxes: [[Double]], _ texts: [String]) -> Set<Region> {
+    /// The picture regions that are made of text lines (an org chart, scanned text). A picture covering the whole
+    /// image (wholePage of pageArea: a screenshot crop the detector took for a picture) needs only one line with a
+    /// Persian/Arabic word, as long as such lines are most of its lines.
+    static func textPictures(_ regions: [Region], _ boxes: [[Double]], _ texts: [String], _ pageArea: Double = 0) -> Set<Region> {
         Set(regions.filter { r in
             if r.label != "picture" || r.score < assetMinScore { return false }
             let (wordy, inside) = wordyLines(r, boxes, texts)
-            return wordy >= textPictureLines && Double(wordy) >= textPictureShare * Double(inside)
+            if wordy >= textPictureLines && Double(wordy) >= textPictureShare * Double(inside) { return true }
+            if pageArea == 0 || Geo.area(r.box) < wholePage * pageArea { return false }
+            let worded = boxes.indices.filter { Geo.containsCenter(r.box, boxes[$0]) && word.isMatch(texts[$0]) }.count
+            return worded > 0 && Double(worded) >= textPictureShare * Double(inside)
         })
     }
 

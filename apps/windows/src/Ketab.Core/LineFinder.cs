@@ -56,7 +56,10 @@ public sealed class LineFinder(InferenceSession session) : IDisposable
   {
     var (input, shape) = Prepare(gray);
     using var tensor = OrtValue.CreateTensorValueFromMemory(input, shape);
-    using var result = session.Run(new RunOptions(), [_inputName], [tensor], session.OutputNames);
+    // kept in a variable until the run ends: a RunOptions made inline can be collected, and its native options freed,
+    // while ONNX Runtime still reads them (an access violation in RunImpl, seen on Windows)
+    using var options = new RunOptions();
+    using var result = session.Run(options, [_inputName], [tensor], session.OutputNames);
     var outShape = result[0].GetTensorTypeAndShape().Shape;  // [1, 1, H, W]
     var ph = (int)outShape[2];
     var pw = (int)outShape[3];

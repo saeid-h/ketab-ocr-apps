@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["ketab-ocr==1.6.1"]
+# dependencies = ["ketab-ocr==1.8.0"]
 # ///
 """Run the Python reference (ketab-ocr, pinned model) on samples/ and write what every app is tested against.
 
@@ -61,7 +61,7 @@ def generate(out_dir: Path) -> None:
     lock = json.loads((ROOT / "models" / "models.lock.json").read_text(encoding="utf-8"))
     if lock["pypi"] != f"ketab-ocr=={ketab_ocr.__version__}":
         sys.exit(f"installed ketab-ocr {ketab_ocr.__version__} does not match the lock ({lock['pypi']})")
-    reader = CACHE / "models" / "v9.onnx"
+    reader = CACHE / "models" / "v10.onnx"
     finder = CACHE / "book" / "lines.onnx"
     if not reader.exists() or not finder.exists():
         sys.exit("models missing: run `uv run scripts/fetch_models.py` first")
@@ -74,7 +74,7 @@ def generate(out_dir: Path) -> None:
     shutil.rmtree(golden, ignore_errors=True)
     report = {
         "ketab_ocr": ketab_ocr.__version__,
-        "model": "models/v9.onnx",
+        "model": "models/v10.onnx",
         "hf_revision": lock["revision"],
         "images": {},
     }

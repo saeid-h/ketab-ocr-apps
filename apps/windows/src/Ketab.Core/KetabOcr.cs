@@ -38,7 +38,7 @@ public sealed partial class KetabOcr : IDisposable
   public IReadOnlyList<string> Alphabet { get; }
   public int LineHeight { get; }
 
-  /// <param name="reader">The reader model (<c>models/v9.onnx</c>): a file path.</param>
+  /// <param name="reader">The reader model (<c>models/v10.onnx</c>): a file path.</param>
   /// <param name="lines">The line finder (<c>book/lines.onnx</c>), or null to read without it.</param>
   public KetabOcr(string reader, string? lines, int threads = 0)
   {

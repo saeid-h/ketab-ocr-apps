@@ -6,13 +6,13 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 ROOT=../..
 [ -d vendor/pdfium.xcframework ] || uv run tools/fetch_native.py
-[ -f "$ROOT/models/.cache/models/v9.onnx" ] || uv run "$ROOT/scripts/fetch_models.py"
+[ -f "$ROOT/models/.cache/models/v10.onnx" ] || uv run "$ROOT/scripts/fetch_models.py"
 
 S=build/stage
 rm -rf "$S"
 mkdir -p "$S/models/models" "$S/models/book" "$S/licenses"
 # the reader and the line finder; the book models are downloaded in the app
-/bin/cp -f "$ROOT/models/.cache/models/v9.onnx" "$S/models/models/"
+/bin/cp -f "$ROOT/models/.cache/models/v10.onnx" "$S/models/models/"
 /bin/cp -f "$ROOT/models/.cache/book/lines.onnx" "$S/models/book/"
 /bin/cp -f "$ROOT/models/models.lock.json" "$S/"
 /bin/cp -f "$ROOT/LICENSE" "$ROOT/NOTICE" "$ROOT/LICENSES/Apache-2.0.txt" "$S/licenses/"

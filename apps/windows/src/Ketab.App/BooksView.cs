@@ -11,6 +11,8 @@ namespace Ketab.App;
 /// <summary>The Books tab: the book models, a new conversion, and the conversions so far.</summary>
 public sealed class BooksView : ScrollViewer
 {
+  protected override Type StyleKeyOverride => typeof(ScrollViewer);  // the theme's template, so it scrolls
+
   private static readonly (BookFormat Format, string Key)[] FormatNames =
   [
     (BookFormat.Pdf, "book_format_pdf"), (BookFormat.Docx, "book_format_docx"), (BookFormat.Epub, "book_format_epub"),

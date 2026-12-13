@@ -18,12 +18,16 @@ import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.saeidh.ketab.ui.KetabApp
 import io.github.saeidh.ketab.ui.KetabTheme
+import io.github.saeidh.ketab.ui.ModelUpdateDialogs
 
 class MainActivity : AppCompatActivity() {
   private val model: OcrViewModel by viewModels()
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
+    CrashLog.start(applicationContext)
+    ActiveModels.updates(applicationContext)  // gives up an update the app crashed with twice
+    if (savedInstanceState == null) ActiveModels.weeklyCheck(applicationContext)
     // the app starts in Farsi whatever the phone's language; a language chosen in Settings (or in the
     // system's per-app language setting) is stored and kept. Called after super.onCreate: on Android 13+ AppCompat
     // needs a created activity to reach the system; the activity is recreated in Farsi once, on first launch.
@@ -48,6 +52,7 @@ class MainActivity : AppCompatActivity() {
       val wallpaper by Settings.get(this).wallpaper.collectAsStateWithLifecycle()
       KetabTheme(theme, wallpaper) {
         KetabApp(model)
+        ModelUpdateDialogs()
       }
     }
   }

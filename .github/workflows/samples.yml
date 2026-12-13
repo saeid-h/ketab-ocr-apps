@@ -21,5 +21,7 @@ jobs:
           key: models-${{ hashFiles('models/models.lock.json') }}
       - name: Fetch the pinned models (sha256 checked)
         run: uv run scripts/fetch_models.py
+      - name: The Hub tag still names the pinned revision
+        run: uv run scripts/fetch_models.py --check-tag
       - name: Regenerate the golden outputs and compare
         run: uv run scripts/make_golden.py --check

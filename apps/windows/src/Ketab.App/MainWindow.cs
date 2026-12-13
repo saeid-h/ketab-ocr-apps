@@ -1,6 +1,7 @@
 using System.Reflection;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input.Platform;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
@@ -21,10 +22,18 @@ public sealed class MainWindow : Window
     MinHeight = 520;
     Icon = new WindowIcon(AssetLoader.Open(new Uri("avares://KetabOCR/Assets/ketab.ico")));
     Build();
+    Opened += (_, _) => Models.WeeklyCheck(this);
     if (open != null) Opened += async (_, _) => await ((ReadView)((TabItem)Tabs.Items[0]!).Content!).Open(open);
   }
 
   private TabControl Tabs => (TabControl)((DockPanel)Content!).Children[1];
+
+  /// <summary>After a model update: the same tab, built again.</summary>
+  public void Rebuild()
+  {
+    _tab = Tabs.SelectedIndex;
+    Build();
+  }
 
   private void Build()
   {
@@ -67,6 +76,8 @@ public sealed class MainWindow : Window
 /// <summary>Help, credits to the model's creator, privacy, versions and licences.</summary>
 public sealed class AboutView : ScrollViewer
 {
+  protected override Type StyleKeyOverride => typeof(ScrollViewer);  // the theme's template, so it scrolls
+
   public const string Manual = "https://github.com/saeid-h/ketab-ocr-apps/blob/main/docs/manuals/windows/";
 
   public AboutView()
@@ -83,6 +94,26 @@ public sealed class AboutView : ScrollViewer
     manual.Margin = new Thickness(0, 8);
     manual.Click += (_, _) => Storage.Open(Manual + (S.Fa ? "fa.md" : "en.md"));
     Add(manual);
+    Add(Ui.Title("crash_title"));
+    var report = CrashLog.Read();
+    Add(Ui.Para(S.T(report == null ? "crash_none" : "crash_some")));
+    if (report != null)
+    {
+      var copy = Ui.Button("crash_copy");
+      var folder = Ui.Button("crash_folder");
+      copy.Click += async (_, _) =>
+      {
+        if (TopLevel.GetTopLevel(this)?.Clipboard is not { } clipboard) return;
+        await clipboard.SetTextAsync(report);
+        copy.Content = S.T("copied");
+      };
+      folder.Click += (_, _) => Storage.Open(Storage.Data);
+      var buttons = Ui.Row(copy, folder);
+      buttons.Margin = new Thickness(0, 6);
+      Add(buttons);
+    }
+    Add(Ui.Title("models_title"));
+    Add(Models.Section(this));
     Add(Ui.Title("about_credit_title"));
     Add(Ui.Para(S.T("about_credit")));
     Add(new SelectableTextBlock { Text = S.T("about_links"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4) });
@@ -90,7 +121,8 @@ public sealed class AboutView : ScrollViewer
     var version = Assembly.GetExecutingAssembly().GetName().Version!;
     Add(new TextBlock
     {
-      Text = S.T("about_versions", $"{version.Major}.{version.Minor}.{version.Build}", "v9", "1.6.1", ModelPack.Instance.Revision[..10]),
+      Text = S.T("about_versions", $"{version.Major}.{version.Minor}.{version.Build}", Models.Updates.Active.Reader, ModelPack.Instance.UpstreamTag,
+        $"{Models.Updates.Active.Tag} {Models.Updates.Active.Revision[..10]}"),
       Opacity = 0.7, Margin = new Thickness(0, 6), TextWrapping = TextWrapping.Wrap,
     });
     Add(Ui.Title("about_privacy_title"));

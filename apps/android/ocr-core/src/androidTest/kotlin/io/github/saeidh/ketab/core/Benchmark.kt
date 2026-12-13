@@ -44,7 +44,7 @@ class Benchmark {
 
   @Test
   fun page() {
-    val reader = bytes("models/v9.onnx")
+    val reader = bytes("models/v10.onnx")
     val lines = bytes("book/lines.onnx")
     val bitmap = BitmapFactory.decodeStream(assets.open("pages/kaveh_1921_no11_p3.jpg"))
     log("page ${bitmap.width}x${bitmap.height}, cores ${Runtime.getRuntime().availableProcessors()}")

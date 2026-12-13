@@ -1,10 +1,12 @@
 # Ketab OCR for Windows: user manual
 
-[فارسی](fa.md) · Version 0.1 · Windows 10 or 11, 64-bit
+[فارسی](fa.md) · Version 0.2 · Windows 10 or 11, 64-bit
 
 Ketab OCR reads printed Persian text from images, scans, screenshots and PDFs, and converts whole PDF books into a
 searchable PDF, a Word document, an EPUB or text. Everything runs on your computer: your images, books and text are
-never uploaded. The internet is used for one thing only, downloading the book models, and only when you ask.
+never uploaded. The internet is used only to download the book models and model updates, and only when you ask.
+
+<p align="center"><img src="images/en/demo.gif" width="720" alt="Demo: a page of the test book opened, a paragraph selected and read, then the whole page"></p>
 
 The text reader and the book pipeline are [Ketab OCR](https://github.com/iw4p/ketab-ocr) by Nima Akbarzadeh
 ([@iw4p](https://github.com/iw4p)). This app is a port of his pipeline to C# and gives the same results as his Python
@@ -28,8 +30,8 @@ package. See [credits](../../credits.md).
 
 There is nothing to install: the app is one file.
 
-1. Open the [releases page](https://github.com/saeid-h/ketab-ocr-apps/releases) and find the newest **Windows**
-   release (its tag starts with `windows-v`).
+1. Open the [latest release](https://github.com/saeid-h/ketab-ocr-apps/releases/latest) (one release carries every app; its tag starts with
+   `release-`).
 2. Download `KetabOCR-<version>-windows-x64.exe` and put it where you like, for example on the desktop.
 3. Double-click it. The app is not code-signed yet, so Windows may show *Windows protected your PC*: click
    **More info**, then **Run anyway**. Windows asks this only the first time.
@@ -61,7 +63,7 @@ There are four ways to bring in an image:
 - **Drop** an image or a PDF file on the window.
 - **Open with:** right-click an image in File Explorer → *Open with* → choose `KetabOCR.exe`.
 
-<img src="images/en/02-select.png" width="640" alt="A newspaper page with a paragraph selected">
+<img src="images/en/02-select.png" width="640" alt="A book page with a paragraph selected">
 
 Then either:
 
@@ -74,7 +76,7 @@ Then either:
 Each line read is outlined on the page. **Red** outlines mark lines the reader was not sure of: check them. Above the
 text you see the number of lines, the reader's confidence and the time it took.
 
-<img src="images/en/04-page.png" width="640" alt="A whole newspaper page read, every line outlined">
+<img src="images/en/04-page.png" width="640" alt="A whole book page read, every line outlined">
 
 ## 4. The text
 
@@ -152,9 +154,25 @@ and its working files; the finished files in Documents stay.
 <img src="images/en/11-help.png" width="640" alt="Help and about">
 
 The **Help and about** tab has short instructions and tips, a link to this manual, the credits to Ketab OCR, the
-privacy note, the versions of the app, the reader and the models, and the open-source licences.
+privacy note, the versions of the app, the reader and the models, and the open-source licences. If the app has ever closed by itself, **If the app closes unexpectedly** there has a crash report to copy ([FAQ](#11-faq-and-troubleshooting)).
 
 The **فارسی / English** button at the top switches the language; the app remembers it.
+
+### Model updates
+
+The app reads with the models of the Ketab OCR release it was made for. When Nima Akbarzadeh publishes a better reader,
+the app can move to it without a new app version:
+
+1. In **Help and about → Model updates**, click **Check for model updates**. The app downloads a short list from this
+   app's releases on GitHub (or, if that fails, from Hugging Face).
+2. If there is a newer model, the app says which one and how many MB it is, and asks. Click **Yes**.
+3. The new files are downloaded and checked, and the new reader is tested on a few sample lines. Only if it passes does
+   the app switch to it. If anything goes wrong, the current model stays.
+
+**Check once a week** makes the app look by itself (it is off at first). **Use the built-in model** goes back to the
+models the app came with. If an updated model ever fails to load, or the app closes unexpectedly twice in a row with it,
+the app goes back to the built-in model by itself and says so in this section. If the update changed a book model and
+you download the book models later, the changed one comes from Hugging Face with them.
 
 ## 8. Tips for good results
 
@@ -181,13 +199,14 @@ The **فارسی / English** button at the top switches the language; the app re
 
 - Reading and converting run on your computer. Nothing you open, read or convert is uploaded.
 - The app uses the internet only to download the book models, when you click **Download**: from GitHub, or from
-  Hugging Face if GitHub fails. Nothing about you or your files is sent.
-- The app keeps its settings, the book models and conversions in progress in `%LOCALAPPDATA%\KetabOCR`; finished
+  Hugging Face if GitHub fails; and, when you check for model updates, the list of models from GitHub (or Hugging
+  Face) and the new model from Hugging Face. Nothing about you or your files is sent.
+- The app keeps its settings, the book models, an updated model and conversions in progress in `%LOCALAPPDATA%\KetabOCR`; finished
   books go to `Documents\Ketab OCR`. Nothing else is stored.
 
 ## 11. FAQ and troubleshooting
 
-**Does the app need the internet?** Only to download the book models, once. Reading images and PDFs works offline
+**Does the app need the internet?** Only to download the book models, once, and model updates if you check for them. Reading images and PDFs works offline
 from the first start, and so does converting books once the models are installed.
 
 **Windows says the app is from an unknown publisher.** The app is not code-signed yet. Click **More info → Run
@@ -220,6 +239,8 @@ browser and use **From a file…**.
 **How do I uninstall?** Delete `KetabOCR-<version>-windows-x64.exe`, and the folder `%LOCALAPPDATA%\KetabOCR` (paste
 this into File Explorer's address bar) to remove the book models and conversions. Your finished books in
 `Documents\Ketab OCR` are yours to keep or delete.
+
+**The app closed by itself.** Start it again and open the **Help and about** tab: under **If the app closes unexpectedly**, tap or click **Copy crash report** and paste it into a [new issue](https://github.com/saeid-h/ketab-ocr-apps/issues/new/choose), with what you were doing (for example, which page of how long a book). The report holds no text or images you read. The report is also a file: `%LOCALAPPDATA%\KetabOCR\crash.log`.
 
 ## Credits and licence
 

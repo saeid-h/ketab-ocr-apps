@@ -11,9 +11,13 @@ import Observation
 @MainActor @Observable final class ModelPack {
     enum Status { case missing, downloading, ready, failed }
 
-    /// The release the pack is attached to. The pack's name carries the model revision, so a new revision means a
-    /// new pack (and a new release to attach it to).
-    static let releaseTag = "android-v0.1.0"
+    /// Where the pack is: every combined release carries it. Release builds get their tag (`KetabReleaseTag` in
+    /// Info.plist, from KETAB_RELEASE_TAG at build time); other builds use the latest release. The pack's name carries
+    /// the model revision, so a release with another revision misses it and Hugging Face is used.
+    static let releasePath: String = {
+        let tag = Bundle.main.object(forInfoDictionaryKey: "KetabReleaseTag") as? String ?? ""
+        return tag.isEmpty ? "latest/download" : "download/\(tag)"
+    }()
     static let shared = ModelPack()
 
     private(set) var state = Status.missing
@@ -40,7 +44,7 @@ import Observation
             files[name] = ((value["size"] as? NSNumber)?.int64Value ?? 0, value["sha256"] as? String ?? "")
         }
         self.files = files
-        url = URL(string: "https://github.com/saeid-h/ketab-ocr-apps/releases/download/\(Self.releaseTag)/ketab-book-models-\(revision.prefix(10)).zip")!
+        url = URL(string: "https://github.com/saeid-h/ketab-ocr-apps/releases/\(Self.releasePath)/ketab-book-models-\(revision.prefix(10)).zip")!
         mirror = "https://huggingface.co/\(lock["hf_repo"] as? String ?? "iw4p/ketab-ocr")/resolve/\(revision)/"
         state = installed() ? .ready : .missing
     }
@@ -111,6 +115,9 @@ import Observation
                 try? fm.removeItem(at: root)
                 try fm.moveItem(at: tmp, to: root)
                 try fingerprint.write(to: marker, atomically: true, encoding: .utf8)
+                // a model update in use may have changed some book models: those too
+                let updates = ActiveModels.shared.updates
+                try updates.fetchMissing(updates.active.bookFiles) { done, total in Task { @MainActor in self.progress(done, total) } }
                 await set(.ready)
             } catch {
                 try? fm.removeItem(at: tmp)

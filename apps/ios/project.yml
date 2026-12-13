@@ -39,6 +39,8 @@ targets:
       - path: ../macos/Sources/KetabOCR/Shared.swift
       - path: ../macos/Sources/KetabOCR/ModelPack.swift
       - path: ../macos/Sources/KetabOCR/Conversions.swift
+      - path: ../macos/Sources/KetabOCR/CrashLog.swift
+      - path: ../macos/Sources/KetabOCR/ActiveModels.swift
       - path: Resources/Assets.xcassets
       # staged by tools/prepare.sh: the reader and line finder, the model lock, the licences
       - path: build/stage/models
@@ -78,6 +80,7 @@ targets:
         CFBundleDisplayName: Ketab OCR
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        KetabReleaseTag: $(KETAB_RELEASE_TAG)  # the release the book models come from (make_ipa.sh)
         LSRequiresIPhoneOS: true
         UILaunchScreen: {}
         UIApplicationSceneManifest:

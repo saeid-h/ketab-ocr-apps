@@ -7,7 +7,7 @@
     <Nullable>enable</Nullable>
     <AssemblyName>KetabOCR</AssemblyName>
     <RootNamespace>Ketab.App</RootNamespace>
-    <Version>0.1.1</Version>
+    <Version>0.2.0</Version>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets/ketab.ico</ApplicationIcon>
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
@@ -28,18 +28,20 @@
     <AvaloniaResource Include="Assets/*.ico;Assets/*.png" />
     <!-- the model pack's file list and hashes (the book models are downloaded in the app: docs/decisions/0006) -->
     <EmbeddedResource Include="../../../../models/models.lock.json" LogicalName="models.lock.json" />
+    <!-- the release the book model pack is downloaded from (release builds: -p:ReleaseTag=release-…) -->
+    <AssemblyMetadata Include="ReleaseTag" Value="$(ReleaseTag)" />
   </ItemGroup>
 
   <!-- The reader and the line finder are bundled, so the app reads offline from the first start. They are pinned in
        models/models.lock.json and fetched (sha256-checked) into models/.cache by `uv run scripts/fetch_models.py`. -->
   <ItemGroup>
-    <None Include="../../../../models/.cache/models/v9.onnx" Link="models/models/v9.onnx" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="../../../../models/.cache/models/v10.onnx" Link="models/models/v10.onnx" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Include="../../../../models/.cache/book/lines.onnx" Link="models/book/lines.onnx" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Include="../../../../LICENSE;../../../../NOTICE;../../../../LICENSES/Apache-2.0.txt;../../../../LICENSES/OFL-1.1.txt" Link="licenses/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
   <Target Name="CheckModels" BeforeTargets="Build">
-    <Error Condition="!Exists('../../../../models/.cache/models/v9.onnx') Or !Exists('../../../../models/.cache/book/lines.onnx')"
+    <Error Condition="!Exists('../../../../models/.cache/models/v10.onnx') Or !Exists('../../../../models/.cache/book/lines.onnx')"
            Text="The models are missing: run `uv run scripts/fetch_models.py` in the repository root." />
   </Target>
 

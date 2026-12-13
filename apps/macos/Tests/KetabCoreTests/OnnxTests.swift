@@ -7,7 +7,7 @@ let repo = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingL
 let cache = repo.appendingPathComponent("models/.cache")
 
 @Test func readerLoadsAndHasAnAlphabet() throws {
-    let session = try OnnxSession(model: Data(contentsOf: cache.appendingPathComponent("models/v9.onnx")))
+    let session = try OnnxSession(model: Data(contentsOf: cache.appendingPathComponent("models/v10.onnx")))
     #expect(session.inputNames == ["image", "widths"])
     let alphabet = try #require(try session.metadata("alphabet"))
     #expect(alphabet.count > 100)

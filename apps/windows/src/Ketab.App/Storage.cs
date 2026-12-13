@@ -26,22 +26,31 @@ public static class Storage
 
   private static string SettingsFile => Path.Combine(Data, "settings.json");
 
-  public static bool LoadFarsi()
+  public static bool LoadFarsi() => Setting("language") == "fa";
+
+  public static void SaveFarsi(bool fa) => SaveSetting("language", fa ? "fa" : "en");
+
+  private static JsonObject Settings()
   {
     try
     {
-      return File.Exists(SettingsFile) && JsonNode.Parse(File.ReadAllText(SettingsFile))?["language"]?.GetValue<string>() == "fa";
+      return File.Exists(SettingsFile) && JsonNode.Parse(File.ReadAllText(SettingsFile)) is JsonObject o ? o : new JsonObject();
     }
     catch (Exception)
     {
-      return false;
+      return new JsonObject();
     }
   }
 
-  public static void SaveFarsi(bool fa)
+  /// <summary>A setting (settings.json), or null.</summary>
+  public static string? Setting(string key) => Settings()[key]?.GetValue<string>();
+
+  public static void SaveSetting(string key, string value)
   {
+    var settings = Settings();
+    settings[key] = value;
     Directory.CreateDirectory(Data);
-    File.WriteAllText(SettingsFile, new JsonObject { ["language"] = fa ? "fa" : "en" }.ToJsonString());
+    File.WriteAllText(SettingsFile, settings.ToJsonString());
   }
 
   /// <summary>Opens a folder, file or web address with the system's own app.</summary>

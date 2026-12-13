@@ -3,9 +3,9 @@ name: Python CI
 on:
   push:
     branches: [main]
-    paths: [apps/python/**, samples/**, models/**, .github/workflows/python.yml]
+    paths: [apps/python/**, samples/**, models/**, scripts/make_models_json.py, .github/workflows/python.yml]
   pull_request:
-    paths: [apps/python/**, samples/**, models/**, .github/workflows/python.yml]
+    paths: [apps/python/**, samples/**, models/**, scripts/make_models_json.py, .github/workflows/python.yml]
   workflow_dispatch:
 
 concurrency:

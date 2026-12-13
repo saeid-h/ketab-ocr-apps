@@ -1,10 +1,12 @@
 # Ketab OCR for macOS: user manual
 
-[فارسی](fa.md) · Version 0.1 · Macs with Apple silicon (M1 or newer), macOS 14 Sonoma or newer
+[فارسی](fa.md) · Version 0.2 · Macs with Apple silicon (M1 or newer), macOS 14 Sonoma or newer
 
 Ketab OCR reads printed Persian text from images, scans, screenshots and PDFs, and converts whole PDF books into a
 searchable PDF, a Word document, an EPUB, Markdown and plain text. Everything runs on your Mac: your images, books and
-text are never uploaded. The internet is used only to download the book models, when you ask.
+text are never uploaded. The internet is used only to download the book models and model updates, when you ask.
+
+<p align="center"><img src="images/en/demo.gif" width="720" alt="Demo: a page of the test book opened and read, every line boxed and the text beside it"></p>
 
 The text reader and the book pipeline are [Ketab OCR](https://github.com/iw4p/ketab-ocr) by Nima Akbarzadeh
 ([@iw4p](https://github.com/iw4p)); this app is a native Mac version of his pipeline. See
@@ -26,8 +28,8 @@ The text reader and the book pipeline are [Ketab OCR](https://github.com/iw4p/ke
 
 ## 1. Install and start
 
-1. Download `KetabOCR-<version>-macos-arm64.dmg` from the newest **macOS** release on the
-   [releases page](https://github.com/saeid-h/ketab-ocr-apps/releases?q=macos) (its tag starts with `macos-v`).
+1. Download `KetabOCR-<version>-macos-arm64.dmg` from the
+   [latest release](https://github.com/saeid-h/ketab-ocr-apps/releases/latest) (one release carries every app; its tag starts with `release-`).
 2. Open the `.dmg` and drag **Ketab OCR** onto **Applications**.
 3. Open **Ketab OCR** from Applications or Launchpad.
 
@@ -71,7 +73,7 @@ Then:
 - Or **drag over the page** to select the lines or paragraph you want and click **Read selection**. A selection works
   best for a few lines to a paragraph of text without pictures. Click outside the lines to clear the selection.
 
-<img src="images/en/02-result.png" width="720" alt="A newspaper page read: every line outlined, the text on the right">
+<img src="images/en/02-result.png" width="720" alt="A book page read: every line outlined, the text on the right">
 
 Each line read is outlined on the page. A **red** outline means the reader is not sure about that line: check it
 against the page. **Click a line** on the page to copy just that line.
@@ -141,11 +143,27 @@ done, also after you quit the app. When it is done, **Open folder** shows the fi
 
 The **Help and about** tab has a short guide, the credits to Ketab OCR and its author, the versions of the app, the
 reader and the models, the privacy note and the open-source licences. **Help → Ketab OCR Help** in the menu bar opens
-this manual.
+this manual. If the app has ever closed by itself, **If the app closes unexpectedly** there has a crash report to copy ([FAQ](#11-faq-and-troubleshooting)).
 
 <img src="images/en/06-help.png" width="720" alt="The Help and about tab">
 
 The language button (top right) switches between English and Farsi; the app remembers your choice.
+
+### Model updates
+
+The app reads with the models of the Ketab OCR release it was made for. When Nima Akbarzadeh publishes a better reader,
+the app can move to it without a new app version:
+
+1. In **Help and about → Model updates**, click **Check for model updates**. The app downloads a short list from this
+   app's releases on GitHub (or, if that fails, from Hugging Face).
+2. If there is a newer model, the app says which one and how many MB it is, and asks. Click **Download**.
+3. The new files are downloaded and checked, and the new reader is tested on a few sample lines. Only if it passes does
+   the app switch to it. If anything goes wrong, the current model stays.
+
+**Check once a week** makes the app look by itself when it starts (it is off at first). **Use the built-in model** goes
+back to the models the app came with. If an updated model ever fails to load, or the app closes unexpectedly twice in a
+row with it, the app goes back to the built-in model by itself and says so in this section. If the update changed a
+book model and you download the book models later, the changed one comes from Hugging Face with them.
 
 ## 8. Tips for good results
 
@@ -168,9 +186,9 @@ The language button (top right) switches between English and Farsi; the app reme
 
 Everything runs on your Mac. Images, PDFs, books and text never leave it, and the app collects nothing. It uses the
 internet only to download the book models, when you click **Download**: a plain download from GitHub or Hugging
-Face, sending nothing of yours.
+Face, sending nothing of yours; and, when you check for model updates, the list of models from GitHub (or Hugging Face) and the new model from Hugging Face.
 
-The app keeps its settings, the book models and conversions in progress in
+The app keeps its settings, the book models, an updated model and conversions in progress in
 `~/Library/Application Support/KetabOCR`; finished books go to `~/Documents/Ketab OCR`.
 
 ## 11. FAQ and troubleshooting
@@ -200,6 +218,8 @@ runs on Intel Macs.
 **How do I uninstall it?** Drag **Ketab OCR** from Applications to the Bin, and delete
 `~/Library/Application Support/KetabOCR` (in Finder: **Go → Go to Folder…**) to remove the book models and the list
 of conversions. Your finished books in `Documents/Ketab OCR` are yours to keep or delete.
+
+**The app closed by itself.** Start it again and open the **Help and about** tab: under **If the app closes unexpectedly**, tap or click **Copy crash report** and paste it into a [new issue](https://github.com/saeid-h/ketab-ocr-apps/issues/new/choose), with what you were doing (for example, which page of how long a book). The report holds no text or images you read. The report is also a file: `~/Library/Application Support/KetabOCR/crash.log` (**Show in Finder** opens it).
 
 ## Credits and licence
 

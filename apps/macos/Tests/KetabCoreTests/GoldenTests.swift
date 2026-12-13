@@ -12,9 +12,9 @@ import Testing
         let json = try! JSONSerialization.jsonObject(with: Data(contentsOf: url)) as! [String: Any]
         return json["images"] as! [String: [String: Any]]
     }()
-    static let withFinder = try! KetabOcr(reader: Data(contentsOf: cache.appendingPathComponent("models/v9.onnx")),
+    static let withFinder = try! KetabOcr(reader: Data(contentsOf: cache.appendingPathComponent("models/v10.onnx")),
                                           lines: Data(contentsOf: cache.appendingPathComponent("book/lines.onnx")))
-    static let plain = try! KetabOcr(reader: Data(contentsOf: cache.appendingPathComponent("models/v9.onnx")), lines: nil)
+    static let plain = try! KetabOcr(reader: Data(contentsOf: cache.appendingPathComponent("models/v10.onnx")), lines: nil)
 
     func gray(_ path: String) throws -> Gray { try Gray(contentsOf: Self.samples.appendingPathComponent(path)) }
     var names: [String] { Self.reference.keys.sorted() }
