@@ -1,12 +1,12 @@
 # Ketab OCR for Android: user manual
 
-[فارسی](fa.md) · Version 0.2 · Android 9 or newer
+[فارسی](fa.md) · Version 0.3 · Android 9 or newer
 
 Ketab OCR reads printed Persian text from photos, scans, screenshots and PDFs, and converts whole PDF books into a
 searchable PDF, a Word document, an EPUB or text. Everything runs on your phone: your images, books and text are never
-uploaded. The internet is used only to download the book models and model updates, and only when you ask.
+uploaded. The internet is used only to download the book models and updates, and only when you ask.
 
-<p align="center"><img src="images/en/demo.gif" width="300" alt="Demo: a page of the test book opened, a paragraph selected and read, then the whole page"></p>
+<p align="center"><img src="images/en/demo.gif" width="300" alt="Demo: a page of the test book is opened and read, a line the reader was not sure of is corrected, and the text is ready to copy"></p>
 
 The text reader and the book pipeline are [Ketab OCR](https://github.com/iw4p/ketab-ocr) by Nima Akbarzadeh
 ([@iw4p](https://github.com/iw4p)). This app is a native Android port of his pipeline and gives the same results as his
@@ -16,17 +16,16 @@ Python package. See [credits](../../credits.md).
 
 1. [Install](#1-install)
 2. [The app at a glance](#2-the-app-at-a-glance)
-3. [Read text from a photo or image](#3-read-text-from-a-photo-or-image)
-4. [The text](#4-the-text)
-5. [PDFs](#5-pdfs)
-6. [Recent documents](#6-recent-documents)
-7. [Convert a book](#7-convert-a-book)
-8. [Settings](#8-settings)
-9. [Help and About](#9-help-and-about)
-10. [Tips for good results](#10-tips-for-good-results)
-11. [Limits](#11-limits)
-12. [Privacy](#12-privacy)
-13. [FAQ and troubleshooting](#13-faq-and-troubleshooting)
+3. [Open: start here](#3-open-start-here)
+4. [Read](#4-read)
+5. [Check](#5-check)
+6. [Export](#6-export)
+7. [Whole books](#7-whole-books)
+8. [Settings and updates](#8-settings-and-updates)
+9. [Tips for good results](#9-tips-for-good-results)
+10. [Limits](#10-limits)
+11. [Privacy](#11-privacy)
+12. [FAQ and troubleshooting](#12-faq-and-troubleshooting)
 
 ## 1. Install
 
@@ -42,228 +41,202 @@ The app is not in Google Play yet. Install it from GitHub:
    | `ketab-ocr-android-<version>-armeabi-v7a.apk` | Older 32-bit phones |
    | `ketab-ocr-android-<version>-x86_64.apk` | Emulators and some Chromebooks |
 
-   You don't need `ketab-book-models-….zip`: the app downloads it when you first convert a book.
+   You don't need `ketab-book-models-….zip`: the app downloads it when you first read a book.
 3. Open the downloaded file. Android asks you to allow installs from this source (your browser or file manager):
    tap **Settings**, turn on **Allow from this source**, go back and tap **Install**.
 4. Open **Ketab OCR** from your app list. A short introduction shows on the first start.
 
 To check the download, compare its SHA-256 with `SHA256SUMS.txt` in the same release.
 
-To update, install the newer APK over the old one. Your documents, books and models are kept.
+From 0.3 on, the app can tell you about a new version ([App updates](#app-updates)). To update by hand, install the newer APK over the old one. Your documents, books and models are kept.
 
 ## 2. The app at a glance
 
-The app has three tabs at the bottom:
+<img src="images/en/01-home.png" width="260" alt="The first screen: the buttons to open something, and the lists of unfinished and finished work">
 
-- **Read:** take a photo, choose an image or open a PDF, then read all of it or the part you select.
-- **Books:** convert a whole PDF book, with its headings, poems, footnotes, tables and pictures.
-- **Settings:** language, theme, privacy and storage, the book models, help and about.
+Everything goes through the same four steps, shown at the top of the screen:
 
-The **?** at the top right opens the help screen from every tab.
+1. **Open** a photo, a screenshot or a PDF.
+2. **Read** the page, a part of it, or a whole book.
+3. **Check** the lines the reader was not sure of, each next to its print.
+4. **Export:** copy, share or save the text, or make a Word document, an EPUB or a searchable PDF of a book.
 
-## 3. Read text from a photo or image
+Tap a step to go back to it. One colour has one meaning everywhere: **yellow** marks what is still to be checked.
 
-<img src="images/en/01-home.png" width="260" align="right" alt="The Read tab with Take photo, Choose image and Open PDF, and the Recent list">
+The gear or **Settings** at the top holds the language, the theme, updates, help and licences.
 
-On the **Read** tab:
+## 3. Open: start here
 
 - **Take photo** opens the camera. The photo goes straight to Ketab OCR and isn't saved in your gallery.
 - **Choose image** opens the system photo picker. The app sees only the image you pick, not your other photos.
-- **Open PDF** opens a PDF (see [PDFs](#5-pdfs)).
+- **Open PDF** opens the system file picker. If the list is empty, tap **☰** at the top left and choose **Downloads** or
+  another folder or cloud drive.
+- From another app: share an image or a PDF to **Ketab OCR**, or choose **Open with → Ketab OCR**.
 
-You can also share an image or a PDF to **Ketab OCR** from your gallery, a file manager, a browser or a messaging app,
-or choose **Open with → Ketab OCR**.
+What you open is listed here, so you can stop and come back:
 
-<br clear="right">
+- **Unfinished:** pages not read yet, lines still to check, books being read. Tap one to go on where you were.
+- **Finished:** what you copied, saved or made files of. Open it again to make another format.
 
-<img src="images/en/02-select.png" width="260" align="right" alt="A paragraph selected on a book page">
+The bin beside an entry deletes it: a photo with its text, a book with the files kept inside the app. Files you saved
+or shared elsewhere stay.
 
-The image opens on its own screen.
+## 4. Read
 
-- **Pinch** with two fingers to zoom, and move the image with two fingers.
-- **Drag with one finger** to select the text you want: a box shows the selection and the rest is dimmed. Drag a
-  corner of the box to adjust it.
-- **Read selection** reads what is in the box, as one paragraph.
-- **Whole page** (or **Read page** when nothing is selected) reads the whole image line by line, in reading order:
-  columns from right to left.
+<img src="images/en/02-read.png" width="260" alt="A book page opened at the Read step">
 
-A selection from a few lines up to a paragraph gives the most exact text. On a page with columns, select one column
-at a time, or use **Whole page**.
+- **Read page** reads the whole page line by line, in reading order: columns from right to left, footnotes last.
+- Or **drag over the page** to select the lines you want, and tap **Read selection**. A few lines to a paragraph works best.
 
-<br clear="right">
+Pinch with two fingers to zoom and move the page; drag with one finger to select. Drag a corner of the box to adjust it.
 
-<img src="images/en/03-result.png" width="260" align="right" alt="The page after reading, with the text card under it">
+If the reader was sure of every line you go straight to Export. If not, you go to Check.
 
-After reading:
+### A PDF
 
-- Each line read is outlined on the page. **Red** lines are ones the reader is less sure of (under 85%): check them.
-- **Tap a line** on the page to copy just that line.
-- The card under the page shows the start of the text, the number of lines, the average confidence and the time it
-  took. Tap **Text** to open all of it.
-- **Copy** and **Share** at the top act on all of the text.
+<img src="images/en/05-pdf.png" width="260" alt="A PDF just opened, with the question What should be read?">
 
-<br clear="right">
+For a PDF the app first asks **What should be read?**
 
-## 4. The text
+- **The whole book:** every page, with its headings, poems, footnotes, tables and pictures. See [Whole books](#7-whole-books).
+- **Some pages:** the same for the pages you write, such as `1-20, 25`. Persian digits work too.
+- **Only this page:** one page, read like an image. This needs no extra models.
 
-<img src="images/en/04-text.png" width="260" align="right" alt="The text sheet with Copy, Share and Save">
+## 5. Check
 
-**Text** opens the full text, right to left, one line per printed line.
+<img src="images/en/03-check.png" width="260" alt="The Check step: the page, the print of one line, and its text to confirm or correct">
 
-- You can **correct** the text right there. Your changes are kept with the page.
-- **Copy** puts it on the clipboard, **Share** sends it to another app, **Save** writes it to a `.txt` file wherever
-  you choose.
-- **Confidence** is how sure the reader is, on average. At 90% or more the text is usually exact.
+The reader knows how sure it is of each line. The lines it was less sure of are yellow on the page, and the app goes through
+them one by one: **Does this match?** Above is the line as it is printed, below it the text that was read.
 
-The reader copies the page as it is printed: old spellings stay as printed (for example `میدادم` without a half-space),
-and so do vowel marks such as `حقّ`.
+- **It's right** keeps the line and goes to the next one.
+- **Fix** lets you correct the text; the button then becomes **Save the correction**.
+- The arrows go to the next and the previous line, without an answer.
+- **Skip checking** goes straight to Export. The lines stay yellow, and you can come back at any time.
 
-<br clear="right">
+**You can correct any line**, also one that isn't yellow: tap it on the page. This matters, because the reader is sometimes
+wrong and sure of it, above all on blurred or worn print. When every word counts, compare the whole text with the page.
 
-## 5. PDFs
+## 6. Export
 
-<img src="images/en/05-pdf.png" width="260" align="right" alt="A PDF page with the strip of pages under it">
+<img src="images/en/04-export.png" width="260" alt="The Export step: the text of the page, with the button Copy">
 
-**Open PDF** opens the system file picker. Pick a PDF; if the list is empty, tap **☰** at the top left and choose
-**Downloads** or another folder or cloud drive.
+The text comes with your corrections, one line per printed line. You can still edit it here.
 
-- The title bar shows the page you are on. Tap a page in the **strip** under the page to go to it.
-- Select and read a page as you would a photo. **Read page** reads the whole page line by line, in reading order.
-- The text read on each page is kept with that page.
-
-To convert many pages, or a whole book, into one document, use the **Books** tab instead.
-
-<br clear="right">
-
-## 6. Recent documents
-
-The images and PDFs you open are listed under **Recent** on the Read tab, newest first, with the start of their text.
-Tap one to open it again with its text; the **⋮** menu deletes it.
-
-Recent documents stay on your phone only. To stop keeping them, or to delete all of them, see [Settings](#8-settings).
-
-## 7. Convert a book
-
-The **Books** tab converts a PDF book, or chosen pages of it, into the formats you pick:
-
-| Format | What you get |
-|---|---|
-| Searchable PDF | The page images with an invisible text layer: search, select and copy text in any PDF reader. |
-| Word document | A `.docx` with right-to-left paragraphs, headings (Word's navigation pane), tables, poems and pictures. |
-| EPUB e-book | An e-book with a table of contents, for e-book readers. |
-| Markdown | Text with headings, tables and footnotes marked up. |
-| Plain text | Just the text. |
-
-The book reader finds the page's layout: headings, body text, poems (couplets side by side), footnotes, tables,
-pictures and their captions, running headers and page numbers. It puts the lines in reading order and builds a table
-of contents from the headings.
-
-### The book models
-
-<img src="images/en/06-models.png" width="260" align="right" alt="The Books tab before the book models are installed">
-
-Book mode needs extra models (195 MB). They are not inside the app, to keep the app small.
-
-- **Download** shows a note first, then downloads them from this app's GitHub release page. If that fails, the app
-  downloads the same files from the models' home on Hugging Face (`huggingface.co/iw4p/ketab-ocr`). Wi-Fi is
-  recommended. You can cancel and download again later.
-- **From a file** installs them from `ketab-book-models-….zip`, if you downloaded it from the release page yourself
-  (for example on a computer) and copied it to the phone.
-
-Every file is checked before it is used. A damaged or incomplete download is refused, so you can simply try again.
-You can delete the models with **Delete models**, here or in Settings.
-
-<br clear="right">
-
-### Start a conversion
-
-<img src="images/en/07-setup.png" width="260" align="right" alt="Setting up a conversion: title, pages and formats">
-
-1. Tap **Choose a PDF book** and pick the PDF.
-2. Check the **Book title**. It is used for the files and inside them.
-3. **Pages:** leave it empty for the whole book, or write the pages you want, such as `1-20, 25`. Persian digits work
-   too. Under the box you see how many pages that is.
-4. Under **Make**, tick the formats you want.
-5. Tap **Start**.
-
-The first time, Android 13 and later ask whether the app may show notifications. Allow it to see the progress outside
-the app; the conversion also works without it.
-
-<br clear="right">
-
-### While it runs
-
-<img src="images/en/08-running.png" width="260" align="right" alt="A book being converted, with the page it is on and the time left">
-
-The book's card shows the page it is on and about how long is left. The conversion goes on in the background with a
-notification, also when you leave the app or turn off the screen. A page takes a few seconds, depending on the phone:
-a 300-page book can take 15 minutes or more.
-
-- **Stop** stops after the current page. Every page read so far is kept.
-- **Continue** goes on from where it stopped. If the phone restarts or the app is closed, the conversion goes on from
-  its last page too.
-- If you start another book, it waits until the one before it is done.
-
-<br clear="right">
-
-### The finished book
-
-<img src="images/en/09-done.png" width="260" align="right" alt="A finished book with its files">
-
-Each format you chose has three buttons:
-
-- **Open** opens the file in an app that reads it (a PDF reader, Word, an e-book reader).
+- **Copy** puts all of it on the clipboard.
 - **Share** sends it to another app.
-- **Save** copies it to a folder you choose, such as Downloads or a cloud drive.
+- **Save** writes it to a `.txt` file (UTF-8).
+- On a tablet or a phone held sideways, the page is beside the text: tap a line on it to copy just that line.
 
-The 🗑 button deletes the book and its files from the app. Save the files you want to keep first.
+Below you see how many lines were read, the reader's average confidence and the time it took. If lines were left unchecked,
+a yellow note says how many. The text is as the page prints it: old spellings, half-spaces and vowel marks are kept.
 
-<br clear="right">
+A whole book has other formats: see [Make the files](#make-the-files).
 
-## 8. Settings
+## 7. Whole books
 
-<img src="images/en/10-settings.png" width="260" align="right" alt="The Settings tab">
+A book, or some pages of one, goes through the same steps. Choose **The whole book** or **Some pages** when you open the PDF,
+check the **Book title** (it goes into the files), and tap **Start reading**.
 
-- **Language:** Persian or English. The app starts in Persian. On Android 13 and later you can also set it under
-  *Settings → Apps → Ketab OCR → Language*.
-- **Theme:** light, dark, or the same as the phone (**System**).
-- **Wallpaper colours** (Android 12 and later): use your wallpaper's colours instead of Ketab's teal and amber.
-- **Keep recent documents:** when off, a document is removed when you close it.
-- **Delete all recent documents** frees the space they use (shown on the button).
-- **Book models:** the same card as on the Books tab: download, install from a file, or delete.
-- **Help** and **About**.
+### The book models (once)
 
-<br clear="right">
+Reading a book with its headings, poems and tables needs extra models (195 MB). The app asks for them the first time, on the
+same screen. Tap **Download**: they come from this app's
+[releases page](https://github.com/saeid-h/ketab-ocr-apps/releases) on GitHub or, if that fails, from the models' home on
+[Hugging Face](https://huggingface.co/iw4p/ketab-ocr). Every file is checked before it is used.
 
-## 9. Help and About
+No internet on this phone? Download `ketab-book-models-….zip` from the [releases page](https://github.com/saeid-h/ketab-ocr-apps/releases)
+on another one, copy it over and tap **From a file**. **Delete models** in Settings frees the space; you can download them again
+later.
 
-<img src="images/en/11-help.png" width="200" align="right" alt="Help screen">
-<img src="images/en/12-about.png" width="200" align="right" alt="About screen">
+### While it is read
 
-- **Help** gives short instructions and tips, a link to this manual and, if the app has ever closed by itself, a
-  crash report to copy ([FAQ](#13-faq-and-troubleshooting)).
-- **About** shows the credits, the privacy note, the versions of the app, the reader and the models, and the
-  open-source licences.
+<img src="images/en/06-book-read.png" width="260" alt="A book being read: the progress, and a tile for each page">
 
-<br clear="right">
+You see the page it is on and about how long is left. Each page has a tile: blue is read, **yellow** has lines to check.
+
+- **Check now** starts checking the pages read so far, while the rest is being read.
+- **Stop** stops after the current page. **Continue** goes on from there, also after you close the app or restart the
+  phone.
+
+The book is read in the background, with its progress in a notification: you can use other apps or turn the screen off.
+The app asks once to show notifications.
+
+### Check a book
+
+<img src="images/en/07-book-check.png" width="260" alt="Checking a book: page tiles, the page, and one line to confirm">
+
+Checking works as for one page, with the page tiles at the top. Tap a tile to go to that page. You don't have to do it in one go:
+your answers are saved at once.
+
+### Make the files
+
+<img src="images/en/08-book-export.png" width="260" alt="The files of a book: formats to tick, and the files made">
+
+Tick the formats you want and tap **Make … files**:
+
+| format | file | for |
+|---|---|---|
+| Word document | `book.docx` | editing, in Word or LibreOffice |
+| EPUB e-book | `book.epub` | e-book readers, with a table of contents |
+| Searchable PDF | `searchable.pdf` | the pages as they are, with the text behind them to search and copy |
+| Markdown | `book.md` | notes and web pages |
+| Plain text | `book.txt` | anything else |
+
+Your corrections go into every file. Headings, couplets, footnotes, tables and pictures are kept where the format allows; page
+headers and page numbers are left out.
+
+Each file has three buttons: **open** it in another app, **share** it, or **save** it to a folder you choose. The files
+stay inside the app until you save them or delete the book.
+
+You can come back later, correct more lines or tick another format, and make the files again. Making a file again replaces
+the earlier one, so save a file you edited yourself under another name.
+
+## 8. Settings and updates
+
+<img src="images/en/09-settings.png" width="260" alt="Settings, with App updates and Model updates">
+
+- **Language:** Farsi or English. On Android 13 and later you can also set it under *Settings → Apps → Ketab OCR → Language*.
+- **Theme:** the same as the phone (**System**), light or dark. **Wallpaper colours** (Android 12 and later) uses your
+  wallpaper's colours instead of Ketab's blue.
+- **Keep recent documents:** what you open stays on the phone so you can come back to it. When off, a document is removed
+  when you close it. **Delete all recent documents** frees the space they use.
+- **Book models:** download them, install them from a file, or delete them.
+- **Help:** short instructions, a link to this manual and, if the app ever closed by itself, a crash report to copy.
+- **About and licences:** the credits, the versions and the open-source licences.
+
+<img src="images/en/11-dark.png" width="260" alt="The Check step in the dark theme">
+
+### App updates
+
+The app can tell you when a new version is out:
+
+1. In **Settings → App updates**, tap **Check for a new version**. Or turn on **Check once a week**, and the app looks by
+   itself and shows a new version on the first screen (this is off at first).
+2. If there is a new version, the app shows what is new and its size. **Download** gets it; **Later** hides the offer.
+3. The app checks the file (its size and SHA-256, and that it is signed with the same key), then tap **Install**. Android
+   asks for your permission; the first time it also asks you to allow installs from Ketab OCR.
+4. Your documents, books, models and settings stay.
+
+The app asks this project's release page on GitHub, and sends nothing about you or your files. Versions before 0.3 did not have
+this, so the step to 0.3 is made [by hand](#1-install).
 
 ### Model updates
 
-The app reads with the models of the Ketab OCR release it was made for. When Nima Akbarzadeh publishes a better reader,
-the app can move to it without a new app version:
+The app reads with the models of the Ketab OCR release it was made for. When Nima Akbarzadeh publishes a better reader, the app
+can move to it without a new app version:
 
-1. In **Help → Model updates**, tap **Check for model updates**. The app downloads a short list from this app's
-   releases on GitHub (or, if that fails, from Hugging Face).
-2. If there is a newer model, the app says which one and how many MB it is, and asks. Tap **Download**.
-3. The new files are downloaded and checked, and the new reader is tested on a few sample lines. Only if it passes does
-   the app switch to it. If anything goes wrong, the current model stays.
+1. In **Settings → Model updates**, tap **Check for model updates**. The app downloads a short list from this app's releases
+   on GitHub (or, if that fails, from Hugging Face).
+2. If there is a newer model, the app says which one and how many MB it is, and asks.
+3. The new files are downloaded and checked, and the new reader is tested on a few sample lines. Only if it passes does the app
+   switch to it. If anything goes wrong, the current model stays.
 
-**Check once a week** makes the app look by itself when you open it (it is off at first). **Use the built-in model**
-goes back to the models the app came with. If an updated model ever fails to load, or the app crashes twice in a row
-with it, the app goes back to the built-in model by itself and says so in this section. If the update changed a book
-model and you download the book models later, the changed one comes from Hugging Face with them.
+**Check once a week** makes the app look by itself (off at first). **Use the built-in model** goes back to the models the app came
+with. If an updated model ever fails to load, or the app closes unexpectedly twice in a row with it, the app goes back by itself
+and says so here.
 
-## 10. Tips for good results
+## 9. Tips for good results
 
 - **Select only the text.** Pictures, rules, page edges and the next column can confuse the reader.
 - **Photograph straight on.** Hold the phone parallel to the page, with the text level. Tilted lines read worse.
@@ -275,31 +248,31 @@ model and you download the book models later, the changed one comes from Hugging
 - **For books,** a PDF made from a good scan (200–300 dpi) gives the best result. Try a few pages first (for example
   `1-10`) to see how the book comes out before converting all of it.
 
-## 11. Limits
+## 10. Limits
 
 - Printed text only. Handwriting and calligraphy (nastaliq) are not supported.
 - In books, formulas come out as pictures, and text inside pictures is not read (except pictures made mostly of text
   lines, such as charts of labelled boxes). Tables printed over a photo or a large watermark can split cells wrongly.
-- On the Read tab, a PDF is read one page at a time. Use the Books tab for many pages.
+- The reader is sometimes wrong and sure of it, so checking the yellow lines does not catch every mistake.
 - Large images are scaled down to 2400 pixels on the longest side before reading. PDF pages are drawn at 200 dpi, at
   most 2200 pixels on the longest side; the searchable PDF keeps the pages at that resolution.
-- Book conversion needs memory: on phones with little memory, close other apps while a book converts.
+- Reading a book needs memory: on phones with little memory, close other apps while a book is read.
 - PDFs protected with a password can't be opened.
 
-## 12. Privacy
+## 11. Privacy
 
-- Reading and converting run on your phone. Nothing you open, read or convert is uploaded.
-- The app uses the internet only to download the book models, when you tap **Download**: from GitHub, or from Hugging
-  Face if GitHub fails; and, when you check for model updates, the list of models from GitHub (or Hugging Face) and the
-  new model from Hugging Face. Nothing about you or your files is sent.
+- Reading, checking and making files run on your phone. Nothing you open, read or correct is uploaded.
+- The app uses the internet only when you ask: to download the book models (from GitHub, or from Hugging Face if GitHub fails), and to
+  check for updates. That check gets the list of versions and models from GitHub (or Hugging Face), and a new model from Hugging Face. If you
+  turn on a weekly check, it does this by itself once a week. Nothing about you or your files is sent.
 - The app sees only the files you pick or share with it. Photos taken in the app are not saved in your gallery.
-- Recent documents and converted books are stored inside the app on your phone. Delete them in the app, or uninstall
-  the app to remove everything.
+- Documents, books and corrections are stored inside the app on your phone. Delete them in the app, or uninstall the app to
+  remove everything.
 
-## 13. FAQ and troubleshooting
+## 12. FAQ and troubleshooting
 
-**Does the app need the internet?** Only to download the book models, once, and model updates if you check for them. Reading photos and PDFs works offline
-from the first start, and so does converting books once the models are installed.
+**Does the app need the internet?** Only to download the book models, once, and to check for updates\. Reading photos and
+single PDF pages works offline from the first start, and so does reading books once the models are installed.
 
 **"This image could not be opened."** The file may not be an image, or the app that shared it didn't give access.
 Save the image to your gallery first and use **Choose image**.
@@ -311,7 +284,7 @@ first.
 **"No text was found."** Select a smaller part around the text, or take a sharper photo.
 
 **The text has mistakes.** Select a smaller area that holds only text, or take a sharper, straighter photo (see
-[tips](#10-tips-for-good-results)). If a clear printed line still reads wrong, please
+[tips](#9-tips-for-good-results)). If a clear printed line still reads wrong, please
 [report it](https://github.com/saeid-h/ketab-ocr-apps/issues/new/choose) with the image. Bad readings help the model's
 author improve it.
 
@@ -322,11 +295,11 @@ lines.
 `ketab-book-models-….zip` from the [releases page](https://github.com/saeid-h/ketab-ocr-apps/releases) on any device,
 copy it to the phone and use **From a file**.
 
-**A conversion failed.** Tap **Continue**: it goes on from the last page. If it fails again on the same book, please
+**Reading a book failed.** Tap **Continue**: it goes on from the last page. If it fails again on the same book, please
 [report it](https://github.com/saeid-h/ketab-ocr-apps/issues/new/choose).
 
-**The conversion is slow or stops when the screen is off.** Allow notifications for the app, and on some phones turn
-off battery optimisation for Ketab OCR (*Settings → Apps → Ketab OCR → Battery*). A stopped conversion goes on from
+**Reading a book is slow or stops when the screen is off.** Allow notifications for the app, and on some phones turn
+off battery optimisation for Ketab OCR (*Settings → Apps → Ketab OCR → Battery*). A stopped book goes on from
 its last page when you tap **Continue**.
 
 **Open says no app can open the file.** Install a reader for that format (an e-book reader for EPUB, a word
@@ -336,10 +309,10 @@ processor for Word), or use **Save** or **Share** instead.
 [Install](#1-install)). If you see *App not installed*, you may have the wrong APK for your phone: try `arm64-v8a`, or
 `armeabi-v7a` on an old phone.
 
-**How do I uninstall?** Press and hold the app icon → **Uninstall**. This removes the app, its recent documents,
-converted books and models.
+**How do I uninstall?** Press and hold the app icon → **Uninstall**. This removes the app, its documents,
+books and models.
 
-**The app closed by itself.** Start it again and open **Help** (the **?** at the top of the Read tab): under **If the app closes unexpectedly**, tap or click **Copy crash report** and paste it into a [new issue](https://github.com/saeid-h/ketab-ocr-apps/issues/new/choose), with what you were doing (for example, which page of how long a book). The report holds no text or images you read. On Android 11 and later the report also says why the system ended the app, for example too little memory during a long book.
+**The app closed by itself.** Start it again and open **Settings → Help**: under **If the app closes unexpectedly**, tap **Copy crash report** and paste it into a [new issue](https://github.com/saeid-h/ketab-ocr-apps/issues/new/choose), with what you were doing (for example, which page of how long a book). The report holds no text or images you read. On Android 11 and later the report also says why the system ended the app, for example too little memory during a long book.
 
 ## Credits and licence
 
@@ -350,4 +323,4 @@ Apache-2.0: [project](https://github.com/iw4p/ketab-ocr) ·
 sharing them.
 
 This app is MIT licensed: [github.com/saeid-h/ketab-ocr-apps](https://github.com/saeid-h/ketab-ocr-apps). Third-party
-licences are listed on the About screen and in [NOTICE](../../../NOTICE).
+licences are listed in Settings → About and licences and in [NOTICE](../../../NOTICE).

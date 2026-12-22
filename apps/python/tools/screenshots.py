@@ -104,10 +104,10 @@ shot("01-home")
 
 window.settings()
 shot("09-settings")
-bar = window.view.verticalScrollBar()
-bar.setValue(bar.maximum())
-shot("10-settings-end")
 if os.environ.get("KETAB_SHOTS"):  # for looking at, not for the manual
+    bar = window.view.verticalScrollBar()
+    bar.setValue(bar.maximum())
+    shot("10-settings-end")
     news = {"en": "What is new in this version.", "fa": "تازه‌های این نسخه."}
     window.offer = gui.AppUpdate("99.0.0", "r", "ketab_gui.py", 120000, news)
     window.home()

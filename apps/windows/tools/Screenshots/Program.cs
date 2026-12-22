@@ -121,18 +121,21 @@ if (args.Length > 0 && args[0] == "demo")
       }
     }
     Record(1);
-    Finish(w.OpenFile(worn));
+    w.OpenImage(File.ReadAllBytes(worn), S.Fa ? "گلستان" : "Golestan");
     Record(1.2);
     Click(w, S.T("read_page"));
     Record(0, () => w.Step == Step.Check);
     Record(2);
-    while (w.Step == Step.Check)  // each unsure line: "It's right", then on to Export
+    foreach (var right in new[] { "گناه فاحش ندرد و وظیفهٔ روزی به خطای منکر نبرد.", "دوستان را کجا کنی محروم" })  // as the book has them
     {
-      var document = (Document)w.Item!;
-      if (document.Left(0) > 0) Press(w, Key.Enter, PhysicalKey.Enter);
-      else Click(w, S.T("to_export"));
+      Press(w, Key.Tab, PhysicalKey.Tab);
+      Record(0.5);
+      Find<TextBox>(w).Text = right;
       Record(1.5);
+      Press(w, Key.Enter, PhysicalKey.Enter);
+      Record(0.8);
     }
+    Click(w, S.T("to_export"));
     Record(2);
     w.Close();
     var gif = Path.Combine(output, lang, "demo.gif");
@@ -162,7 +165,7 @@ foreach (var lang in args.Length > 0 ? args : ["en", "fa"])
   var w = NewWindow();
 
   // a photo: Read, Check, Export
-  Finish(w.OpenFile(worn));
+  w.OpenImage(File.ReadAllBytes(worn), S.Fa ? "گلستان" : "Golestan");
   var document = (Document)w.Item!;
   Check(w.Step == Step.Read, "an image opens at Read");
   Find<PageView>(w).Select(new Rect(150, 320, 1250, 420));
@@ -240,8 +243,6 @@ foreach (var lang in args.Length > 0 ? args : ["en", "fa"])
 
   w.Settings();
   Shot(w, lang, "09-settings");
-  Find<ScrollViewer>(w).ScrollToEnd();
-  Shot(w, lang, "10-settings-end");
   Palette.Apply("dark");
   w.Open(book);
   w.Go(Step.Check);
