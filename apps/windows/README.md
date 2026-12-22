@@ -7,9 +7,9 @@ User manual: [English](../../docs/manuals/windows/en.md) · [فارسی](../../d
 | folder | what |
 |---|---|
 | `src/Ketab.Core` | the port of ketab-ocr: reader, line finder, bidi, page reading, book mode and its exports |
-| `src/Ketab.App` | the Avalonia interface ([ADR 0007](../../docs/decisions/0007-avalonia-for-windows.md)) |
+| `src/Ketab.App` | the Avalonia interface: open, read, check, export ([ADR 0007](../../docs/decisions/0007-avalonia-for-windows.md)) |
 | `tests/Ketab.Core.Tests` | golden tests against the Python reference, including the book golden test |
 | `tools` | bidi table generator, icon, manual screenshots |
 
-Build and test: see [docs/development.md](../../docs/development.md#windows). Releases: tags `windows-v*`
+Build and test: see [docs/development.md](../../docs/development.md#windows). Releases: tags `release-*`
 ([docs/releasing.md](../../docs/releasing.md)).

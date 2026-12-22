@@ -16,3 +16,5 @@ next number when a choice would surprise a new contributor; never rewrite an acc
 | [0009](0009-ios-sideloaded-ipa.md) | iOS: the macOS app's KetabCore, released as an unsigned `.ipa` for sideloading |
 | [0010](0010-one-release-for-all-apps.md) | one release (`release-YYYY.MM.DD`) carries every app's files and the book model pack |
 | [0011](0011-model-updates.md) | the apps update their models when the user asks: `models.json` on the release, sha256 and a self-test before the switch |
+| [0012](0012-proofread-design.md) | one design for all apps: open, read, check, export; unsure lines are checked next to their print |
+| [0013](0013-app-updates.md) | the apps look for their own new versions when the user asks: `apps.json` on the release |

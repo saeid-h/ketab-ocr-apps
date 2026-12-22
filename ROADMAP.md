@@ -15,6 +15,7 @@ Each phase is a GitHub milestone; its parts are issues.
 | 4 | macOS | SwiftUI app with a Swift port on ONNX Runtime and PDFium ([ADR 0008](docs/decisions/0008-macos-swift-port-onnx.md)): image, page and book mode; `.dmg` release | ✅ `macos-v0.1.0` |
 | 5 | iOS | SwiftUI app for iPhone and iPad on the macOS app's `KetabCore` sources ([ADR 0009](docs/decisions/0009-ios-sideloaded-ipa.md)): image, page and book mode; unsigned `.ipa` for sideloading | ✅ `ios-v0.1.0` |
 | 6 | all | 0.2 for every app in one release ([ADR 0010](docs/decisions/0010-one-release-for-all-apps.md)): Ketab OCR 1.8.0 and reader `v10`, verse order in books, crash reports, model updates ([ADR 0011](docs/decisions/0011-model-updates.md)), the Windows crash fix | ✅ `release-2026.12.13` |
+| 7 | all | 0.3: one design for a photo and a book, open, read, check, export ([ADR 0012](docs/decisions/0012-proofread-design.md)); the apps look for their own new versions ([ADR 0013](docs/decisions/0013-app-updates.md)); Ketab OCR 1.8.1 | ✅ `release-2026.12.21` |
 
 ## Open questions for later phases
 
@@ -22,5 +23,7 @@ Each phase is a GitHub milestone; its parts are issues.
   are a pack attached to the release and downloaded by the app after a notice.
 - **Distribution.** Google Play, F-Droid, Microsoft Store and the App Store need accounts and reviews; until then
   releases are on GitHub.
+- **Self-update on Windows and macOS.** The apps find and offer a new version, but the user replaces the old one by hand. An app
+  that replaces itself should be signed first.
 - **Signing.** Android releases need a release key kept outside the repository (GitHub Actions secrets); Windows and
   Apple builds need certificates for a warning-free install.

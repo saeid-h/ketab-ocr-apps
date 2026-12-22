@@ -18,7 +18,8 @@ stay published; old apps keep downloading the book models from them.
 `.github/workflows/release.yml` runs on the tag. It calls the five builders (reusable workflows: they run the app's
 tests, build its files and hand them over as an artifact; they publish nothing themselves), then builds the book model
 pack `ketab-book-models-<revision>.zip` and the model list `models.json` with its `selftest-*.png` lines (what the
-apps read when they check for model updates; [models.md](models.md#model-updates)), writes `SHA256SUMS.txt` over every
+apps read when they check for model updates; [models.md](models.md#model-updates)) and the app list `apps.json` (what they
+read when they check for a new version of themselves; [ADR 0013](decisions/0013-app-updates.md)), writes `SHA256SUMS.txt` over every
 file and publishes the release.
 `scripts/release_notes.py` writes the notes: a table of the apps with their versions (an app whose version did not
 change since the previous `release-*` tag is marked *unchanged*), the ketab-ocr release and model revision used, the
@@ -35,6 +36,8 @@ from Hugging Face at the pinned revision instead.
 
 1. On `main`, with every CI green: set each changed app's version (above); in `CHANGELOG.md` turn each app's
    `### Unreleased` into `### [<version>] – <date>`.
+   Write `whats-new.json` anew: two or three plain sentences in English and Farsi, shown in every app when it offers the new
+   version.
 2. Update the manuals' screenshots if a UI changed (see below).
 3. Test the apps from the CI artifacts (Windows `.exe`, Android APK, …) on real devices.
 4. Dry run (optional): push a tag `release-test-<n>`. The workflow builds everything and makes a **draft** release
@@ -46,7 +49,8 @@ from Hugging Face at the pinned revision instead.
    ```
 6. Check the release page: every file there, `sha256sum -c SHA256SUMS.txt`, install the Android APK on a phone and
    read a sample, convert a book in one app (the book models come from the new release), and **Check for model
-   updates** in an app built for the previous release (it should offer the new release's models, or say it has them).
+   updates** and **Check for a new version** in an app of the previous release (it should offer the new version; on Android,
+   install it that way).
 
 Notes per app:
 
@@ -77,7 +81,9 @@ gh secret set ANDROID_KEYSTORE_PASSWORD; gh secret set ANDROID_KEY_ALIAS; gh sec
 ## Manual screenshots
 
 Each app's manual (`docs/manuals/<app>/en.md`, `fa.md`) shows the app in English and in Farsi. For Android, use an
-emulator (clean status bar) and the samples:
+emulator (clean status bar) and the worn samples (`samples/pages/golestan_worn.png`, `samples/book/golestan_worn.pdf`), which
+have lines to check. The pictures have the same names in every manual: `01-home`, `02-read`, `03-check`, `04-export`, `05-pdf`,
+`06-book-read`, `07-book-check`, `08-book-export`, `09-settings`, `11-dark`.
 
 ```bash
 adb shell settings put global sysui_demo_allowed 1
@@ -94,24 +100,30 @@ KETAB_OCR_DATA=$(mktemp -d) uv run --project apps/python apps/python/tools/scree
 KETAB_OCR_DATA=$(mktemp -d) uv run --project apps/python apps/python/tools/screenshots.py fa
 ```
 
+The Windows app's `apps/windows/tools/Screenshots` does the same with Avalonia's headless platform, on any OS
+(`KETAB_OCR_DATA=$(mktemp -d) dotnet run --project apps/windows/tools/Screenshots -- en fa`). Both walk through the app as a user
+would and stop with an error when a step does not work, so they are a test too.
+
 For the Mac app, `apps/macos/tools/screenshots.sh` starts the app built by `make_app.sh` with a scratch data folder
-and captures only its own window (`screencapture -l`), in both languages, reading the samples and converting the test
-book. The first run may ask to allow screen recording for the terminal.
+and captures only its own window (`screencapture -l`), in both languages, with a photo and the test book at every step.
+`apps/ios/tools/screenshots.sh` does the same on the Simulator. `KETAB_SHOTS=<folder>` makes either write somewhere else. The first run may ask to allow screen recording for the terminal.
 
 Keep the file names the manuals use; replace both languages together.
 
 ### Demo GIFs
 
 Each manual opens with a short demo, `images/<lang>/demo.gif` (12 fps or less, at most 900 px wide, a palette per
-GIF; a few hundred KB). All show page 3 of the test book (`samples/pages/golestan_p3.png`). Needs `ffmpeg`.
+GIF; a few hundred KB). All show the worn page 3 of the test book (`samples/pages/golestan_worn.png`): read it, correct a line,
+export. Needs `ffmpeg`.
 The README shows the Windows one (English).
 
 - **Python** and **Windows** render the real window offscreen, frame by frame:
   `KETAB_OCR_DATA=<scratch> uv run --project apps/python apps/python/tools/demo.py en` (then `fa`), and
   `KETAB_OCR_DATA=<scratch> dotnet run --project apps/windows/tools/Screenshots -- demo en fa`.
-- **Android**: on an emulator, `adb shell screenrecord /sdcard/demo.mp4` while choosing the image, dragging over the
-  first paragraph, reading it and opening the text; then ffmpeg (double speed, last frame held 2.5 s, 360 px wide).
-- **iOS**: `xcrun simctl io <device> recordVideo` while the app starts with `KETAB_OCR_OPEN=<page>` and
-  `KETAB_OCR_READ=page` (as `screenshots.sh` does); then ffmpeg (from the app's start, 1.5× speed, 320 px wide).
-- **macOS**: `screencapture -v -V 10 -l <window id>` of the app's own window (never the whole screen), started with
-  the same two variables; then ffmpeg (the first 7 s, 8 fps, 720 px wide).
+- **Android**: on an emulator, `adb shell screenrecord /sdcard/demo.mp4` while opening the image, reading it, correcting a line
+  and going to Export; then ffmpeg (1.8× speed, last frame held 2.5 s, 360 px wide).
+- **iOS**: `xcrun simctl io <device> recordVideo` while the app starts with `KETAB_OCR_OPEN=<page>` and `KETAB_OCR_STEP=demo`;
+  then ffmpeg (320 px wide).
+- **macOS**: pictures of the app's own window (`screencapture -l <window id>`, never the whole screen) one after another, while
+  it reads the page and the lines are corrected from the keyboard; then ffmpeg (8 fps, 900 px wide, `format=rgb24`, or the
+  window's transparent corners make the file many times larger).

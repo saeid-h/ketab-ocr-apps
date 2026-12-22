@@ -30,10 +30,10 @@ Open `apps/android` (not the repository root) in Android Studio. Set `sdk.dir` i
 |---|---|
 | `gradle/libs.versions.toml` | all versions; keep `onnxruntime` and `opencv` equal to the reference's (`scripts/make_golden.py.lock`) |
 | `ocr-core/src/main/.../core/` | the pipeline port (see [pipeline-spec.md](pipeline-spec.md)) |
-| `app/src/main/.../ui/` | Compose screens: `KetabApp` (home, results), `ImageSelector`, `InfoScreens` (Help, About) |
+| `app/src/main/.../ui/` | Compose screens: `KetabApp` (the frame), `Workspace` (steps bar, first screen), `StepScreens` (Read, Export, PDFs, books), `SettingsScreen` |
 | `app/src/main/res/values*/strings.xml` | English and Farsi texts; add every new string to both |
 
-Tips: the Farsi UI is tested with the language button in the app bar (it uses AndroidX per-app languages), or with
+Tips: the Farsi UI is tested with Settings → Language (it uses AndroidX per-app languages); debug builds have their own app id (`….debug`) and stand beside the released app, or with
 `adb shell cmd locale set-app-locales io.github.saeidh.ketab --locales fa`. To put the samples in the photo picker:
 
 ```bash

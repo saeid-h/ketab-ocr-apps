@@ -71,7 +71,7 @@ When the user asks (or weekly, if they turn it on), an app:
    rename); the update set it replaces is deleted.
 
 If the update set does not load, or the app closes unexpectedly twice in a row while it is in use, the app deletes it,
-goes back to the models it came with and says so in Help. **Use the built-in model** does the same on request.
+goes back to the models it came with and says so in Settings. **Use the built-in model** does the same on request.
 
 A new upstream release that keeps contract 1 needs no app change: bump the lock (`bump_upstream.py`) and release. A
 reader that breaks the contract (new inputs or outputs, another decoder) gets `contract: 2`; older apps then don't offer
@@ -79,14 +79,14 @@ it, and raising `min_app` in `make_models_json.py` does the same for any change 
 
 | app | status |
 |---|---|
-| Python, Windows, Android, macOS, iOS | 0.2 |
+| Python, Windows, Android, macOS, iOS | since 0.2 |
 
 ## Size on devices
 
 | app | models bundled | app download |
 |---|---|---|
 | Android 0.1 | `v9.onnx` + `lines.onnx` = 28 MB | 55 MB (arm64) |
-| Android 0.2 | `v10.onnx` + `lines.onnx` = 28 MB | about the same |
+| Android 0.2, 0.3 | `v10.onnx` + `lines.onnx` = 28 MB | about the same |
 
 Book mode needs `layout.onnx` (172 MB); bundling it would triple the app. Phase 1b decides between a download on
 first use and a smaller export ([ROADMAP](../ROADMAP.md)).

@@ -35,6 +35,9 @@ The test book (Golestan, `book/test_book.pdf`, and its page 3 as `pages/golestan
 screenshots and demos show: clean, typeset and public-domain text. The *Kaveh* scans stay for the tests: real 1921
 letterpress with show-through, a harder case than anyone's screenshots.
 
+The *worn* versions (`pages/golestan_worn.png`, `book/golestan_worn.pdf`) blur a few lines, so the reader is not sure of them:
+they are for the Check step, in the apps' own tests and in the manuals. No golden output is made of them.
+
 Book mode has its own reference: `expected/book/` holds what ketab-ocr's book converter makes of the typeset test book
 `book/test_book.pdf` (see [MANIFEST](../samples/MANIFEST.md#the-test-book)). A port must give each page the same lines
 (text exact, role and paragraph start equal, box within 3 px), the same reading order, couplet pairs, contents entries
@@ -61,9 +64,24 @@ The golden tests run on a device because they need OpenCV's and ONNX Runtime's A
 the reference). CI runs them on an emulator. Result on 0.1.0: **all 4 golden tests pass, all 16 samples identical
 to Python**, on a Galaxy S25 Ultra (Android 17) and on the API 36 emulator.
 
+## The other apps
+
+| app | run | what |
+|---|---|---|
+| Windows | `dotnet test apps/windows` | golden and book golden tests; model and app updates; saved pages with corrections |
+| Python | `uv run --project apps/python pytest apps/python/tests` | the window without a screen: every step for a page and a book, corrections in every file, 0.2 books, updates |
+| macOS, iOS | `swift test --package-path apps/macos` | OpenCV's routines against cv2, golden and book golden tests; model and app updates; saved pages with corrections |
+
+`apps/python/tools/screenshots.py` and `apps/windows/tools/Screenshots` also walk through the whole app and fail when a step does
+not work.
+
 ## Manual checks before a release
 
 1. Install the release APK on a phone; read `samples/lines/real_kaveh_paragraph.png` from the gallery, a camera
    photo of a printed page (select one paragraph) and a shared screenshot.
-2. Switch the language; check Help and About.
-3. Take the manual's screenshots ([releasing.md](releasing.md)).
+2. Read `samples/pages/golestan_worn.png`: two lines to check. Correct one, keep the other, and see both in the exported text.
+   Do the same with `samples/book/golestan_worn.pdf` (four lines, on pages 3 and 5) and look for the correction in the Word file.
+3. Close the app in the middle of a book and open it again: it goes on.
+4. Switch the language and the theme; check Settings, Help and the licences.
+5. **Check for a new version** in the released version, after the release.
+6. Take the manual's screenshots ([releasing.md](releasing.md)).
