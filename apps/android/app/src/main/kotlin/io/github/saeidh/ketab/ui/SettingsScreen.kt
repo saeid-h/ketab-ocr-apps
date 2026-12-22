@@ -74,8 +74,8 @@ fun SettingsScreen(model: OcrViewModel) {
         Note(stringResource(R.string.wallpaper_colors_detail))
       }
     }
-    AppUpdatesPanel()
     AppUpdateCard()
+    AppUpdatesPanel()
     Panel {
       Heading(R.string.models_title)
       ModelUpdatesRows()
