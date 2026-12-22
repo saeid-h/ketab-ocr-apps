@@ -22,14 +22,32 @@ public static class Roles
 }
 
 /// <summary>A text line of a page; compared by identity, like the Python objects.</summary>
-public sealed class Line(int[] box, string text, string visual, Role role = Role.Body, bool start = false, string reader = "ketab")
+public sealed class Line(int[] box, string text, string visual, Role role = Role.Body, bool start = false, string reader = "ketab",
+  double? confidence = null, bool @checked = false)
 {
+  /// <summary>Below this mean letter confidence a line is marked for checking, in every app.</summary>
+  public const double LowConfidence = 0.85;
+
   public int[] Box { get; } = box;
-  public string Text { get; } = text;  // logical (reading) order
-  public string Visual { get; } = visual;  // left-to-right as printed, for the searchable PDF's text layer
+  public string Text { get; private set; } = text;  // logical (reading) order
+  public string Visual { get; private set; } = visual;  // left-to-right as printed, for the searchable PDF's text layer
   public Role Role { get; set; } = role;
   public bool Start { get; set; } = start;  // starts a paragraph (or a heading, footnote, couplet)
   public string Reader { get; } = reader;  // "english" when the English reader's text was kept
+  public double? Confidence { get; } = confidence;  // how sure the reader was; null in pages saved before 0.3 (not in the reference)
+  public bool Checked { get; private set; } = @checked;  // the user looked at the line, and corrected it or not
+
+  /// <summary>The user should look at this line: the reader was unsure, and it goes into the running text.</summary>
+  public bool Unsure => !Checked && Text.Length > 0 && Confidence < LowConfidence && !Roles.OutOfFlow.Contains(Role);
+
+  /// <summary>The user looked at the line: <paramref name="correction"/> is its text, right as it was or corrected.</summary>
+  public void Check(string correction)
+  {
+    Checked = true;
+    if (correction == Text) return;
+    Text = correction;
+    Visual = Reader == "english" ? correction : Bidi.VisualLabel(correction);
+  }
 }
 
 public sealed class Asset(string label, int[] box, string file, double score, bool text = false)
@@ -68,10 +86,16 @@ public sealed class Page(
     ["name"] = Name,
     ["width"] = Width,
     ["height"] = Height,
-    ["lines"] = new JsonArray(Lines.Select(l => (JsonNode)new JsonObject
+    ["lines"] = new JsonArray(Lines.Select(l =>
     {
-      ["box"] = Ints(l.Box), ["text"] = l.Text, ["visual"] = l.Visual, ["role"] = l.Role.Value(), ["start"] = l.Start,
-      ["reader"] = l.Reader,
+      var o = new JsonObject
+      {
+        ["box"] = Ints(l.Box), ["text"] = l.Text, ["visual"] = l.Visual, ["role"] = l.Role.Value(), ["start"] = l.Start,
+        ["reader"] = l.Reader,
+      };
+      if (l.Confidence is { } c) o["confidence"] = c;
+      if (l.Checked) o["checked"] = true;
+      return (JsonNode)o;
     }).ToArray()),
     ["order"] = new JsonArray(Order.Select(i => (JsonNode)i).ToArray()),
     ["pairs"] = PairsJson(Pairs),
@@ -111,7 +135,7 @@ public sealed class Page(
       d["lines"]!.AsArray().Select(x => new Line(
         IntArray(x!["box"]), x["text"]!.GetValue<string>(), x["visual"]!.GetValue<string>(),
         Roles.Of(x["role"]!.GetValue<string>()), x["start"]!.GetValue<bool>(),
-        x["reader"]?.GetValue<string>() ?? "ketab")).ToList(),
+        x["reader"]?.GetValue<string>() ?? "ketab", x["confidence"]?.GetValue<double>(), x["checked"]?.GetValue<bool>() ?? false)).ToList(),
       IntArray(d["order"]).ToList(),
       ReadPairs(d["pairs"]),
       d["assets"]!.AsArray().Select(x =>

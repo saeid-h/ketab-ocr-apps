@@ -9,23 +9,43 @@ public enum Role: String, Codable, Sendable, CaseIterable {
     case body, heading, header, pageNumber = "pagenum", footnote, poetry, caption, table, figureText = "figure_text", code, other
 
     /// Lines that never go into the running text.
-    static let outOfFlow: Set<Role> = [.header, .pageNumber, .figureText, .other, .table]
+    public static let outOfFlow: Set<Role> = [.header, .pageNumber, .figureText, .other, .table]
 }
 
 /// A text line of a page; compared by identity, like the Python objects.
 public final class Line: Codable, @unchecked Sendable {
     public let box: [Int]
-    public let text: String  // logical (reading) order
-    public let visual: String  // left-to-right as printed, for the searchable PDF's text layer
+    public private(set) var text: String  // logical (reading) order
+    public private(set) var visual: String  // left-to-right as printed, for the searchable PDF's text layer
     public var role: Role
     public var start: Bool  // starts a paragraph (or a heading, footnote, couplet)
     public let reader: String  // "english" when the English reader's text was kept
+    public let confidence: Double?  // how sure the reader was; nil in pages saved before 0.3 (not in the reference)
+    public private(set) var checked: Bool?  // true: the user looked at the line, and corrected it or not
 
-    public init(box: [Int], text: String, visual: String, role: Role = .body, start: Bool = false, reader: String = "ketab") {
+    /// Below this mean letter confidence a line is marked for checking, in every app.
+    public static let lowConfidence = 0.85
+
+    public init(box: [Int], text: String, visual: String, role: Role = .body, start: Bool = false, reader: String = "ketab",
+                confidence: Double? = nil) {
         self.box = box; self.text = text; self.visual = visual; self.role = role; self.start = start; self.reader = reader
+        self.confidence = confidence
     }
 
-    enum CodingKeys: String, CodingKey { case box, text, visual, role, start, reader }
+    /// The user should look at this line: the reader was unsure, and it goes into the running text.
+    public var unsure: Bool {
+        checked != true && !text.isEmpty && (confidence ?? 1) < Self.lowConfidence && !Role.outOfFlow.contains(role)
+    }
+
+    /// The user looked at the line: `correction` is its text, right as it was or corrected.
+    public func check(_ correction: String) {
+        checked = true
+        if correction == text { return }
+        text = correction
+        visual = reader == "english" ? correction : Bidi.visualLabel(correction)
+    }
+
+    enum CodingKeys: String, CodingKey { case box, text, visual, role, start, reader, confidence, checked }
 
     public required init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -35,6 +55,8 @@ public final class Line: Codable, @unchecked Sendable {
         role = try c.decode(Role.self, forKey: .role)
         start = try c.decode(Bool.self, forKey: .start)
         reader = try c.decodeIfPresent(String.self, forKey: .reader) ?? "ketab"
+        confidence = try c.decodeIfPresent(Double.self, forKey: .confidence)
+        checked = try c.decodeIfPresent(Bool.self, forKey: .checked)
     }
 }
 

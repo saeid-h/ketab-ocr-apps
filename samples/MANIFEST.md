@@ -11,7 +11,7 @@ The shared test data for every app. Each app's tests read these files and must a
 | `book/` | the typeset test book for book mode: `book.json` (its content), `test_book.pdf` (6 scanned-style A5 pages), `ground_truth.json` (every printed line with its role) |
 | `ground_truth.json` | the exact text of the images where it is known (hand-checked or rendered from known text) |
 | `synthetic.json` | text, font and style of the synthetic lines, input of `scripts/render_synthetic.swift` |
-| `expected/reference.json` | what the Python reference (ketab-ocr 1.8.0, pinned model) reads, with and without the line finder, its line boxes and its character error rate |
+| `expected/reference.json` | what the Python reference (ketab-ocr 1.8.1, pinned model) reads, with and without the line finder, its line boxes and its character error rate |
 | `expected/book/` | what the reference's book mode makes of `book/test_book.pdf`: each page's lines, roles, reading order, couplets and tables, the Markdown output, and a summary against the ground truth |
 | `golden/<image>/` | the reference's intermediate steps: `contrast.png`, `contrast_gentle.png`, `crop_<i>.png`, `input_<i>.npy` |
 
@@ -28,6 +28,8 @@ The shared test data for every app. Each app's tests read these files and must a
 | `pdf/kaveh_1921_no11_2pages.pdf` | the two pages above (front page first) as a scanned PDF | public domain | none |
 | `book/test_book.pdf`, `book/ground_truth.json` | typeset by this project (`swift scripts/render_book.swift` from `book/book.json`) with Parastoo and Vazirmatn; the text is Saadi's *Golestan* (1258) and a ghazal of Hafez (14th century), public domain; footnotes and contents written for this project | MIT (images); fonts OFL-1.1, not redistributed | exact: the typeset text |
 | `pages/golestan_p3.png` | page 3 of `book/test_book.pdf` (the preface), its scan taken out of the PDF unchanged (1165 × 1654, 200 dpi) | MIT | the typeset text (`book/ground_truth.json`) |
+| `pages/golestan_worn.png`, `book/golestan_worn.pdf` | `pages/golestan_p3.png` and `book/test_book.pdf` with two lines each on pages 3 and 5 blurred and faded by this project, so that the reader is not sure of them; for the Check step in tests and manuals, no golden output | MIT | as above |
+| `app-update/apps.json`, `apps.json.sig` | a list of versions signed with the update key, for the apps' tests ([releasing](../docs/releasing.md#update-signing)) | MIT | made by this project |
 | `lines/real_kaveh_line.png`, `real_kaveh_paragraph.png` (page 3, right column), `real_kaveh_digits.png` (page 2, list of corrections) | cut from the pages above | public domain | none: scored against the reference |
 
 ## What each sample tests

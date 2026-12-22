@@ -15,6 +15,7 @@ import android.util.LruCache
 import androidx.annotation.StringRes
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.saeidh.ketab.book.BookJobs
 import io.github.saeidh.ketab.core.KetabOcr
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
@@ -36,11 +37,18 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 
+/** The four steps, the same for a photo and a whole book. */
+enum class Step { OPEN, READ, CHECK, EXPORT }
+
 enum class Busy { OPENING, LOADING_MODEL, READING }
 
 data class UiState(
-  /** The open document (the viewer is shown); null on the home screens. */
+  /** The open document; null on the first screen and in a book. */
   val doc: Document? = null,
+  /** The open book (its [BookJobs.Job] id). */
+  val book: String? = null,
+  val step: Step = Step.OPEN,
+  val settings: Boolean = false,
   /** The current page's image. */
   val image: Bitmap? = null,
   /** 0-based page of [doc]. */
@@ -57,8 +65,6 @@ class OcrViewModel(app: Application) : AndroidViewModel(app) {
   companion object {
     /** Larger photos are scaled down to this long side first: more pixels make reading slower, not better. */
     const val MAX_SIDE = 2400
-    /** Below this mean letter confidence a line is marked for checking. */
-    const val LOW_CONFIDENCE = 0.85f
     /** PDF pages are drawn at 200 dpi, at most 2200 px on the long side: what ketab-ocr's book mode uses. */
     const val PDF_DPI = 200f
     const val PDF_MAX_SIDE = 2200
@@ -70,6 +76,8 @@ class OcrViewModel(app: Application) : AndroidViewModel(app) {
 
   private val _state = MutableStateFlow(UiState())
   val state: StateFlow<UiState> = _state.asStateFlow()
+
+  private val books = BookJobs.get(app)
 
   private val _recent = MutableStateFlow<List<Document>>(emptyList())
   val recent: StateFlow<List<Document>> = _recent.asStateFlow()
@@ -97,27 +105,56 @@ class OcrViewModel(app: Application) : AndroidViewModel(app) {
 
   fun thumbnail(doc: Document): Bitmap? = store.loadThumbnail(doc.id)
 
-  /** Opens an image, or a PDF (by its type or its header) at its first page, as a new document. */
+  /** Opens an image as a new document, or a PDF (by its type or its header) to choose what to read of it. */
   fun open(uri: Uri, title: String? = null) {
     if (_state.value.busy != null) return
     viewModelScope.launch {
       closeDocument()
       _state.value = UiState(busy = Busy.OPENING)
       val name = title ?: withContext(Dispatchers.IO) { displayName(uri) } ?: defaultTitle()
-      val temporary = !settings.history.value
-      val pdf = withContext(Dispatchers.IO) { isPdf(uri) }
-      val opened = withContext(Dispatchers.IO) {
-        if (pdf) createPdf(uri, name, temporary)
-        else decode(uri)?.let { bitmap -> store.createImage(name, bitmap, temporary) to bitmap }
-      }
-      if (opened == null) {
-        _state.value = UiState(error = if (pdf) R.string.error_pdf else R.string.error_open)
+      if (withContext(Dispatchers.IO) { isPdf(uri) }) {
+        val draft = runCatching { books.importPdf(uri) }.getOrNull()  // shown to choose from while it is there
+        _state.value = UiState(error = if (draft == null) R.string.error_pdf else null)
         return@launch
       }
-      _state.value = UiState(doc = opened.first, image = opened.second)
+      val opened = withContext(Dispatchers.IO) {
+        decode(uri)?.let { bitmap -> store.createImage(name, bitmap, !settings.history.value) to bitmap }
+      }
+      _state.value = if (opened == null) UiState(error = R.string.error_open)
+      else UiState(doc = opened.first, image = opened.second, step = Step.READ)
       refreshRecent()
     }
   }
+
+  /** One page of the chosen PDF (0-based), as a document; its other pages can be read from there too. */
+  fun openPage(draft: BookJobs.Draft, title: String, page: Int) {
+    viewModelScope.launch {
+      closeDocument()
+      _state.value = UiState(busy = Busy.OPENING)
+      val opened = withContext(Dispatchers.IO) {
+        createPdf(books.source(draft.id), title.ifBlank { draft.title }, page, !settings.history.value).also { books.discardDraft() }
+      }
+      _state.value = if (opened == null) UiState(error = R.string.error_pdf)
+      else UiState(doc = opened.first, image = opened.second, page = page, step = Step.READ)
+      refreshRecent()
+    }
+  }
+
+  /** The chosen pages of the PDF, as a book. */
+  fun startBook(draft: BookJobs.Draft, title: String, pages: List<Int>) {
+    _state.value = UiState(book = books.start(draft, title.trim(), pages), step = Step.READ)
+  }
+
+  /** Opens a book where the user left it. */
+  fun openBook(job: BookJobs.Job) {
+    val left = books.left.value[job.id].orEmpty().values.sum()
+    val step = if (job.state != BookJobs.State.DONE) Step.READ else if (left > 0 && job.formats.isEmpty()) Step.CHECK else Step.EXPORT
+    _state.value = UiState(book = job.id, step = step)
+  }
+
+  fun go(step: Step) = if (step == Step.OPEN) close() else _state.update { it.copy(step = step) }
+
+  fun showSettings(on: Boolean) = _state.update { it.copy(settings = on) }
 
   /** A photo just taken with the camera. */
   fun openPhoto(uri: Uri) = open(uri, getApplication<Application>().getString(R.string.photo_title, defaultTitle()))
@@ -135,30 +172,29 @@ class OcrViewModel(app: Application) : AndroidViewModel(app) {
         if (doc.kind == DocKind.PDF) openRenderer(store.source(doc))?.let { renderPage(page, PDF_DPI, PDF_MAX_SIDE) }
         else store.loadImage(doc)
       }
+      val text = withContext(Dispatchers.IO) { store.text(doc.id, page) }
       _state.value = if (image == null) UiState(error = R.string.error_open)
-      else UiState(doc = doc, image = image, page = page, text = withContext(Dispatchers.IO) { store.text(doc.id, page) })
+      else UiState(doc = doc, image = image, page = page, text = text, step = stepAfter(text, doc.exported))
     }
   }
 
-  private suspend fun createPdf(uri: Uri, title: String, temporary: Boolean): Pair<Document, Bitmap>? {
-    val resolver = getApplication<Application>().contentResolver
-    val doc = try {
-      resolver.openInputStream(uri)?.use { store.createPdf(title, it, temporary) } ?: return null
-    } catch (e: Exception) {
-      Log.w("KetabOCR", "cannot copy PDF $uri", e)
-      return null
-    }
+  /** Where a page is left: to read, to check, or to export. */
+  private fun stepAfter(text: PageText?, exported: Boolean) =
+    if (text == null || text.lines.isEmpty()) Step.READ else if (text.left > 0 && !exported) Step.CHECK else Step.EXPORT
+
+  private suspend fun createPdf(file: File, title: String, page: Int, temporary: Boolean): Pair<Document, Bitmap>? {
+    val doc = file.inputStream().use { store.createPdf(title, it, temporary) }
     val pages = openRenderer(store.source(doc))
-    val first = pages?.takeIf { it > 0 }?.let { renderPage(0, PDF_DPI, PDF_MAX_SIDE) }
-    if (first == null) {
+    val image = pages?.let { renderPage(page, PDF_DPI, PDF_MAX_SIDE) }
+    if (image == null) {
       closeRenderer()
       store.delete(doc.id)
       return null
     }
-    store.writeThumbnail(doc.id, first)
-    val saved = doc.copy(pages = pages)
+    store.writeThumbnail(doc.id, image)
+    val saved = doc.copy(pages = pages, lastPage = page)
     store.save(saved)
-    return saved to first
+    return saved to image
   }
 
   /** Opens [file] for rendering; returns its page count, or null when it is not a readable PDF. */
@@ -213,7 +249,7 @@ class OcrViewModel(app: Application) : AndroidViewModel(app) {
       saveJob?.let { it.cancel(); flushText() }
       val (bitmap, text) = withContext(Dispatchers.IO) { renderPage(page, PDF_DPI, PDF_MAX_SIDE) to store.text(doc.id, page) }
       if (bitmap == null) return@launch
-      val moved = doc.copy(lastPage = page)
+      val moved = doc.copy(lastPage = page, toCheck = text?.left ?: 0, exported = false)
       withContext(Dispatchers.IO) { store.save(moved) }
       _state.update { it.copy(doc = moved, image = bitmap, page = page, selection = null, text = text) }
     }
@@ -265,6 +301,7 @@ class OcrViewModel(app: Application) : AndroidViewModel(app) {
   /** Back to the home screens; a document not kept under Recent is removed. */
   fun close() {
     val doc = _state.value.doc
+    books.discardDraft()
     viewModelScope.launch {
       closeDocument()
       _state.value = UiState()
@@ -316,13 +353,38 @@ class OcrViewModel(app: Application) : AndroidViewModel(app) {
       val updated = withContext(Dispatchers.IO) {
         store.saveText(doc.id, current.page, text)
         if (doc.kind == DocKind.PDF) store.writeThumbnail(doc.id, image)  // Recent shows the page last worked on
-        doc.copy(updated = System.currentTimeMillis(), snippet = text.text.take(120).replace('\n', ' '))
-          .also(store::save)
+        doc.copy(
+          updated = System.currentTimeMillis(), snippet = text.text.take(120).replace('\n', ' '), toCheck = text.left, exported = false,
+        ).also(store::save)
       }
       _state.update {
-        if (it.doc?.id == doc.id && it.page == current.page) it.copy(busy = null, text = text, doc = updated)
+        if (it.doc?.id == doc.id && it.page == current.page) it.copy(busy = null, text = text, doc = updated, step = stepAfter(text, false))
         else it.copy(busy = null)
       }
+      refreshRecent()
+    }
+  }
+
+  /** The user looked at line [id] of the open page. */
+  suspend fun correct(id: Int, text: String) {
+    saveJob?.cancel()
+    val s = _state.value
+    val new = s.text?.correct(id, text) ?: return
+    val doc = s.doc?.copy(toCheck = new.left) ?: return
+    _state.update { it.copy(text = new, doc = doc) }
+    withContext(Dispatchers.IO) {
+      store.saveText(doc.id, s.page, new)
+      store.save(doc)
+    }
+    refreshRecent()
+  }
+
+  /** Copied, shared or saved. */
+  fun exported() {
+    val doc = _state.value.doc?.copy(exported = true) ?: return
+    _state.update { it.copy(doc = doc) }
+    viewModelScope.launch {
+      withContext(Dispatchers.IO) { store.save(doc) }
       refreshRecent()
     }
   }

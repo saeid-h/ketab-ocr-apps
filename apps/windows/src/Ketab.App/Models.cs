@@ -103,7 +103,7 @@ public static class Models
       progress.Close();
       Reset();
       await Dialog.Tell(owner, S.T("models_done", set.Reader, set.Tag));
-      (owner as MainWindow)?.Rebuild();
+      (owner as MainWindow)?.Build();
     }
     catch (Exception e)
     {
@@ -126,26 +126,30 @@ public static class Models
     }
   }
 
-  /// <summary>Help's "Model updates" section.</summary>
+  /// <summary>Settings' "Model updates" section.</summary>
   public static Control Section(Control owner)
   {
-    var body = new StackPanel();
+    var body = new StackPanel { Spacing = 8 };
     var set = Updates.Active;
     body.Children.Add(Ui.Para(S.T(Updates.Updated ? "models_updated" : "models_builtin", set.Reader, set.Tag)));
     if (Updates.FellBack != "") body.Children.Add(Ui.Para(S.T("models_back", Updates.FellBack)));
-    body.Children.Add(new TextBlock { Text = S.T("models_privacy"), Opacity = 0.7, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2) });
-    var status = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4) };
+    body.Children.Add(Ui.Note(S.T("models_privacy")));
+    var status = new TextBlock { TextWrapping = TextWrapping.Wrap, IsVisible = false };
     var check = Ui.Button("models_check");
     check.Click += async (_, _) =>
     {
       if (TopLevel.GetTopLevel(owner) is not Window window) return;
       check.IsEnabled = false;
+      status.IsVisible = true;
       await Check(window, status);
       check.IsEnabled = true;
     };
     var weekly = new CheckBox { Content = S.T("models_weekly"), IsChecked = Storage.Setting("models_weekly") == "true", VerticalAlignment = VerticalAlignment.Center };
     weekly.IsCheckedChanged += (_, _) => Storage.SaveSetting("models_weekly", weekly.IsChecked == true ? "true" : "false");
     var row = Ui.Row(check);
+    body.Children.Add(row);
+    body.Children.Add(status);
+    body.Children.Add(weekly);
     if (Updates.Updated)
     {
       var builtIn = Ui.Button("models_builtin_button");
@@ -153,14 +157,10 @@ public static class Models
       {
         Updates.UseBuiltIn();
         Reset();
-        (TopLevel.GetTopLevel(owner) as MainWindow)?.Rebuild();
+        (TopLevel.GetTopLevel(owner) as MainWindow)?.Build();
       };
       row.Children.Add(builtIn);
     }
-    row.Children.Add(weekly);
-    row.Margin = new Thickness(0, 6);
-    body.Children.Add(row);
-    body.Children.Add(status);
     return body;
   }
 }

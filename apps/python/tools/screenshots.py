@@ -1,7 +1,11 @@
 """The manual's screenshots (docs/manuals/python/images/<lang>/), rendered from the real window with no screen
-(Qt's offscreen platform). One language per empty data folder, so the model downloads are shown (and tested):
+(Qt's offscreen platform), walking the four steps as a user does. One language per empty data folder, so the model
+downloads are shown (and tested):
 
     KETAB_OCR_DATA=<empty folder> uv run --project apps/python apps/python/tools/screenshots.py en   (then fa)
+
+KETAB_SHOTS=<folder> writes the pictures there instead. With KETAB_OCR_MODELS=models/.cache nothing is downloaded (and
+05-pdf, which shows the question about the book models, is not made).
 """
 
 import importlib.util
@@ -20,16 +24,16 @@ gui = importlib.util.module_from_spec(spec)
 sys.modules["ketab_gui"] = gui
 spec.loader.exec_module(gui)
 
-from PySide6.QtCore import QRect  # noqa: E402
-from PySide6.QtWidgets import QApplication, QLabel, QLineEdit, QPushButton  # noqa: E402
-
 lang = sys.argv[1] if len(sys.argv) > 1 else "en"
-out = REPO / "docs/manuals/python/images" / lang
+out = Path(os.environ.get("KETAB_SHOTS", REPO / "docs/manuals/python/images")) / lang
 out.mkdir(parents=True, exist_ok=True)
+gui.settings().setValue("theme", "light")
+gui.settings().setValue("language", lang)
 app = gui.make_app(sys.argv)
-gui.FA = lang == "fa"
 window = gui.Window()
+window.resize(1200, 780)
 window.show()
+name = "گلستان" if gui.FA else "Golestan"
 
 
 def wait(done, seconds=1800):
@@ -44,64 +48,69 @@ def wait(done, seconds=1800):
         time.sleep(0.05)
 
 
-def shot(name):
-    wait(lambda: True)
-    window.grab().save(str(out / f"{name}.png"))
-    print(f"{lang}/{name}.png", flush=True)
+def shot(file):
+    wait(lambda: not gui.TASKS)
+    window.grab().save(str(out / f"{file}.png"))
+    print(f"{lang}/{file}.png", flush=True)
 
 
-def click(parent, key):
-    next(b for b in parent.findChildren(QPushButton) if b.text() == gui.T(key) and b.isVisible()).click()
+# a photo, through the four steps
+window.open_image((REPO / "samples/pages/golestan_worn.png").read_bytes(), name)
+shot("02-read")
+window.view.read_page.click()
+wait(lambda: window.step == "check")
+shot("03-check")
+while window.view.line is not None:
+    window.view.on_accept()
+window.go("export")
+shot("04-export")
 
-
-shot("01-home")
-read = window.read_tab
-read.open(str(REPO / "samples/pages/golestan_p3.png"))
-read.page.selection = QRect(78, 235, 1010, 330)
-read.page.selection_changed.emit()
-shot("02-select")
-click(read, "read_selection")
-wait(lambda: not read.busy and read.text.toPlainText())
-shot("03-result")
-click(read, "read_page")
-wait(lambda: not read.busy and len(read.page.lines) > 10)
-shot("04-page")
-read.open(str(REPO / "samples/book/test_book.pdf"))
-wait(lambda: read.gray is not None and not read.tasks)
-read.page_box.setValue(5)
-wait(lambda: not read.tasks)
-click(read, "read_page")
-wait(lambda: not read.busy and read.page.lines)
-shot("05-pdf")
-
-window.tabs.setCurrentIndex(1)
-books = window.books_tab
-if not gui.installed(gui.BOOK):
-    shot("06-models")
-    click(books, "book_models_download")
-    wait(lambda: books.progress[0] > books.progress[1] / 4)
-    shot("07-download")
-    wait(lambda: books.download_task is None)
-    if not gui.installed(gui.BOOK):
+# a book
+window.open_file(str(REPO / "samples/book/golestan_worn.pdf"))
+window.view.name.setText(name)
+if not gui.installed(gui.active().book_needs):
+    shot("05-pdf")
+    window.book_models.download()
+    wait(lambda: window.book_models.task is None)
+    if not gui.installed(gui.active().book_needs):
         sys.exit("the book models were not installed")
-books.setup(str(REPO / "samples/book/test_book.pdf"), 6)
-books.setup_card.findChildren(QLineEdit)[0].setText("گلستان" if gui.FA else "Golestan")
-shown = Path("~/Documents/Ketab OCR") / (
-    "گلستان" if gui.FA else "Golestan"
-)  # as a user sees it, not the scratch folder
-where = gui.T("book_output", gui.OUTPUT / ("گلستان" if gui.FA else "Golestan"))
-next(w for w in books.setup_card.findChildren(QLabel) if w.text() == where).setText(gui.T("book_output", shown))
-shot("08-setup")
-click(books, "book_start")
-conversion = window.conversions.all[0]
-wait(lambda: conversion.done >= 2)
-shot("09-running")
-wait(lambda: conversion.state in ("done", "failed"))
-shot("10-done")
+window.view.go()
+book = window.item
+if book.reading:
+    wait(lambda: book.done >= 4 or not book.reading)
+shot("06-book-read")
+wait(lambda: not book.reading)
+window.go("check")
+wait(lambda: window.view.page.pixmap is not None)
+shot("07-book-check")
+while window.view.line is not None:
+    window.view.on_accept()
+window.go("export")
+window.view.make.click()
+wait(lambda: not book.writing)
+if not book.files():
+    sys.exit("the book's files were not made")
+shot("08-book-export")
 
-window.tabs.setCurrentIndex(2)
-shot("11-help")
-about = window.tabs.currentWidget()
-about.verticalScrollBar().setValue(about.verticalScrollBar().maximum())
-shot("12-about")
-QApplication.quit()
+# the first screen, with something left to check
+window.open_image((REPO / "samples/pages/golestan_worn.png").read_bytes(), gui.T("screenshot"))
+window.view.read_page.click()
+wait(lambda: window.step == "check")
+window.set_theme("dark")
+shot("11-dark")
+window.set_theme("light")
+window.home()
+shot("01-home")
+
+window.settings()
+shot("09-settings")
+if os.environ.get("KETAB_SHOTS"):  # for looking at, not for the manual
+    bar = window.view.verticalScrollBar()
+    bar.setValue(bar.maximum())
+    shot("10-settings-end")
+    news = {"en": "What is new in this version.", "fa": "تازه‌های این نسخه."}
+    window.offer = gui.AppUpdate("99.0.0", "r", "ketab_gui.py", 120000, news)
+    window.home()
+    shot("x-offer")
+gui.crash_stop()
+app.quit()

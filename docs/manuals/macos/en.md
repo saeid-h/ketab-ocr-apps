@@ -1,12 +1,12 @@
 # Ketab OCR for macOS: user manual
 
-[فارسی](fa.md) · Version 0.2 · Macs with Apple silicon (M1 or newer), macOS 14 Sonoma or newer
+[فارسی](fa.md) · Version 0.3 · Macs with Apple silicon (M1 or newer), macOS 14 Sonoma or newer
 
 Ketab OCR reads printed Persian text from images, scans, screenshots and PDFs, and converts whole PDF books into a
 searchable PDF, a Word document, an EPUB, Markdown and plain text. Everything runs on your Mac: your images, books and
-text are never uploaded. The internet is used only to download the book models and model updates, when you ask.
+text are never uploaded. The internet is used only to download the book models and updates, when you ask.
 
-<p align="center"><img src="images/en/demo.gif" width="720" alt="Demo: a page of the test book opened and read, every line boxed and the text beside it"></p>
+<p align="center"><img src="images/en/demo.gif" width="720" alt="Demo: a page of the test book is opened and read, a line the reader was not sure of is corrected, and the text is ready to copy"></p>
 
 The text reader and the book pipeline are [Ketab OCR](https://github.com/iw4p/ketab-ocr) by Nima Akbarzadeh
 ([@iw4p](https://github.com/iw4p)); this app is a native Mac version of his pipeline. See
@@ -16,15 +16,16 @@ The text reader and the book pipeline are [Ketab OCR](https://github.com/iw4p/ke
 
 1. [Install and start](#1-install-and-start)
 2. [The app at a glance](#2-the-app-at-a-glance)
-3. [Read text from an image](#3-read-text-from-an-image)
-4. [The text](#4-the-text)
-5. [PDFs](#5-pdfs)
-6. [Convert a book](#6-convert-a-book)
-7. [Help and about, language](#7-help-and-about-language)
-8. [Tips for good results](#8-tips-for-good-results)
-9. [Limits](#9-limits)
-10. [Privacy](#10-privacy)
-11. [FAQ and troubleshooting](#11-faq-and-troubleshooting)
+3. [Open: start here](#3-open-start-here)
+4. [Read](#4-read)
+5. [Check](#5-check)
+6. [Export](#6-export)
+7. [Whole books](#7-whole-books)
+8. [Settings and updates](#8-settings-and-updates)
+9. [Tips for good results](#9-tips-for-good-results)
+10. [Limits](#10-limits)
+11. [Privacy](#11-privacy)
+12. [FAQ and troubleshooting](#12-faq-and-troubleshooting)
 
 ## 1. Install and start
 
@@ -42,156 +43,215 @@ account), so the first time macOS says it can't check the app and won't open it.
 
 You only do this once. (If you prefer the Terminal: `xattr -dr com.apple.quarantine "/Applications/Ketab OCR.app"`.)
 
-The reader and the line finder are inside the app (about 28 MB), so reading works offline from the start. To update,
-drag the newer version to Applications and replace the old one: your settings, book models and conversions are kept.
+The reader and the line finder are inside the app (about 28 MB), so reading works offline from the start. From 0.3 on, the app can tell you about a new version ([App updates](#app-updates)). To update by hand, drag the newer version to Applications and replace the old one: your settings, book models and books are kept.
 
 ## 2. The app at a glance
 
-<img src="images/en/01-home.png" width="720" alt="The Read tab of Ketab OCR, empty">
+<img src="images/en/01-home.png" width="640" alt="The first screen: the buttons to open something, and the lists of unfinished and finished work">
 
-The window has three tabs:
+Everything goes through the same four steps, shown at the top of the window:
 
-- **Read:** open an image or a PDF, paste a screenshot or drop a file, then read all of it or the part you select.
-- **Books:** convert a whole PDF book, with its headings, poems and footnotes.
-- **Help and about:** a short guide, credits, privacy and licences.
+1. **Open** a photo, a screenshot or a PDF.
+2. **Read** the page, a part of it, or a whole book.
+3. **Check** the lines the reader was not sure of, each next to its print.
+4. **Export:** copy or save the text, or make a Word document, an EPUB or a searchable PDF of a book.
 
-The button at the top right switches the interface between English and **فارسی** (Farsi, right to left).
+Click a step to go back to it. One colour has one meaning everywhere: **yellow** marks what is still to be checked.
 
-## 3. Read text from an image
+The gear or **Settings** at the top holds the language, the theme, updates, help and licences.
 
-Open a picture in one of these ways:
+## 3. Open: start here
 
-- **Open image** and choose a PNG, JPEG, TIFF, HEIC or other image file;
-- copy an image or a screenshot (for example with ⌘⇧⌃4, which copies a part of the screen), then click **Paste** or
-  press **⌘V** while the page is shown;
-- drag an image file from Finder onto the window.
+- **Choose image:** a PNG, JPEG, TIFF, HEIC or other image file. **Open PDF:** a PDF.
+- **Paste** or **⌘V:** a screenshot or an image you copied (⌃⇧⌘4 copies a part of the screen).
+- **Drop** an image or a PDF file from Finder on the window.
 
-Then:
+What you open is listed here, so you can stop and come back:
 
-- **Read page** reads the whole image line by line, in reading order: columns from right to left, each from top to
-  bottom.
-- Or **drag over the page** to select the lines or paragraph you want and click **Read selection**. A selection works
-  best for a few lines to a paragraph of text without pictures. Click outside the lines to clear the selection.
+- **Unfinished:** pages not read yet, lines still to check, books being read. Click one to go on where you were.
+- **Finished:** what you copied, saved or made files of. Open it again to make another format.
 
-<img src="images/en/02-result.png" width="720" alt="A book page read: every line outlined, the text on the right">
+The **…** menu beside an entry deletes it with its text and corrections. Book files already made stay in Documents.
 
-Each line read is outlined on the page. A **red** outline means the reader is not sure about that line: check it
-against the page. **Click a line** on the page to copy just that line.
+## 4. Read
 
-## 4. The text
+<img src="images/en/02-read.png" width="640" alt="A book page opened at the Read step">
 
-The text appears on the right, one line per line read. You can correct it there before you use it.
+- **Read page** reads the whole page line by line, in reading order: columns from right to left, footnotes last.
+- Or **drag over the page** to select the lines you want, and click **Read selection**. A few lines to a paragraph works best.
 
-- **Copy** puts all the text on the clipboard.
+If the reader was sure of every line you go straight to Export. If not, you go to Check.
+
+### A PDF
+
+<img src="images/en/05-pdf.png" width="640" alt="A PDF just opened, with the question What should be read?">
+
+For a PDF the app first asks **What should be read?**
+
+- **The whole book:** every page, with its headings, poems, footnotes, tables and pictures. See [Whole books](#7-whole-books).
+- **Some pages:** the same for the pages you write, such as `1-20, 25`. Persian digits work too.
+- **Only this page:** one page, read like an image. This needs no extra models.
+
+## 5. Check
+
+<img src="images/en/03-check.png" width="640" alt="The Check step: the page, the print of one line, and its text to confirm or correct">
+
+The reader knows how sure it is of each line. The lines it was less sure of are yellow on the page, and the app goes through
+them one by one: **Does this match?** Above is the line as it is printed, below it the text that was read.
+
+- **It's right** keeps the line and goes to the next one.
+- **Fix** lets you correct the text; the button then becomes **Save the correction**.
+- The arrows go to the next and the previous line, without an answer.
+- **Skip checking** goes straight to Export. The lines stay yellow, and you can come back at any time.
+
+On the keyboard, **Enter** keeps the line and goes to the next one, and **Tab** puts the cursor in the text to edit it.
+A long list goes quickly this way.
+
+**You can correct any line**, also one that isn't yellow: click it on the page. This matters, because the reader is sometimes
+wrong and sure of it, above all on blurred or worn print. When every word counts, compare the whole text with the page.
+
+## 6. Export
+
+<img src="images/en/04-export.png" width="640" alt="The Export step: the text of the page, with the button Copy">
+
+The text comes with your corrections, one line per printed line. You can still edit it here.
+
+- **Copy** puts all of it on the clipboard.
 - **Save** writes it to a `.txt` file (UTF-8).
+- Click a line on the page to copy just that line.
 
-Below the text you see how many lines were read, the reader's average confidence and the time it took. When some
-lines may have mistakes, a red note says so.
+Below you see how many lines were read, the reader's average confidence and the time it took. If lines were left unchecked,
+a yellow note says how many. The text is as the page prints it: old spellings, half-spaces and vowel marks are kept.
 
-The text comes out as the page prints it: half-spaces (ZWNJ), vowel marks, Persian digits and English words inside
-Persian are kept.
+A whole book has other formats: see [Make the files](#make-the-files).
 
-## 5. PDFs
+## 7. Whole books
 
-**Open PDF** (or drop a PDF on the window) shows its first page. Choose another page with the arrows next to
-**Page**, then read the page or a selection as with an image. PDF pages are drawn at 200 dpi.
+A book, or some pages of one, goes through the same steps. Choose **The whole book** or **Some pages** when you open the PDF,
+check the **Book title** (it goes into the files), and click **Start reading**.
 
-<img src="images/en/03-pdf.png" width="720" alt="Page 2 of a PDF read">
+### The book models (once)
 
-The Read tab reads one page at a time. To convert a whole book, use the Books tab.
+Reading a book with its headings, poems and tables needs extra models (195 MB). The app asks for them the first time, on the
+same screen. Click **Download**: they come from this app's
+[releases page](https://github.com/saeid-h/ketab-ocr-apps/releases) on GitHub or, if that fails, from the models' home on
+[Hugging Face](https://huggingface.co/iw4p/ketab-ocr). Every file is checked before it is used.
 
-## 6. Convert a book
+No internet on this Mac? Download `ketab-book-models-….zip` from the [releases page](https://github.com/saeid-h/ketab-ocr-apps/releases)
+on another one, copy it over and click **From a file…**. **Delete models** in Settings frees the space; you can download them again
+later.
 
-The Books tab turns a PDF book, or chosen pages of it, into:
+### While it is read
+
+<img src="images/en/06-book-read.png" width="640" alt="A book being read: the progress, and a tile for each page">
+
+You see the page it is on and about how long is left. Each page has a tile: blue is read, **yellow** has lines to check.
+
+- **Check now** starts checking the pages read so far, while the rest is being read.
+- **Stop** stops after the current page. **Continue** goes on from there, also after you close the app or restart the
+  Mac.
+
+You can open and read other pages meanwhile. A second book waits until the first is read.
+
+### Check a book
+
+<img src="images/en/07-book-check.png" width="640" alt="Checking a book: page tiles, the page, and one line to confirm">
+
+Checking works as for one page, with the page tiles beside the page. Click a tile to go to that page. You don't have to do it in one go:
+your answers are saved at once.
+
+### Make the files
+
+<img src="images/en/08-book-export.png" width="640" alt="The files of a book: formats to tick, and the files made">
+
+Tick the formats you want and click **Make … files**:
 
 | format | file | for |
 |---|---|---|
-| Searchable PDF | `searchable.pdf` | the original pages, with the text you can search and copy |
-| Word document | `book.docx` | editing in Word, Pages or LibreOffice |
-| EPUB e-book | `book.epub` | Apple Books and other e-book readers, with a table of contents |
-| Markdown | `book.md` | text with headings, for notes and the web |
-| Plain text | `book.txt` | just the text |
+| Word document | `book.docx` | editing, in Word or Pages |
+| EPUB e-book | `book.epub` | e-book readers, with a table of contents |
+| Searchable PDF | `searchable.pdf` | the pages as they are, with the text behind them to search and copy |
+| Markdown | `book.md` | notes and web pages |
+| Plain text | `book.txt` | anything else |
 
-Headings, two-column poems (each couplet as a pair of hemistichs), footnotes, tables and pictures are kept, and
-running headers and page numbers are left out.
+Your corrections go into every file. Headings, couplets, footnotes, tables and pictures are kept where the format allows; page
+headers and page numbers are left out.
 
-**The book models.** Book mode needs four more models (195 MB): the page layout, poems, English lines and tables.
-The first time, the Books tab offers to download them:
+**Open folder** shows the files, in `Documents/Ketab OCR/<title>`. Click a file to open it.
 
-<img src="images/en/04-models.png" width="720" alt="The Books tab before the book models are downloaded">
+You can come back later, correct more lines or tick another format, and make the files again. Making a file again replaces
+the earlier one, so save a file you edited yourself under another name.
 
-Click **Download**. They come from this app's release page on GitHub or, if that fails, from the models' home on
-Hugging Face, and every file is checked before it is used. You can also download the pack
-(`ketab-book-models-….zip`, linked on the [releases page](https://github.com/saeid-h/ketab-ocr-apps/releases)) in a
-browser or copy it from another Mac and install it with **From a file…**. **Delete models** frees the space again.
+## 8. Settings and updates
 
-**A conversion.**
+<img src="images/en/09-settings.png" width="640" alt="Settings, with App updates and Model updates">
 
-1. Click **Choose a PDF book…** and pick the PDF.
-2. Check the **title** (used for the files and the e-book), and write the **pages** to convert, such as `1-20, 25`,
-   or leave it empty for all pages.
-3. Tick the formats you want and click **Start**.
+- **Language:** Farsi or English.
+- **Theme:** the same as the Mac (**System**), light or dark.
+- **Keep recent documents:** images you read stay on this device so you can come back to them. When off, they are deleted
+  when the app closes.
+- **Book models:** download them, install them from a file, or delete them.
+- **Help:** short instructions, a link to this manual and, if the app ever closed by itself, a crash report to copy.
+- **About and licences:** the credits, the versions and the open-source licences.
 
-The conversion runs on your Mac, about a few seconds per page. The list shows the page it is on and about how long is
-left. You can keep reading in the Read tab meanwhile. **Stop** pauses it; **Continue** goes on from the last page
-done, also after you quit the app. When it is done, **Open folder** shows the files, in
-`Documents/Ketab OCR/<title>`.
+<img src="images/en/11-dark.png" width="640" alt="The Check step in the dark theme">
 
-<img src="images/en/05-book.png" width="720" alt="A finished conversion in the Books tab">
+### App updates
 
-## 7. Help and about, language
+The app can tell you when a new version is out:
 
-The **Help and about** tab has a short guide, the credits to Ketab OCR and its author, the versions of the app, the
-reader and the models, the privacy note and the open-source licences. **Help → Ketab OCR Help** in the menu bar opens
-this manual. If the app has ever closed by itself, **If the app closes unexpectedly** there has a crash report to copy ([FAQ](#11-faq-and-troubleshooting)).
+1. In **Settings → App updates**, click **Check for a new version**. Or turn on **Check once a week**, and the app looks by
+   itself and shows a new version on the first screen (this is off at first).
+2. If there is a new version, the app shows what is new and its size. **Download** gets it with your browser.
+3. Quit the app, open the new `.dmg` and drag **Ketab OCR** over the old one in Applications. macOS may ask you to allow it
+   again ([the first start](#1-install-and-start)). Your books, models and settings stay.
 
-<img src="images/en/06-help.png" width="720" alt="The Help and about tab">
-
-The language button (top right) switches between English and Farsi; the app remembers your choice.
+The app asks this project's release page on GitHub, and sends nothing about you or your files. Versions before 0.3 did not have
+this, so the step to 0.3 is made [by hand](#1-install-and-start).
 
 ### Model updates
 
-The app reads with the models of the Ketab OCR release it was made for. When Nima Akbarzadeh publishes a better reader,
-the app can move to it without a new app version:
+The app reads with the models of the Ketab OCR release it was made for. When Nima Akbarzadeh publishes a better reader, the app
+can move to it without a new app version:
 
-1. In **Help and about → Model updates**, click **Check for model updates**. The app downloads a short list from this
-   app's releases on GitHub (or, if that fails, from Hugging Face).
-2. If there is a newer model, the app says which one and how many MB it is, and asks. Click **Download**.
-3. The new files are downloaded and checked, and the new reader is tested on a few sample lines. Only if it passes does
-   the app switch to it. If anything goes wrong, the current model stays.
+1. In **Settings → Model updates**, click **Check for model updates**. The app downloads a short list from this app's releases
+   on GitHub (or, if that fails, from Hugging Face).
+2. If there is a newer model, the app says which one and how many MB it is, and asks.
+3. The new files are downloaded and checked, and the new reader is tested on a few sample lines. Only if it passes does the app
+   switch to it. If anything goes wrong, the current model stays.
 
-**Check once a week** makes the app look by itself when it starts (it is off at first). **Use the built-in model** goes
-back to the models the app came with. If an updated model ever fails to load, or the app closes unexpectedly twice in a
-row with it, the app goes back to the built-in model by itself and says so in this section. If the update changed a
-book model and you download the book models later, the changed one comes from Hugging Face with them.
+**Check once a week** makes the app look by itself (off at first). **Use the built-in model** goes back to the models the app came
+with. If an updated model ever fails to load, or the app closes unexpectedly twice in a row with it, the app goes back by itself
+and says so here.
 
-## 8. Tips for good results
+## 9. Tips for good results
 
 - Select only the text: a few lines to a paragraph works best. Pictures and page edges in a selection can confuse the
   reader. A whole page with columns and pictures reads best with **Read page**.
 - Scans and screenshots work very well. For photos, keep the page flat, evenly lit and sharp, and photograph it
   straight on.
 - White text on a dark background is fine too.
-- A line in red: select just that line or paragraph and read again, or correct it by hand.
+- A yellow line: correct it at the Check step, or go back to Read, select just that line and read it again.
 
-## 9. Limits
+## 10. Limits
 
 - Printed text only: no handwriting or calligraphy (nastaliq headlines may be misread).
-- The Read tab reads one image or one PDF page at a time; the Books tab converts PDFs only (for images, make a PDF of
+- The reader is sometimes wrong and sure of it, so checking the yellow lines does not catch every mistake.
+- Images are read one at a time; a whole book has to be a PDF (for images, make a PDF of
   them first, for example in Preview).
 - In books, formulas come out as pictures, and text inside pictures is not read.
 - Apple silicon Macs only (M1 or newer).
 
-## 10. Privacy
+## 11. Privacy
 
-Everything runs on your Mac. Images, PDFs, books and text never leave it, and the app collects nothing. It uses the
-internet only to download the book models, when you click **Download**: a plain download from GitHub or Hugging
-Face, sending nothing of yours; and, when you check for model updates, the list of models from GitHub (or Hugging Face) and the new model from Hugging Face.
+- Reading, checking and making files run on your Mac. Nothing you open, read or correct is uploaded.
+- The app uses the internet only when you ask: to download the book models (from GitHub, or from Hugging Face if GitHub fails), and to
+  check for updates. That check gets the list of versions and models from GitHub (or Hugging Face), and a new model from Hugging Face. If you
+  turn on a weekly check, it does this by itself once a week. Nothing about you or your files is sent.
+- The app keeps your recent images with their text, books with your corrections, settings and models in `~/Library/Application Support/KetabOCR`.
+  The files made of books go to `Documents/Ketab OCR`. To stop keeping images, turn off **Keep recent documents**.
 
-The app keeps its settings, the book models, an updated model and conversions in progress in
-`~/Library/Application Support/KetabOCR`; finished books go to `~/Documents/Ketab OCR`.
-
-## 11. FAQ and troubleshooting
+## 12. FAQ and troubleshooting
 
 **macOS says the app "can't be opened" or "is damaged".** It isn't notarized by Apple; see
 [the first start](#1-install-and-start). Use **Open Anyway** in **System Settings → Privacy & Security**.
@@ -203,10 +263,10 @@ The app keeps its settings, the book models, an updated model and conversions in
 and Hugging Face are blocked where you are, download the pack in a browser (with a VPN, for example) and use
 **From a file…**.
 
-**A conversion failed.** Click **Continue**: it goes on from the last page done. If it fails at the same page again,
-convert the pages after it (for example `31-200`).
+**Reading a book failed.** Click **Continue**: it goes on from the last page done. If it fails at the same page again,
+read the pages after it as a new book (for example `31-200`).
 
-**Can I convert scanned images rather than a PDF?** Put them into one PDF first (in Preview: select the images,
+**Can I read a book from scanned images rather than a PDF?** Put them into one PDF first (in Preview: select the images,
 **File → Print → PDF → Save as PDF**).
 
 **Will there be a version for Intel Macs?** Not for now; the Python app (see the [Python manual](../python/en.md))
@@ -216,10 +276,10 @@ runs on Intel Macs.
 [issues page](https://github.com/saeid-h/ketab-ocr-apps/issues). Please don't attach private documents.
 
 **How do I uninstall it?** Drag **Ketab OCR** from Applications to the Bin, and delete
-`~/Library/Application Support/KetabOCR` (in Finder: **Go → Go to Folder…**) to remove the book models and the list
-of conversions. Your finished books in `Documents/Ketab OCR` are yours to keep or delete.
+`~/Library/Application Support/KetabOCR` (in Finder: **Go → Go to Folder…**) to remove the book models, recent images
+and the books in the app. The files made of your books in `Documents/Ketab OCR` are yours to keep or delete.
 
-**The app closed by itself.** Start it again and open the **Help and about** tab: under **If the app closes unexpectedly**, tap or click **Copy crash report** and paste it into a [new issue](https://github.com/saeid-h/ketab-ocr-apps/issues/new/choose), with what you were doing (for example, which page of how long a book). The report holds no text or images you read. The report is also a file: `~/Library/Application Support/KetabOCR/crash.log` (**Show in Finder** opens it).
+**The app closed by itself.** Start it again and open **Settings → Help**: under **If the app closes unexpectedly**, click **Copy crash report** and paste it into a [new issue](https://github.com/saeid-h/ketab-ocr-apps/issues/new/choose), with what you were doing (for example, which page of how long a book). The report holds no text or images you read. The report is also a file: `~/Library/Application Support/KetabOCR/crash.log` (**Show in Finder** opens it).
 
 ## Credits and licence
 
@@ -230,5 +290,5 @@ sharing them.
 
 This app is MIT licensed: [github.com/saeid-h/ketab-ocr-apps](https://github.com/saeid-h/ketab-ocr-apps). It uses
 ONNX Runtime (MIT) and PDFium (Apache-2.0 / BSD); its image routines are rewritten from OpenCV (Apache-2.0). Third-party
-licences are listed in the Help and about tab, inside the app (`Contents/Resources/licenses`) and in
+licences are listed in Settings → About and licences, inside the app (`Contents/Resources/licenses`) and in
 [NOTICE](../../../NOTICE).

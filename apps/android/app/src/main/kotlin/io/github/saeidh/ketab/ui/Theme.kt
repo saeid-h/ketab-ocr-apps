@@ -2,7 +2,9 @@ package io.github.saeidh.ketab.ui
 
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
@@ -15,44 +17,50 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import io.github.saeidh.ketab.R
 import io.github.saeidh.ketab.ThemeMode
 
 /**
- * Ketab's own colours, taken from the icon: deep teal with an amber accent, on warm paper-like surfaces in light
- * mode and soft ink-dark ones in dark mode. The phone's wallpaper colours (Android 12+) are an option in Settings.
+ * The colours of "Proofread" (docs/decisions/0012-proofread-design.md), light and dark. The tertiary colour, a yellow,
+ * only ever means "check this", also when the phone's wallpaper colours (Android 12+, an option in Settings) are used.
  */
 private val LightColors = lightColorScheme(
-  primary = Color(0xFF0F6168), onPrimary = Color.White,
-  primaryContainer = Color(0xFFB4ECEE), onPrimaryContainer = Color(0xFF002022),
-  secondary = Color(0xFF4A6365), onSecondary = Color.White,
-  secondaryContainer = Color(0xFFD3E6E4), onSecondaryContainer = Color(0xFF071F21),
-  tertiary = Color(0xFF8A5100), onTertiary = Color.White,
-  tertiaryContainer = Color(0xFFFFDDB8), onTertiaryContainer = Color(0xFF2C1600),
-  background = Color(0xFFFBF8F3), onBackground = Color(0xFF1C1B18),
-  surface = Color(0xFFFBF8F3), onSurface = Color(0xFF1C1B18),
-  surfaceVariant = Color(0xFFE6E2D8), onSurfaceVariant = Color(0xFF4A473F),
-  surfaceContainerLowest = Color.White, surfaceContainerLow = Color(0xFFF6F2EB),
-  surfaceContainer = Color(0xFFF0ECE4), surfaceContainerHigh = Color(0xFFEAE6DE),
-  surfaceContainerHighest = Color(0xFFE4E0D8),
-  outline = Color(0xFF7B776D), outlineVariant = Color(0xFFCCC6BA),
+  primary = Color(0xFF2346B0), onPrimary = Color.White,
+  primaryContainer = Color(0xFFE2E8FA), onPrimaryContainer = Color(0xFF2346B0),
+  secondary = Color(0xFF59607A), onSecondary = Color.White,
+  secondaryContainer = Color(0xFFE2E8FA), onSecondaryContainer = Color(0xFF13182A),
+  tertiary = Color(0xFFC27A00), onTertiary = Color.White,
+  tertiaryContainer = Color(0xFFFFE2A8), onTertiaryContainer = Color(0xFF13182A),
+  background = Color(0xFFF5F6F8), onBackground = Color(0xFF13182A),
+  surface = Color(0xFFF5F6F8), onSurface = Color(0xFF13182A),
+  surfaceVariant = Color(0xFFE2E8FA), onSurfaceVariant = Color(0xFF59607A),
+  surfaceContainerLowest = Color.White, surfaceContainerLow = Color.White,
+  surfaceContainer = Color.White, surfaceContainerHigh = Color.White,
+  surfaceContainerHighest = Color(0xFFDFE3EA),
+  outline = Color(0xFF8A91A6), outlineVariant = Color(0xFFD9DDE5),
 )
 
 private val DarkColors = darkColorScheme(
-  primary = Color(0xFF83D3D9), onPrimary = Color(0xFF003739),
-  primaryContainer = Color(0xFF004F54), onPrimaryContainer = Color(0xFFB4ECEE),
-  secondary = Color(0xFFB0CBCD), onSecondary = Color(0xFF1B3436),
-  secondaryContainer = Color(0xFF2E4547), onSecondaryContainer = Color(0xFFCCE8E9),
-  tertiary = Color(0xFFFFB95F), onTertiary = Color(0xFF4A2800),
-  tertiaryContainer = Color(0xFF6A3C00), onTertiaryContainer = Color(0xFFFFDDB8),
-  background = Color(0xFF111413), onBackground = Color(0xFFE2E3E0),
-  surface = Color(0xFF111413), onSurface = Color(0xFFE2E3E0),
-  surfaceVariant = Color(0xFF3F4948), onSurfaceVariant = Color(0xFFBFC8C7),
-  surfaceContainerLowest = Color(0xFF0C0F0E), surfaceContainerLow = Color(0xFF191C1B),
-  surfaceContainer = Color(0xFF1D2020), surfaceContainerHigh = Color(0xFF272B2A),
-  surfaceContainerHighest = Color(0xFF323635),
-  outline = Color(0xFF899392), outlineVariant = Color(0xFF3F4948),
+  primary = Color(0xFF9DB4FF), onPrimary = Color(0xFF0C1536),
+  primaryContainer = Color(0xFF252F50), onPrimaryContainer = Color(0xFF9DB4FF),
+  secondary = Color(0xFFA5ADC3), onSecondary = Color(0xFF10131B),
+  secondaryContainer = Color(0xFF252F50), onSecondaryContainer = Color(0xFFE8EBF5),
+  tertiary = Color(0xFFF0B04D), onTertiary = Color(0xFF10131B),
+  tertiaryContainer = Color(0xFFFFE2A8), onTertiaryContainer = Color(0xFF13182A),
+  background = Color(0xFF10131B), onBackground = Color(0xFFE8EBF5),
+  surface = Color(0xFF10131B), onSurface = Color(0xFFE8EBF5),
+  surfaceVariant = Color(0xFF252F50), onSurfaceVariant = Color(0xFFA5ADC3),
+  surfaceContainerLowest = Color(0xFF191E2A), surfaceContainerLow = Color(0xFF191E2A),
+  surfaceContainer = Color(0xFF191E2A), surfaceContainerHigh = Color(0xFF191E2A),
+  surfaceContainerHighest = Color(0xFF090B10),
+  outline = Color(0xFF6E768D), outlineVariant = Color(0xFF323A4C),
 )
+
+/** "Check this" over the print, which stays readable (multiplied). */
+val CheckFill = Color(0xFFFFE2A8)
+val CheckInk = Color(0xFFC27A00)
+val Corner = RoundedCornerShape(9.dp)
 
 /** Vazirmatn (SIL OFL 1.1): a Persian typeface made for screens; used for the whole interface in Persian. */
 private val Vazirmatn = FontFamily(
@@ -88,14 +96,16 @@ fun KetabTheme(mode: ThemeMode = ThemeMode.SYSTEM, wallpaper: Boolean = false, c
     ThemeMode.DARK -> true
   }
   val context = LocalContext.current
+  val own = if (dark) DarkColors else LightColors
   val colors = when {
     wallpaper && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ->
-      if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-    dark -> DarkColors
-    else -> LightColors
+      (if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)).copy(
+        tertiary = own.tertiary, tertiaryContainer = own.tertiaryContainer, onTertiaryContainer = own.onTertiaryContainer,
+      )
+    else -> own
   }
   // Persian: Vazirmatn throughout (it also carries Latin letters); English: the system font
   val persian = LocalConfiguration.current.locales[0].language == "fa"
   val typography = if (persian) Typography().withFont(Vazirmatn) else Typography()
-  MaterialTheme(colorScheme = colors, typography = typography, content = content)
+  MaterialTheme(colorScheme = colors, typography = typography, shapes = Shapes(small = Corner, medium = Corner), content = content)
 }

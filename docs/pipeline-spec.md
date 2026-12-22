@@ -1,6 +1,6 @@
 # Pipeline spec: what every port must do
 
-The exact algorithm of ketab-ocr's line mode (ketab-ocr 1.8.0: `src/ketab_ocr/ocr.py`, `bidi.py`,
+The exact algorithm of ketab-ocr's line mode (ketab-ocr 1.8.1: `src/ketab_ocr/ocr.py`, `bidi.py`,
 `book/models/text_lines.py`), written down for porting. The Python code in [upstream/ketab-ocr](../upstream/) is the
 authority when this page and the code disagree; the golden tests ([testing.md](testing.md)) decide whether a port is
 right. The Android port ([apps/android/ocr-core](../apps/android/ocr-core/src/main/kotlin/io/github/saeidh/ketab/core/))
@@ -164,8 +164,11 @@ UAX #9 (no explicit embeddings, the N0 simplification) are part of the contract.
 
 Book mode is ported file for file; the golden book test ([testing.md](testing.md)) checks every port against the
 Python output for the test book, line for line, with the same roles, reading order and Markdown.
+A saved page's lines also hold what the apps' Check step needs and the reference does not have: `confidence` (the
+reader's mean letter confidence) and `checked` (the user looked at the line). A corrected line's `visual` is made from
+its text again with `visual_label`.
 
-| ketab-ocr 1.8.0 (`src/ketab_ocr/book/`) | C# (`apps/windows/src/Ketab.Core/Book/`) | Kotlin (`…/core/book/`) | Swift (`KetabCore/Book/`) |
+| ketab-ocr 1.8.1 (`src/ketab_ocr/book/`) | C# (`apps/windows/src/Ketab.Core/Book/`) | Kotlin (`…/core/book/`) | Swift (`KetabCore/Book/`) |
 |---|---|---|---|
 | `lines/detect.py`, `layout/analyze.py`, `layout/assets.py` | `Analyze.cs` | `Analyze.kt` | `Analyze.swift` |
 | `lines/boxes.py` | `Boxes.cs` | `Boxes.kt` | `Boxes.swift` |
@@ -182,5 +185,8 @@ Added in 1.6.2 and 1.7.0 (each port has them under the Python names):
 - `_pairs_in_order`: the reading order puts each right-to-left couplet right half first, where its first half stood.
 - `_few_lines` / `_plain`: one or two stacked lines in a short image are body text in top-to-bottom order, with no
   regions (no page numbers, pictures or blocks).
+- `_in_rows` (1.8.1): a column's lines are read row by row, each row right to left (left to right for code and Latin).
+  Where rows of two lines show a gutter, a line across it cuts the column into segments; a segment of six or more rows
+  with full-width running text on both sides is two columns: the right one top to bottom, then the left one.
 - `text_pictures(…, page_area)`: a picture covering the whole image is text when one of its lines has a Persian word
   and such lines are most of its lines.

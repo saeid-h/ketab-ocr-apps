@@ -14,6 +14,7 @@ enum Storage {
         ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("KetabOCR")
 
     static var books: URL { data.appendingPathComponent("books") }
+    static var documents: URL { data.appendingPathComponent("documents") }
 
     /// Where converted books are written: ~/Documents/Ketab OCR.
     static var output: URL {
@@ -54,6 +55,9 @@ enum Storage {
         try? JSONSerialization.data(withJSONObject: ["language": fa ? "fa" : "en"]).write(to: settingsFile)
     }
 
+    /// The app's own list in the release's apps.json.
+    static let platform = (name: "macos", kind: "arm64")
+
     static var appVersion: String { Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "dev" }
 }
 
@@ -85,6 +89,12 @@ enum Images {
                        space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.none.rawValue),
                        provider: provider, decode: nil, shouldInterpolate: true, intent: .defaultIntent)
     }
+}
+
+extension S {
+    // the shared table has the Mac's wording
+    static let enPlatform: [String: String] = [:]
+    static let faPlatform: [String: String] = [:]
 }
 
 /// SwiftUI's @State property wrapper. The macOS 27 SDK also declares a `State` macro whose plugin ships only with

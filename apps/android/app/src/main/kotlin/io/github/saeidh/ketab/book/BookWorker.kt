@@ -32,7 +32,7 @@ import io.github.saeidh.ketab.core.book.TableModel
 import io.github.saeidh.ketab.core.book.BookModels as Models
 
 /**
- * Runs the waiting book conversions one after another, in the background with a notification (a book takes minutes).
+ * Reads the waiting books one after another, in the background with a notification (a book takes minutes).
  * After every page the job is saved, so a stop, a crash or a restart of the phone loses at most one page.
  */
 class BookWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
@@ -128,7 +128,8 @@ class BookWorker(context: Context, params: WorkerParameters) : CoroutineWorker(c
           show(applicationContext.getString(R.string.book_notify_page, start.title, k + 1, total), k, total)
           if (!job.isDone(index)) {
             val t0 = System.nanoTime()
-            job.analyze(models, renderer, index, jobs.source(id).path)
+            val page = job.analyze(models, renderer, index, jobs.source(id).path)
+            jobs.pageRead(id, index, page.order.count { page.lines[it].unsure })
             seconds += (System.nanoTime() - t0) / 1e9
             measured++
           }
@@ -136,16 +137,12 @@ class BookWorker(context: Context, params: WorkerParameters) : CoroutineWorker(c
           jobs.update(id) { it.copy(done = k + 1, secondsPerPage = perPage) }
         }
         if (jobs.job(id)?.state != BookJobs.State.RUNNING) return
-        jobs.update(id) { it.copy(state = BookJobs.State.WRITING) }
-        show(applicationContext.getString(R.string.book_notify_writing, start.title), 0, 0)
-        jobs.out(id).deleteRecursively()
-        job.write(start.pages, start.title, start.formats, renderer, jobs.out(id))
       }
       jobs.update(id) { it.copy(state = BookJobs.State.DONE) }
       notifyDone(start.title, failed = false)
     } catch (e: kotlinx.coroutines.CancellationException) {
       // the system stopped the worker: WorkManager runs it again later, and the job goes on from its last page
-      jobs.update(id) { if (it.state == BookJobs.State.RUNNING || it.state == BookJobs.State.WRITING) it.copy(state = BookJobs.State.QUEUED) else it }
+      jobs.update(id) { if (it.state == BookJobs.State.RUNNING) it.copy(state = BookJobs.State.QUEUED) else it }
       throw e
     } catch (e: Throwable) {  // also OutOfMemoryError: the job is marked, the next one still runs
       Log.w("KetabOCR", "book conversion failed", e)

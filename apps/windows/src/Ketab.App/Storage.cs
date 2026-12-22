@@ -18,6 +18,7 @@ public static class Storage
   public static string Bundled(string name) => Path.Combine(AppContext.BaseDirectory, "models", name);
 
   public static string Books => Path.Combine(Data, "books");
+  public static string Documents => Path.Combine(Data, "documents");
 
   /// <summary>Where converted books are written: Documents\Ketab OCR.</summary>
   public static string Output => Override != null

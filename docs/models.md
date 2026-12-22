@@ -26,7 +26,7 @@ The reader's ONNX metadata holds `alphabet` (181 symbols; class 0 is the CTC bla
 
 - `hf_repo` and `revision`: the Hub commit every file is downloaded from,
 - `upstream_tag` and `pypi`: the ketab-ocr release the golden outputs come from. The Hub has a tag of the same name
-  (`v1.8.0`) on `revision`: upstream tags the Hub at every release, and files under a tag never change
+  (`v1.8.1`) on `revision`: upstream tags the Hub at every release, and files under a tag never change
   ([MODELS.md upstream](https://github.com/iw4p/ketab-ocr/pull/9), [issue #8](https://github.com/iw4p/ketab-ocr/issues/8)),
 - `files`: the files the apps bundle, with size and sha256.
 
@@ -51,7 +51,7 @@ release attaches `models.json` and three `selftest-*.png` lines (`uv run scripts
 
 ```json
 {
-  "schema": 1, "contract": 1, "hf_repo": "iw4p/ketab-ocr", "hub_tag": "v1.8.0", "revision": "0ba393d0…",
+  "schema": 1, "contract": 1, "hf_repo": "iw4p/ketab-ocr", "hub_tag": "v1.8.1", "revision": "0ba393d0…",
   "reader": "v10", "files": {"models/v10.onnx": {"size": 23339550, "sha256": "98208e30…"}, "…": {}},
   "min_app": {"android": "0.2.0", "windows": "0.2.0", "python": "0.2.0", "macos": "0.2.0", "ios": "0.2.0"},
   "selftest": {"max_cer": 0.05, "lines": [{"image": "selftest-synth_digits.png", "sha256": "…", "text": "…"}]}
@@ -71,7 +71,7 @@ When the user asks (or weekly, if they turn it on), an app:
    rename); the update set it replaces is deleted.
 
 If the update set does not load, or the app closes unexpectedly twice in a row while it is in use, the app deletes it,
-goes back to the models it came with and says so in Help. **Use the built-in model** does the same on request.
+goes back to the models it came with and says so in Settings. **Use the built-in model** does the same on request.
 
 A new upstream release that keeps contract 1 needs no app change: bump the lock (`bump_upstream.py`) and release. A
 reader that breaks the contract (new inputs or outputs, another decoder) gets `contract: 2`; older apps then don't offer
@@ -79,14 +79,14 @@ it, and raising `min_app` in `make_models_json.py` does the same for any change 
 
 | app | status |
 |---|---|
-| Python, Windows, Android, macOS, iOS | 0.2 |
+| Python, Windows, Android, macOS, iOS | since 0.2 |
 
 ## Size on devices
 
 | app | models bundled | app download |
 |---|---|---|
 | Android 0.1 | `v9.onnx` + `lines.onnx` = 28 MB | 55 MB (arm64) |
-| Android 0.2 | `v10.onnx` + `lines.onnx` = 28 MB | about the same |
+| Android 0.2, 0.3 | `v10.onnx` + `lines.onnx` = 28 MB | about the same |
 
 Book mode needs `layout.onnx` (172 MB); bundling it would triple the app. Phase 1b decides between a download on
 first use and a smaller export ([ROADMAP](../ROADMAP.md)).

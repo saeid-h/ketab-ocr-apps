@@ -50,12 +50,26 @@ public final class BookJob: @unchecked Sendable {
         for (file, b) in result.crops {
             try image.crop(x0: b[0], y0: b[1], x1: b[2], y1: b[3]).png().write(to: assetsDir.appendingPathComponent(file))
         }
-        try fm.createDirectory(at: pagesDir, withIntermediateDirectories: true)
-        let tmp = pagesDir.appendingPathComponent("\(name(index)).part")
-        try result.page.json().write(to: tmp)
-        if fm.fileExists(atPath: fileOf(index).path) { try fm.removeItem(at: fileOf(index)) }
-        try fm.moveItem(at: tmp, to: fileOf(index))  // only a whole page counts as done
+        try save(index, result.page)
         return result.page
+    }
+
+    private func save(_ index: Int, _ page: Page) throws {
+        try FileManager.default.createDirectory(at: pagesDir, withIntermediateDirectories: true)
+        try page.json().write(to: fileOf(index), options: .atomic)  // only a whole page counts as done
+    }
+
+    /// The lines of analysed page `index` the user should look at (indices into its lines), in reading order.
+    public func unsure(_ index: Int) throws -> [Int] {
+        let page = try load(index)
+        return page.order.filter { page.lines[$0].unsure }
+    }
+
+    /// The user looked at line `line` of page `index`: its text, corrected or not, goes into every file written from now.
+    public func check(_ index: Int, line: Int, text: String) throws {
+        let page = try load(index)
+        page.lines[line].check(text)
+        try save(index, page)
     }
 
     public func load(_ index: Int) throws -> Page { try Page.load(fileOf(index)) }

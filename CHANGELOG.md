@@ -6,6 +6,22 @@ The format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## Android
 
+### [0.3.0] – 2026-12-21
+
+- **New design.** The same four steps for a photo and a whole book, shown at the top: **Open, Read, Check, Export**. They
+  replace the Read, Books and Settings tabs.
+- **Check:** the app goes through the lines the reader was not sure of, each next to its print: keep it, or correct it.
+  Any other line can be corrected too: tap it on the page.
+- **Books can be checked,** also while the rest is still being read. Corrections go into every file made, and the files
+  (Word, EPUB, searchable PDF, Markdown and plain text) are made after reading: come back later for another format, without
+  reading the book again.
+- The first screen lists unfinished and finished work, so you can stop and go on later.
+- **App updates:** Settings → **Check for a new version** (or weekly, if you turn it on) shows what is new. The app downloads
+  the new version, checks its sha256 and its signing key, and Android asks you before it is installed.
+- Light, dark or the system's theme, in new colours. Yellow only ever means "check this".
+- A wide layout for tablets and phones held sideways: the page beside the text.
+- Ketab OCR 1.8.1: the reading order of pages in columns is fixed. The models are the same.
+
 ### [0.2.0] – 2026-12-13
 
 - Ketab OCR 1.8.0 and the new reader `v10` from 1.7.0 (bundled; same size and speed as `v9`): fewer errors on text from screens,
@@ -46,6 +62,23 @@ The format follows [Keep a Changelog](https://keepachangelog.com/).
 - Ketab OCR reader `v9` and the PP-OCRv5 line finder (ketab-ocr 1.6.1), bundled: works offline.
 
 ## Windows
+
+### [0.3.0] – 2026-12-21
+
+- **New design.** The same four steps for a photo and a whole book, shown at the top: **Open, Read, Check, Export**. They
+  replace the Read, Books and Help tabs.
+- **Check:** the app goes through the lines the reader was not sure of, each next to its print: keep it, or correct it.
+  Any other line can be corrected too: click it on the page. Enter keeps a line, Tab edits it.
+- **Books can be checked,** also while the rest is still being read. Corrections go into every file made, and the files
+  (Word, EPUB, searchable PDF, Markdown and plain text) are made after reading: come back later for another format, without
+  reading the book again.
+- The first screen lists unfinished and finished work, so you can stop and go on later.
+- **App updates:** Settings → **Check for a new version** (or weekly, if you turn it on) shows what is new and downloads the new
+  version with your browser.
+- Light, dark or the system's theme, in new colours. Yellow only ever means "check this".
+- **Keep recent documents** (Settings): images you read stay on the device until you delete them; when off, they are deleted when
+  the app closes.
+- Ketab OCR 1.8.1: the reading order of pages in columns is fixed. The models are the same.
 
 ### [0.2.0] – 2026-12-13
 
@@ -90,6 +123,25 @@ The format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## Python
 
+### [0.3.0] – 2026-12-21
+
+- **New design.** The same four steps for a photo and a whole book, shown at the top: **Open, Read, Check, Export**. They
+  replace the Read, Books and Help tabs.
+- **Check:** the app goes through the lines the reader was not sure of, each next to its print: keep it, or correct it.
+  Any other line can be corrected too: click it on the page. Enter keeps a line, Tab edits it.
+- **Books can be checked,** also while the rest is still being read. Corrections go into every file made, and the files
+  (Word, EPUB, searchable PDF, Markdown and HTML) are made after reading: come back later for another format, without
+  reading the book again.
+- The first screen lists unfinished and finished work, so you can stop and go on later.
+- **App updates:** Settings → **Check for a new version** (or weekly, if you turn it on) shows what is new and downloads the new
+  version with your browser.
+- Light, dark or the system's theme, in new colours. Yellow only ever means "check this".
+- **Keep recent documents** (Settings): images you read stay on the device until you delete them; when off, they are deleted when
+  the app closes.
+- The package's page files are kept as they are; the reader's confidence and your corrections are in a `.check` file beside
+  each.
+- Ketab OCR 1.8.1: the reading order of pages in columns is fixed. The models are the same.
+
 ### [0.2.0] – 2026-12-13
 
 - Ketab OCR 1.8.0 and the new reader `v10` from 1.7.0 (bundled; same size and speed as `v9`): fewer errors on text from screens,
@@ -120,6 +172,24 @@ The format follows [Keep a Changelog](https://keepachangelog.com/).
 - English and Farsi interface (right to left), Help and About with credits to Ketab OCR.
 
 ## macOS
+
+### [0.3.0] – 2026-12-21
+
+- **New design.** The same four steps for a photo and a whole book, shown at the top: **Open, Read, Check, Export**. They
+  replace the Read, Books and Help tabs.
+- **Check:** the app goes through the lines the reader was not sure of, each next to its print: keep it, or correct it.
+  Any other line can be corrected too: click it on the page. Enter keeps a line, Tab edits it.
+- **Books can be checked,** also while the rest is still being read. Corrections go into every file made, and the files
+  (Word, EPUB, searchable PDF, Markdown and plain text) are made after reading: come back later for another format, without
+  reading the book again.
+- The first screen lists unfinished and finished work, so you can stop and go on later.
+- **App updates:** Settings → **Check for a new version** (or weekly, if you turn it on) shows what is new and downloads the new
+  version with your browser.
+- Light, dark or the system's theme, in new colours. Yellow only ever means "check this".
+- **Keep recent documents** (Settings): images you read stay on the device until you delete them; when off, they are deleted when
+  the app closes.
+- Farsi text in text fields stands on the right.
+- Ketab OCR 1.8.1: the reading order of pages in columns is fixed. The models are the same.
 
 ### [0.2.0] – 2026-12-13
 
@@ -155,6 +225,24 @@ The format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## iOS
 
+### [0.3.0] – 2026-12-21
+
+- **New design.** The same four steps for a photo and a whole book, shown at the top: **Open, Read, Check, Export**. They
+  replace the Read, Books and Help tabs.
+- **Check:** the app goes through the lines the reader was not sure of, each next to its print: keep it, or correct it.
+  Any other line can be corrected too: tap it on the page.
+- **Books can be checked,** also while the rest is still being read. Corrections go into every file made, and the files
+  (Word, EPUB, searchable PDF, Markdown and plain text) are made after reading: come back later for another format, without
+  reading the book again.
+- The first screen lists unfinished and finished work, so you can stop and go on later.
+- **App updates:** Settings → **Check for a new version** (or weekly, if you turn it on) shows what is new and opens the release
+  page; the new `.ipa` is installed as before, with Sideloadly or AltStore.
+- Light, dark or the system's theme, in new colours. Yellow only ever means "check this".
+- **Keep recent documents** (Settings): images you read stay on the device until you delete them; when off, they are deleted when
+  the app closes.
+- A wide layout for iPad: the page beside the text.
+- Ketab OCR 1.8.1: the reading order of pages in columns is fixed. The models are the same.
+
 ### [0.2.0] – 2026-12-13
 
 - Ketab OCR 1.8.0 and the new reader `v10` from 1.7.0 (bundled; same size and speed as `v9`): fewer errors on text from screens,
@@ -186,6 +274,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/).
 - English and Farsi interface (right to left), Help and about with credits to Ketab OCR.
 
 ## Repository
+
+### 2026-12-21
+
+- `apps.json` in every release: each app's version, files, sizes and sha256, and what is new, for the apps' own update check
+  ([ADR 0013](docs/decisions/0013-app-updates.md)). The text is in `whats-new.json`, written for each release.
+  The list is signed with our own key, kept off GitHub; the apps refuse one that is not. Releases are now drafts until
+  `scripts/sign_release.py` signs and publishes them.
+- Worn versions of the Golestan samples (`golestan_worn`), with lines the reader is not sure of.
+- New manuals, pictures and demos in English and Farsi.
+- ketab-ocr 1.8.1; golden outputs made again.
 
 ### 2026-12-13
 

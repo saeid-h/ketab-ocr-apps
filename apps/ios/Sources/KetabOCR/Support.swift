@@ -1,5 +1,6 @@
 import ImageIO
 import KetabCore
+import SwiftUI
 import UIKit
 
 /// Where the app keeps its files, and its settings (the same names as the macOS app's, which the shared code uses).
@@ -12,10 +13,11 @@ enum Storage {
         ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("KetabOCR")
 
     static var books: URL { data.appendingPathComponent("books") }
+    static var documents: URL { data.appendingPathComponent("documents") }
 
     /// Finished books: the app's Documents folder, which the Files app shows as On My iPhone › Ketab OCR.
     static var output: URL {
-        override != nil ? data.appendingPathComponent("Documents")
+        override != nil ? data.appendingPathComponent("Files")  // not "Documents": the same as documents on a Mac's disk
             : FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
     }
 
@@ -39,15 +41,18 @@ enum Storage {
         try? JSONSerialization.data(withJSONObject: ["language": fa ? "fa" : "en"]).write(to: settingsFile)
     }
 
+    /// The app's own list in the release's apps.json.
+    static let platform = (name: "ios", kind: "any")
+
     static var appVersion: String { Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "dev" }
 
     /// A copy of a file the user picked or shared, in the app's temporary folder (the original may go away).
     static func copyIn(_ url: URL) throws -> URL {
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("opened", isDirectory: true)
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("opened/\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        let copy = dir.appendingPathComponent("\(UUID().uuidString)-\(url.lastPathComponent)")
+        let copy = dir.appendingPathComponent(url.lastPathComponent)
         try FileManager.default.copyItem(at: url, to: copy)
         return copy
     }
@@ -75,15 +80,6 @@ enum Images {
         return (image, gray)
     }
 
-    /// A camera photo: drawn upright (UIImage keeps the orientation apart from the pixels).
-    static func load(_ photo: UIImage) -> (CGImage, Gray)? {
-        let format = UIGraphicsImageRendererFormat()
-        format.scale = 1
-        let upright = UIGraphicsImageRenderer(size: photo.size, format: format).image { _ in photo.draw(at: .zero) }
-        guard let image = upright.cgImage else { return nil }
-        return (image, Gray(cgImage: image))
-    }
-
     static func cgImage(_ image: ColorImage) -> CGImage? {
         guard let provider = CGDataProvider(data: Data(image.rgb) as CFData) else { return nil }
         return CGImage(width: image.width, height: image.height, bitsPerComponent: 8, bitsPerPixel: 24, bytesPerRow: image.width * 3,
@@ -91,3 +87,6 @@ enum Images {
                        provider: provider, decode: nil, shouldInterpolate: true, intent: .defaultIntent)
     }
 }
+
+/// The macOS app's name for SwiftUI's @State (see its Support.swift).
+typealias ViewState<Value> = SwiftUI.State<Value>

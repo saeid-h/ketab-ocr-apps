@@ -357,9 +357,9 @@ class ModelUpdates(
       instanceFollowRedirects = true
     }.also { if (it.responseCode !in 200..299) throw IOException("HTTP ${it.responseCode} for $url") }
 
-    private fun defaultGet(url: String): ByteArray = open(url).let { c -> try { c.inputStream.use { it.readBytes() } } finally { c.disconnect() } }
+    internal fun defaultGet(url: String): ByteArray = open(url).let { c -> try { c.inputStream.use { it.readBytes() } } finally { c.disconnect() } }
 
-    private fun defaultDownload(url: String, target: File, progress: (Long) -> Unit) {
+    internal fun defaultDownload(url: String, target: File, progress: (Long) -> Unit) {
       val c = open(url)
       try {
         c.inputStream.use { input ->

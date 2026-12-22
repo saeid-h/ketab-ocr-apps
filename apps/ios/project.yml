@@ -41,6 +41,14 @@ targets:
       - path: ../macos/Sources/KetabOCR/Conversions.swift
       - path: ../macos/Sources/KetabOCR/CrashLog.swift
       - path: ../macos/Sources/KetabOCR/ActiveModels.swift
+      - path: ../macos/Sources/KetabOCR/Documents.swift
+      - path: ../macos/Sources/KetabOCR/Workspace.swift
+      - path: ../macos/Sources/KetabOCR/Theme.swift
+      - path: ../macos/Sources/KetabOCR/PageCanvas.swift
+      - path: ../macos/Sources/KetabOCR/CheckView.swift
+      - path: ../macos/Sources/KetabOCR/StepViews.swift
+      - path: ../macos/Sources/KetabOCR/SettingsView.swift
+      - path: ../macos/Sources/KetabOCR/StringTables.swift
       - path: Resources/Assets.xcassets
       # staged by tools/prepare.sh: the reader and line finder, the model lock, the licences
       - path: build/stage/models

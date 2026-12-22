@@ -164,11 +164,11 @@ struct ModelUpdatesRows: View {
         let set = updates.active
         Text(S.t(updates.updated ? "models_updated" : "models_builtin", set.reader, set.tag)).fixedSize(horizontal: false, vertical: true)
         if !updates.fellBack.isEmpty { Text(S.t("models_back", updates.fellBack)).fixedSize(horizontal: false, vertical: true) }
-        Text(S.t("models_privacy")).font(.footnote).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-        Button(S.t("models_check")) { ui.check(fromHelp: true) }.disabled(ui.checking)
+        Text(S.t("models_privacy")).font(.callout).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
+        Button(S.t("models_check")) { ui.check(fromHelp: true) }.buttonStyle(SideButton()).disabled(ui.checking)
         if let status = ui.status { Text(S.t(status)).fixedSize(horizontal: false, vertical: true) }
         Toggle(S.t("models_weekly"), isOn: Binding(get: { ui.weekly }, set: { ui.weekly = $0 }))
-        if updates.updated { Button(S.t("models_builtin_button")) { ui.useBuiltIn() } }
+        if updates.updated { Button(S.t("models_builtin_button")) { ui.useBuiltIn() }.buttonStyle(SideButton()) }
     }
 }
 

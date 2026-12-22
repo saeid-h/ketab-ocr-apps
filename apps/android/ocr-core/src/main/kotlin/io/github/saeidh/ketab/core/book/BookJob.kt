@@ -36,6 +36,9 @@ class BookJob(val dir: File, private val stem: String = "book") {
     PdfPages.render(page, PdfPages.pageSize(page.width, page.height, boxes ?: emptyList()))
   }
 
+  /** Page [index] as it was read: the lines' boxes are pixels of this picture. */
+  fun image(renderer: PdfRenderer, index: Int): Bitmap = render(renderer, index).first
+
   private val pagesDir = File(dir, "pages")
   private val assetsDir = File(dir, "assets")
 
@@ -59,14 +62,28 @@ class BookJob(val dir: File, private val stem: String = "book") {
         File(assetsDir, file).outputStream().use { crop.compress(Bitmap.CompressFormat.PNG, 100, it) }
         crop.recycle()
       }
-      pagesDir.mkdirs()
-      val tmp = File(pagesDir, "${name(index)}.part")
-      tmp.writeText(result.page.toJson().toString())
-      tmp.renameTo(file(index))  // only a whole page counts as done
+      save(index, result.page)
       return result.page
     } finally {
       bitmap.recycle()
     }
+  }
+
+  private fun save(index: Int, page: Page) {
+    pagesDir.mkdirs()
+    val tmp = File(pagesDir, "${name(index)}.part")
+    tmp.writeText(page.toJson().toString())
+    tmp.renameTo(file(index))  // only a whole page counts as done
+  }
+
+  /** The lines of analysed page [index] the user should look at (indices into its lines), in reading order. */
+  fun unsure(index: Int): List<Int> = load(index).let { page -> page.order.filter { page.lines[it].unsure } }
+
+  /** The user looked at line [line] of page [index]: its text, corrected or not, goes into every file written from now. */
+  fun check(index: Int, line: Int, text: String) {
+    val page = load(index)
+    page.lines[line].check(text)
+    save(index, page)
   }
 
   fun load(index: Int): Page = Page.fromJson(JSONObject(file(index).readText()))

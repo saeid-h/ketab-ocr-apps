@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["ketab-ocr==1.8.0"]
+# dependencies = ["ketab-ocr==1.8.1"]
 # ///
 """Run the Python reference (ketab-ocr, pinned model) on samples/ and write what every app is tested against.
 

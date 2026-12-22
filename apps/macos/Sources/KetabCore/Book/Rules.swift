@@ -277,6 +277,76 @@ enum Rules {
         return groups.sortedBy(\.number).flatMap(\.ids)
     }
 
+    static let minColumnRows = 3  // rows of two lines that show where a gutter runs
+    static let columnRows = 6  // rows side by side that are two columns of running text, not couplets or labels
+    static let fullWidth = 0.7  // running text: the median line fills this share of its column's width
+
+    private static func latin(_ text: String) -> Int {
+        text.unicodeScalars.filter { ("A"..."Z").contains($0) || ("a"..."z").contains($0) }.count
+    }
+
+    /// More Persian or Arabic letters than Latin ones: a line read right to left.
+    static func isRtl(_ text: String) -> Bool {
+        text.unicodeScalars.filter { (0x0600...0x06FF).contains($0.value) }.count > latin(text)
+    }
+
+    /// A column's lines in reading order. Rows of two lines show where a gutter runs; rows with a line across it (a
+    /// spanning title, a masthead) cut the column into segments. A segment of `columnRows` or more rows with running
+    /// text on both sides is two columns that `columns` joined because of the spanning lines: right column top to
+    /// bottom, then the left one. Everything else (a couplet or two in prose, a label table, a label beside a formula)
+    /// goes row by row, each row right to left unless it is code or Latin with no Persian line.
+    static func inRows(_ col: [Int], _ boxes: [[Double]], _ texts: [String], _ roles: [Int: Role], _ hm: Double) -> [Int] {
+        let rs = rows(col, boxes, hm)
+        func ltr(_ ids: [Int]) -> Bool {
+            ids.contains { roles[$0] == .code }
+                || (!ids.contains { isRtl(texts[$0]) } && ids.contains { latin(texts[$0]) > 0 })
+        }
+        func byRows(_ part: [[Int]]) -> [Int] {
+            part.flatMap { row -> [Int] in
+                let left = ltr(row)
+                return row.sortedBy { left ? boxes[$0][0] : -boxes[$0][2] }
+            }
+        }
+        var gaps: [Double] = []
+        for row in rs where row.count == 2 {
+            let s = row.sortedBy { -boxes[$0][2] }
+            if boxes[s[1]][2] < boxes[s[0]][0] { gaps.append((boxes[s[1]][2] + boxes[s[0]][0]) / 2) }
+        }
+        if gaps.count < minColumnRows { return byRows(rs) }
+        let x = Geo.percentile(gaps, 50)
+        // running text: most lines as wide as their column (labels are ragged)
+        func full(_ side: [Int]) -> Bool {
+            if side.isEmpty { return false }
+            let w = side.map { boxes[$0][2] - boxes[$0][0] }.sorted()
+            return w[w.count / 2] >= fullWidth * (side.map { boxes[$0][2] }.max()! - side.map { boxes[$0][0] }.min()!)
+        }
+        var out: [Int] = []
+        var seg: [[Int]] = []
+        func flush() {
+            let both = seg.filter { row in row.contains { boxes[$0][2] <= x } && row.contains { boxes[$0][0] >= x } }.count
+            let ids = seg.flatMap { $0 }
+            let right = ids.filter { boxes[$0][0] >= x }
+            let left = ids.filter { boxes[$0][2] <= x }
+            if both >= columnRows && ids.count < col.count && full(right) && full(left) {
+                let (first, second) = ltr(ids) ? (left, right) : (right, left)
+                out += inRows(first, boxes, texts, roles, hm) + inRows(second, boxes, texts, roles, hm)
+            } else {
+                out += byRows(seg)
+            }
+            seg.removeAll()
+        }
+        for row in rs {
+            if row.contains(where: { boxes[$0][0] < x && x < boxes[$0][2] }) {
+                flush()
+                out += byRows([row])
+            } else {
+                seg.append(row)
+            }
+        }
+        flush()
+        return out
+    }
+
     /// Header, columns right to left (a pair's second line right after the first), tables and figure text as blocks
     /// where they start, footnotes, page numbers last.
     static func order(_ ids: [Int], _ boxes: [[Double]], _ texts: [String], _ roles: [Int: Role], _ pairs: [IntPair],
@@ -287,7 +357,7 @@ enum Rules {
         let main = ids.filter { roles[$0].map(flowing.contains) == true && !seconds.contains($0) }
         var flow: [Int] = []
         for col in columns(main, boxes, hm) {
-            for i in col.sortedBy({ boxes[$0][1] }) {
+            for i in inRows(col, boxes, texts, roles, hm) {
                 flow.append(i)
                 if let second = leftOf[i] { flow.append(second) }
             }
