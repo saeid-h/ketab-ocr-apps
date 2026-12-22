@@ -7,6 +7,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import kotlin.math.ceil
 import kotlin.math.floor
+import io.github.saeidh.ketab.core.Bidi
 import kotlin.math.max
 import kotlin.math.min
 
@@ -41,12 +42,37 @@ fun box(x0: Double, y0: Double, x1: Double, y1: Double): Box = doubleArrayOf(x0,
 
 class Line(
   val box: IntArray,
-  val text: String,  // logical (reading) order
-  val visual: String,  // left-to-right as printed, for the searchable PDF's text layer
+  text: String,  // logical (reading) order
+  visual: String,  // left-to-right as printed, for the searchable PDF's text layer
   var role: Role = Role.BODY,
   var start: Boolean = false,  // starts a paragraph (or a heading, footnote, couplet)
   val reader: String = "ketab",  // "english" when the English reader's text was kept
-)
+  val confidence: Double? = null,  // how sure the reader was; null in pages saved before 0.3 (not in the reference)
+  checked: Boolean = false,  // the user looked at the line, and corrected it or not
+) {
+  var text = text
+    private set
+  var visual = visual
+    private set
+  var checked = checked
+    private set
+
+  /** The user should look at this line: the reader was unsure, and it goes into the running text. */
+  val unsure get() = !checked && text.isNotEmpty() && confidence != null && confidence < LOW_CONFIDENCE && role !in Role.OUT_OF_FLOW
+
+  /** The user looked at the line: [correction] is its text, right as it was or corrected. */
+  fun check(correction: String) {
+    checked = true
+    if (correction == text) return
+    text = correction
+    visual = if (reader == "english") correction else Bidi.visualLabel(correction)
+  }
+
+  companion object {
+    /** Below this mean letter confidence a line is marked for checking, in every app. */
+    const val LOW_CONFIDENCE = 0.85
+  }
+}
 
 class Asset(
   val label: String,  // picture, table, formula, ornament
@@ -88,6 +114,7 @@ class Page(
     put("lines", JSONArray(lines.map { l ->
       JSONObject().put("box", ints(l.box)).put("text", l.text).put("visual", l.visual).put("role", l.role.value)
         .put("start", l.start).put("reader", l.reader)
+        .apply { if (l.confidence != null) put("confidence", l.confidence) }.apply { if (l.checked) put("checked", true) }
     }))
     put("order", JSONArray(order))
     put("pairs", JSONArray(pairs.map { JSONArray(listOf(it.first, it.second)) }))
@@ -125,6 +152,7 @@ class Page(
           Line(
             intArray(x.getJSONArray("box")), x.getString("text"), x.getString("visual"), Role.of(x.getString("role")),
             x.getBoolean("start"), x.optString("reader", "ketab"),
+            if (x.has("confidence")) x.getDouble("confidence") else null, x.optBoolean("checked"),
           )
         },
         order = intArray(d.getJSONArray("order")).toList(),

@@ -56,12 +56,34 @@ public sealed class BookJob(string dir, string stem = "book")
         using var crop = new Mat(image, new Rect(b[0], b[1], b[2] - b[0], b[3] - b[1]));
         Cv2.ImWrite(Path.Combine(AssetsDir, file), crop);
       }
-      Directory.CreateDirectory(PagesDir);
-      var tmp = Path.Combine(PagesDir, $"{Name(index)}.part");
-      System.IO.File.WriteAllText(tmp, result.Page.ToJson().ToJsonString(new JsonSerializerOptions { WriteIndented = false }));
-      System.IO.File.Move(tmp, FileOf(index), overwrite: true);  // only a whole page counts as done
+      Save(index, result.Page);
       return result.Page;
     }
+  }
+
+  private void Save(int index, Page page)
+  {
+    Directory.CreateDirectory(PagesDir);
+    var tmp = Path.Combine(PagesDir, $"{Name(index)}.part");
+    System.IO.File.WriteAllText(tmp, page.ToJson().ToJsonString(new JsonSerializerOptions { WriteIndented = false }));
+    System.IO.File.Move(tmp, FileOf(index), overwrite: true);  // only a whole page counts as done
+  }
+
+  /// <summary>The lines of analysed page <paramref name="index"/> the user should look at (indices into its lines), in
+  /// reading order.</summary>
+  public List<int> Unsure(int index)
+  {
+    var page = Load(index);
+    return page.Order.Where(i => page.Lines[i].Unsure).ToList();
+  }
+
+  /// <summary>The user looked at line <paramref name="line"/> of page <paramref name="index"/>: its text, corrected or
+  /// not, goes into every file written from now.</summary>
+  public void Check(int index, int line, string text)
+  {
+    var page = Load(index);
+    page.Lines[line].Check(text);
+    Save(index, page);
   }
 
   public Page Load(int index) => Page.FromJson(JsonNode.Parse(System.IO.File.ReadAllText(FileOf(index)))!);

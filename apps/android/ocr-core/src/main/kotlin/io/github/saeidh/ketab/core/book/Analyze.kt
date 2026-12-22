@@ -81,6 +81,7 @@ object Analyze {
     val boxes: List<Box>,
     val texts: List<String>,  // logical order
     val visuals: List<String>,  // visual order, as the reader saw the line
+    val confidences: List<Float>,  // how sure the reader was of each line
     val english: Set<Int>,  // lines read by the English reader
     val regions: List<Region>,
   )
@@ -97,19 +98,22 @@ object Analyze {
     var boxes = Boxes.partOverlaps(models.reader.detectLines(gray).map { box(it.x0, it.y0, it.x1, it.y1) }, gray)
     val regions = models.layout.detect(g)
     var read = read(models, gray, boxes)
-    val joined = Boxes.verseRows(boxes, read.first)
+    val joined = Boxes.verseRows(boxes, read.texts)
     if (joined !== boxes) {  // a page of couplets with half-lines in pieces: read the joined lines
       boxes = joined
       read = read(models, gray, boxes)
     }
-    return Detections(boxes, read.first, read.second, read.third, regions)
+    return Detections(boxes, read.texts, read.visuals, read.confidences, read.english, regions)
   }
 
-  private fun read(models: BookModels, gray: Mat, boxes: List<Box>): Triple<List<String>, List<String>, Set<Int>> {
+  private class Read(val texts: List<String>, val visuals: List<String>, val confidences: List<Float>, val english: Set<Int>)
+
+  private fun read(models: BookModels, gray: Mat, boxes: List<Box>): Read {
     val crops = boxes.map { lineCrop(gray, it) }
     val reads = if (crops.isEmpty()) emptyList() else models.reader.recognize(crops, crop = true, split = false)
     val texts = reads.map { it.text }.toMutableList()
     val visuals = reads.map { it.visual }.toMutableList()
+    val confidences = reads.map { it.confidence }.toMutableList()
     val english = mutableSetOf<Int>()
     models.english?.let { reader ->
       for ((i, r) in reads.withIndex()) {
@@ -118,13 +122,14 @@ object Analyze {
           if (text.isNotEmpty() && confidence > r.confidence) {
             texts[i] = text
             visuals[i] = text
+            confidences[i] = confidence.toFloat()
             english.add(i)
           }
         }
       }
     }
     crops.forEach { it.release() }
-    return Triple(texts, visuals, english)
+    return Read(texts, visuals, confidences, english)
   }
 
   /** The line with a margin: 0.3 line heights left and right, 0.1 above and below; past the image's edge the margin
@@ -179,6 +184,7 @@ object Analyze {
         role = roles[i],
         start = i in layout.starts,
         reader = if (i in det.english) "english" else "ketab",
+        confidence = det.confidences[i].toDouble(),
       )
     }
     val (assets, crops) = assets(name, mat, width, height, regions, det.boxes, det.texts, texty, tables)

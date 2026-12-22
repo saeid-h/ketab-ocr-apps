@@ -80,6 +80,7 @@ public static class Analyze
     List<double[]> Boxes,
     List<string> Texts,  // logical order
     List<string> Visuals,  // visual order, as the reader saw the line
+    List<double> Confidences,  // how sure the reader was of each line
     HashSet<int> English,  // lines read by the English reader
     List<Region> Regions);
 
@@ -96,22 +97,23 @@ public static class Analyze
   {
     var boxes = Boxes.PartOverlaps(models.Reader.DetectLines(gray).Select(b => Box(b.X0, b.Y0, b.X1, b.Y1)).ToList(), gray);
     var regions = models.Layout.Detect(g);
-    var (texts, visuals, english) = Read(models, gray, boxes);
+    var (texts, visuals, confidences, english) = Read(models, gray, boxes);
     var joined = Boxes.VerseRows(boxes, texts);
     if (!ReferenceEquals(joined, boxes))  // a page of couplets with half-lines in pieces: read the joined lines
     {
       boxes = joined;
-      (texts, visuals, english) = Read(models, gray, boxes);
+      (texts, visuals, confidences, english) = Read(models, gray, boxes);
     }
-    return new Detections(boxes, texts, visuals, english, regions);
+    return new Detections(boxes, texts, visuals, confidences, english, regions);
   }
 
-  private static (List<string>, List<string>, HashSet<int>) Read(BookModels models, Mat gray, List<double[]> boxes)
+  private static (List<string>, List<string>, List<double>, HashSet<int>) Read(BookModels models, Mat gray, List<double[]> boxes)
   {
     var crops = boxes.Select(b => LineCrop(gray, b)).ToList();
     var reads = crops.Count == 0 ? [] : models.Reader.Recognize(crops, crop: true, split: false);
     var texts = reads.Select(r => r.Text).ToList();
     var visuals = reads.Select(r => r.Visual).ToList();
+    var confidences = reads.Select(r => (double)r.Confidence).ToList();
     var english = new HashSet<int>();
     if (models.English is { } reader)
     {
@@ -123,12 +125,13 @@ public static class Analyze
         {
           texts[i] = text;
           visuals[i] = text;
+          confidences[i] = confidence;
           english.Add(i);
         }
       }
     }
     crops.ForEach(c => c.Dispose());
-    return (texts, visuals, english);
+    return (texts, visuals, confidences, english);
   }
 
   /// <summary>The line with a margin: 0.3 line heights left and right, 0.1 above and below; past the image's edge the
@@ -183,7 +186,7 @@ public static class Analyze
     }
     var lines = Enumerable.Range(0, det.Boxes.Count).Select(i => new Line(
       det.Boxes[i].Select(PyRound).ToArray(), det.Texts[i], det.Visuals[i], roles[i], layout.Starts.Contains(i),
-      det.English.Contains(i) ? "english" : "ketab")).ToList();
+      det.English.Contains(i) ? "english" : "ketab", det.Confidences[i])).ToList();
     var (assets, crops) = Assets(name, mat, width, height, regions, det.Boxes, det.Texts, texty, tables);
     LinkCaptions(assets, lines, height);
     var page = new Page(name, width, height, lines, layout.Order, layout.Pairs, assets, source, layout.Entries);

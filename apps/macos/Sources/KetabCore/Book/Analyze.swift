@@ -77,6 +77,7 @@ public enum Analyze {
         let boxes: [[Double]]
         let texts: [String]  // logical order
         let visuals: [String]  // visual order, as the reader saw the line
+        let confidences: [Double]  // how sure the reader was of each line
         let english: Set<Int>  // lines read by the English reader
         let regions: [Region]
     }
@@ -94,15 +95,17 @@ public enum Analyze {
             boxes = joined
             read = try readLines(models, gray, boxes)
         }
-        return Detections(boxes: boxes, texts: read.texts, visuals: read.visuals, english: read.english, regions: regions)
+        return Detections(boxes: boxes, texts: read.texts, visuals: read.visuals, confidences: read.confidences,
+                          english: read.english, regions: regions)
     }
 
     static func readLines(_ models: BookModels, _ gray: Gray, _ boxes: [[Double]]) throws
-        -> (texts: [String], visuals: [String], english: Set<Int>) {
+        -> (texts: [String], visuals: [String], confidences: [Double], english: Set<Int>) {
         let crops = boxes.map { lineCrop(gray, $0) }
         let reads = crops.isEmpty ? [] : try models.reader.recognize(crops, crop: true, split: false)
         var texts = reads.map(\.text)
         var visuals = reads.map(\.visual)
+        var confidences = reads.map { Double($0.confidence) }
         var english = Set<Int>()
         if let reader = models.english {
             for i in reads.indices where EnglishReader.looksEnglish(reads[i].visual) {
@@ -110,11 +113,12 @@ public enum Analyze {
                 if !text.isEmpty && confidence > Double(reads[i].confidence) {
                     texts[i] = text
                     visuals[i] = text
+                    confidences[i] = confidence
                     english.insert(i)
                 }
             }
         }
-        return (texts, visuals, english)
+        return (texts, visuals, confidences, english)
     }
 
     /// The line with a margin: 0.3 line heights left and right, 0.1 above and below; past the image's edge the margin
@@ -160,7 +164,8 @@ public enum Analyze {
         }
         let lines = det.boxes.indices.map { i in
             Line(box: det.boxes[i].map(pyRound), text: det.texts[i], visual: det.visuals[i], role: roles[i],
-                 start: layout.starts.contains(i), reader: det.english.contains(i) ? "english" : "ketab")
+                 start: layout.starts.contains(i), reader: det.english.contains(i) ? "english" : "ketab",
+                 confidence: det.confidences[i])
         }
         let (assets, crops) = try makeAssets(name, gray, width, height, regions, det.boxes, det.texts, texty, tables)
         linkCaptions(assets, lines, height)

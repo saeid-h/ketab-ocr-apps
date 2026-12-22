@@ -49,10 +49,11 @@ jobs:
           path: dist
           merge-multiple: true
 
-      - name: Book model pack, model list and checksums
+      - name: Book model pack, model list, app list and checksums
         run: |
           uv run scripts/make_model_pack.py  # dist/ketab-book-models-<revision>.zip: the apps download it from here
           uv run scripts/make_models_json.py  # dist/models.json: the apps check it for model updates
+          uv run scripts/make_apps_json.py "$GITHUB_REF_NAME"  # dist/apps.json: the apps check it for their own updates
           (cd dist && sha256sum * > SHA256SUMS.txt)
           ls -l dist
 

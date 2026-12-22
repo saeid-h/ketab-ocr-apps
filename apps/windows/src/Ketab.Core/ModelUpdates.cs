@@ -167,7 +167,7 @@ public sealed class ModelUpdates
   private bool SameAsActiveUpdate(ModelSet set, string name) =>
     Updated && Active.Files.TryGetValue(name, out var f) && f.Sha256 == set.Files[name].Sha256 && Differs(Active, name);
 
-  private static Version Version(string v) =>
+  internal static Version Version(string v) =>
     System.Version.TryParse(string.Join('.', v.Split('.').Select(p => new string(p.TakeWhile(char.IsDigit).ToArray())).Where(p => p.Length > 0).DefaultIfEmpty("0")), out var parsed)
       ? parsed : new Version(0, 0);
 
@@ -370,7 +370,7 @@ public sealed class ModelUpdates
 
   private static string Sha256(byte[] data) => Convert.ToHexStringLower(SHA256.HashData(data));
 
-  private static async Task<byte[]> DefaultGet(string url, CancellationToken token)
+  internal static async Task<byte[]> DefaultGet(string url, CancellationToken token)
   {
     using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
     return await http.GetByteArrayAsync(url, token);

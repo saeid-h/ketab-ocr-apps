@@ -415,7 +415,7 @@ public final class ModelUpdates: @unchecked Sendable {
         return hasher.finalize().map { String(format: "%02x", $0) }.joined()
     }
 
-    private static func defaultGet(_ url: String) throws -> Data {
+    static func defaultGet(_ url: String) throws -> Data {
         var request = URLRequest(url: URL(string: url)!)
         request.timeoutInterval = 30
         return try Self.wait { done in
