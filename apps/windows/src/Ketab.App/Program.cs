@@ -11,13 +11,14 @@ public sealed class App : Application
   {
     Styles.Add(new FluentTheme
     {
-      Palettes =  // Ketab's teal, as in the Android app
+      Palettes =
       {
-        [Avalonia.Styling.ThemeVariant.Light] = new ColorPaletteResources { Accent = Color.Parse("#17777D") },
-        [Avalonia.Styling.ThemeVariant.Dark] = new ColorPaletteResources { Accent = Color.Parse("#4FB3B8") },
+        [Avalonia.Styling.ThemeVariant.Light] = new ColorPaletteResources { Accent = Color.Parse("#2346B0") },
+        [Avalonia.Styling.ThemeVariant.Dark] = new ColorPaletteResources { Accent = Color.Parse("#9DB4FF") },
       },
     });
-    RequestedThemeVariant = Avalonia.Styling.ThemeVariant.Default;  // follows the system's light or dark mode
+    Palette.AddTo(this);
+    Palette.Apply(Storage.Setting("theme"));
   }
 
   public override void OnFrameworkInitializationCompleted()
@@ -26,7 +27,12 @@ public sealed class App : Application
     {
       CrashLog.Start();
       Models.Updates.CheckCrashes(CrashLog.LastRunCrashed);
-      desktop.Exit += (_, _) => CrashLog.Stop();
+      Documents.ForgetUnkept();
+      desktop.Exit += (_, _) =>
+      {
+        Documents.ForgetUnkept();
+        CrashLog.Stop();
+      };
       S.Fa = Storage.LoadFarsi();
       var open = desktop.Args?.FirstOrDefault(File.Exists);  // "Open with" Ketab OCR
       desktop.MainWindow = new MainWindow(open);
