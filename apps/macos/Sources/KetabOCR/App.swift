@@ -1,6 +1,7 @@
 import AppKit
 import KetabCore
 import SwiftUI
+import UniformTypeIdentifiers
 
 @main
 struct KetabApp: App {
@@ -10,6 +11,7 @@ struct KetabApp: App {
         CrashLog.start()
         _ = ActiveModels.shared  // gives up an update the app crashed with twice
         ModelUpdateUI.shared.weeklyCheck()
+        AppUpdateUI.shared.weeklyCheck()
     }
 
     var body: some Scene {
@@ -32,107 +34,91 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSApp.activate()
     }
 
-    func applicationWillTerminate(_ notification: Notification) { CrashLog.stop() }
+    func applicationWillTerminate(_ notification: Notification) {
+        Documents.shared.forgetUnkept()
+        CrashLog.stop()
+    }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
 }
 
 struct MainView: View {
-    enum Tab: Hashable { case read, books, about }
-
-    @ViewState private var tab = Tab.read
-    @ViewState private var read = ReadModel()
-    private var language: Language { .shared }
-
     static func manual(fa: Bool) -> URL {
         URL(string: "https://github.com/saeid-h/ketab-ocr-apps/blob/main/docs/manuals/macos/\(fa ? "fa" : "en").md")!
     }
 
     var body: some View {
-        TabView(selection: $tab) {
-            ReadView(model: read).tabItem { Text(S.t("tab_read")) }.tag(Tab.read)
-            BooksView().tabItem { Text(S.t("tab_books")) }.tag(Tab.books)
-            AboutView().tabItem { Text(S.t("tab_about")) }.tag(Tab.about)
-        }
-        .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                Button(S.t("language")) { language.fa.toggle() }
+        WorkspaceView()
+            .frame(minWidth: 860, minHeight: 560)
+            .dropDestination(for: URL.self) { urls, _ in
+                guard let url = urls.first else { return false }
+                Workspace.shared.open(url)
+                return true
             }
-        }
-        .modifier(ModelUpdateDialogs())
-        .environment(\.layoutDirection, language.fa ? .rightToLeft : .leftToRight)
-        .environment(\.locale, Locale(identifier: language.fa ? "fa" : "en"))
-        .frame(minWidth: 860, minHeight: 560)
-        .onAppear { if let tab = ProcessInfo.processInfo.environment["KETAB_OCR_TAB"] { self.tab = tab == "books" ? .books : tab == "about" ? .about : .read } }
-        .task { await scripted() }
+            .onPasteCommand(of: [.fileURL, .image, .png, .tiff]) { _ in SourceButtons.paste() }
+            .task { await scripted() }
     }
 
-    /// For the screenshot tool (tools/screenshots.sh): KETAB_OCR_OPEN opens a file, KETAB_OCR_PAGE picks the PDF
-    /// page, KETAB_OCR_READ=page reads it; KETAB_OCR_CONVERT converts a whole PDF book (Word, EPUB, searchable PDF).
+    /// For the screenshot tool (tools/screenshots.sh): KETAB_OCR_OPEN opens a file; for a PDF KETAB_OCR_PAGE picks one
+    /// page, KETAB_OCR_BOOK=title reads the whole book. KETAB_OCR_STEP says how far to go: read, check or export (which
+    /// also makes a book's files); KETAB_OCR_SETTINGS=1 shows the settings.
     private func scripted() async {
         let env = ProcessInfo.processInfo.environment
-        if let path = env["KETAB_OCR_CONVERT"], let pdf = try? PdfDocument(url: URL(fileURLWithPath: path)) {
-            let title = env["KETAB_OCR_TITLE"] ?? URL(fileURLWithPath: path).deletingPathExtension().lastPathComponent
-            Conversions.shared.add(Conversion(id: "screenshot", pdf: URL(fileURLWithPath: path), title: title, pages: Array(0..<pdf.pageCount),
-                                              formats: [.pdf, .docx, .epub], output: BooksView.folder(title)))
-        }
+        func wait(_ done: () -> Bool) async { while !done() { try? await Task.sleep(for: .milliseconds(200)) } }
+        let work = Workspace.shared
+        if env["KETAB_OCR_SETTINGS"] != nil { return work.settings() }
         guard let path = env["KETAB_OCR_OPEN"] else { return }
-        read.open(URL(fileURLWithPath: path))
-        if let page = env["KETAB_OCR_PAGE"].flatMap(Int.init) { read.page = page }
-        guard env["KETAB_OCR_READ"] == "page" else { return }
-        for _ in 0..<100 where !read.canReadPage { try? await Task.sleep(for: .milliseconds(100)) }
-        try? await Task.sleep(for: .milliseconds(300))  // the PDF page shown last
-        read.read(selected: false)
+        work.open(URL(fileURLWithPath: path))
+        let step: Step = switch env["KETAB_OCR_STEP"] { case "check": .check; case "export": .export; default: .read }
+        if case .pdf(let choice) = work.place {
+            if let page = env["KETAB_OCR_PAGE"].flatMap(Int.init) {
+                choice.scope = .one
+                choice.page = page
+                try? await Task.sleep(for: .seconds(1))  // the page drawn
+                work.start(choice)
+            } else if let title = env["KETAB_OCR_BOOK"] {
+                choice.title = title
+                work.start(choice)
+                guard case .book(let book) = work.place, step != .read else { return }
+                await wait { book.state == .read }
+                if step == .export {
+                    book.write([.docx, .epub, .pdf])
+                    await wait { !book.writing }
+                }
+                work.go(step)
+            }
+        }
+        if case .document(let d) = work.place, env["KETAB_OCR_STEP"] != nil, step != .read {
+            work.read(d, selected: false)
+            await wait { !d.busy }
+            work.go(step)
+        }
     }
 }
 
-/// Help, credits, privacy and licences.
-struct AboutView: View {
+/// The first screen's buttons.
+struct SourceButtons: View {
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 10) {
-                Text(S.t("help_title")).font(.title2.bold())
-                ForEach(["help_1", "help_2", "help_3", "help_4"], id: \.self) { para($0) }
-                Text(S.t("help_tips_title")).font(.headline).padding(.top, 6)
-                ForEach(["help_tip_1", "help_tip_2", "help_tip_3"], id: \.self) { para($0) }
-                Text(S.t("help_limits_title")).font(.headline).padding(.top, 6)
-                para("help_limits")
-                Button(S.t("full_manual")) { NSWorkspace.shared.open(MainView.manual(fa: S.fa)) }
-                Text(S.t("crash_title")).font(.headline).padding(.top, 6)
-                let report = CrashLog.read()
-                para(report == nil ? "crash_none" : "crash_some")
-                if let report {
-                    HStack {
-                        Button(S.t("crash_copy")) {
-                            NSPasteboard.general.clearContents()
-                            NSPasteboard.general.setString(report, forType: .string)
-                        }
-                        Button(S.t("crash_folder")) { NSWorkspace.shared.activateFileViewerSelecting([CrashLog.file]) }
-                    }
-                }
-                Text(S.t("models_title")).font(.headline).padding(.top, 6)
-                ModelUpdatesRows()
-                Divider().padding(.vertical, 8)
-                Text(S.t("about_credit_title")).font(.title3.bold())
-                para("about_credit")
-                Text(S.t("about_links")).textSelection(.enabled).foregroundStyle(.secondary)
-                para("about_app")
-                let _ = ModelUpdateUI.shared.generation
-                let set = ActiveModels.shared.updates.active
-                Text(S.t("about_versions", Storage.appVersion, set.reader, ModelPack.shared.upstreamTag, "\(set.tag) \(set.revision.prefix(10))"))
-                    .foregroundStyle(.secondary).font(.callout)
-                Text(S.t("about_privacy_title")).font(.headline).padding(.top, 6)
-                para("about_privacy")
-                Text(S.t("about_licenses_title")).font(.headline).padding(.top, 6)
-                Text(S.t("about_licenses")).foregroundStyle(.secondary).textSelection(.enabled)
-            }
-            .padding(20)
-            .frame(maxWidth: 760, alignment: .leading)
-            .frame(maxWidth: .infinity)
+        HStack(spacing: 10) {
+            Button(S.t("choose_image")) { Self.pick(.image) }.buttonStyle(MainButton())
+            Button(S.t("open_pdf")) { Self.pick(.pdf) }.buttonStyle(MainButton())
+            Button(S.t("paste")) { Self.paste() }.buttonStyle(SideButton())
+            Text(S.t("drop_hint")).font(.callout).foregroundStyle(Palette.muted)
         }
     }
 
-    private func para(_ key: String) -> some View {
-        Text(S.t(key)).fixedSize(horizontal: false, vertical: true).textSelection(.enabled)
+    private static func pick(_ type: UTType) {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [type]
+        if panel.runModal() == .OK, let url = panel.url { Workspace.shared.open(url) }
+    }
+
+    static func paste() {
+        let board = NSPasteboard.general
+        if let url = (board.readObjects(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL])?.first {
+            Workspace.shared.open(url)
+        } else if let tiff = NSImage(pasteboard: board)?.tiffRepresentation {
+            Workspace.shared.open(tiff, title: S.t("screenshot"))
+        }
     }
 }

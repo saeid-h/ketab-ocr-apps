@@ -9,7 +9,7 @@ public enum Role: String, Codable, Sendable, CaseIterable {
     case body, heading, header, pageNumber = "pagenum", footnote, poetry, caption, table, figureText = "figure_text", code, other
 
     /// Lines that never go into the running text.
-    static let outOfFlow: Set<Role> = [.header, .pageNumber, .figureText, .other, .table]
+    public static let outOfFlow: Set<Role> = [.header, .pageNumber, .figureText, .other, .table]
 }
 
 /// A text line of a page; compared by identity, like the Python objects.

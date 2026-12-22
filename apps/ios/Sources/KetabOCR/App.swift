@@ -1,5 +1,7 @@
 import KetabCore
+import PhotosUI
 import SwiftUI
+import UniformTypeIdentifiers
 
 @main
 struct KetabApp: App {
@@ -10,6 +12,7 @@ struct KetabApp: App {
         CrashLog.start()
         _ = ActiveModels.shared  // gives up an update the app crashed with twice
         ModelUpdateUI.shared.weeklyCheck()
+        AppUpdateUI.shared.weeklyCheck()
     }
 
     var body: some Scene {
@@ -22,105 +25,139 @@ struct KetabApp: App {
 }
 
 struct MainView: View {
-    enum Tab: Hashable { case read, books, about }
-
-    @State private var tab = Tab.read
-    @State private var read = ReadModel()
-    private var language: Language { .shared }
-
     static func manual(fa: Bool) -> URL {
         URL(string: "https://github.com/saeid-h/ketab-ocr-apps/blob/main/docs/manuals/ios/\(fa ? "fa" : "en").md")!
     }
 
     var body: some View {
-        TabView(selection: $tab) {
-            ReadView(model: read).tabItem { Label(S.t("tab_read"), systemImage: "text.viewfinder") }.tag(Tab.read)
-            BooksView().tabItem { Label(S.t("tab_books"), systemImage: "books.vertical") }.tag(Tab.books)
-            AboutView().tabItem { Label(S.t("tab_about"), systemImage: "info.circle") }.tag(Tab.about)
-        }
-        .modifier(ModelUpdateDialogs())
-        .environment(\.layoutDirection, language.fa ? .rightToLeft : .leftToRight)
-        .environment(\.locale, Locale(identifier: language.fa ? "fa" : "en"))
-        .onOpenURL { url in  // an image or a PDF opened with the app from Files or another app
-            if let copy = try? Storage.copyIn(url) {
-                read.open(copy)
-                tab = .read
+        WorkspaceView()
+            .onOpenURL { url in  // an image or a PDF opened with the app from Files or another app
+                if let copy = try? Storage.copyIn(url) { Workspace.shared.open(copy) }
             }
-        }
-        // a book conversion stops when the phone locks: keep the screen on while one runs
-        .onChange(of: Conversions.shared.isBusy, initial: true) { _, busy in UIApplication.shared.isIdleTimerDisabled = busy }
-        .onAppear { if let tab = ProcessInfo.processInfo.environment["KETAB_OCR_TAB"] { self.tab = tab == "books" ? .books : tab == "about" ? .about : .read } }
-        .task { await scripted() }
+            // reading a book stops when the phone locks: keep the screen on while one is read
+            .onChange(of: Conversions.shared.isBusy, initial: true) { _, busy in UIApplication.shared.isIdleTimerDisabled = busy }
+            .task { await scripted() }
     }
 
-    /// For the screenshot tool (tools/screenshots.sh, on the Simulator): KETAB_OCR_OPEN opens a file, KETAB_OCR_PAGE
-    /// picks the PDF page, KETAB_OCR_READ=page reads it; KETAB_OCR_CONVERT converts a whole PDF book.
+    /// For the screenshot tool (tools/screenshots.sh, on the Simulator): KETAB_OCR_OPEN opens a file; for a PDF KETAB_OCR_PAGE picks one
+    /// page, KETAB_OCR_BOOK=title reads the whole book. KETAB_OCR_STEP says how far to go: read, check or export (which
+    /// also makes a book's files); KETAB_OCR_SETTINGS=1 shows the settings.
     private func scripted() async {
         let env = ProcessInfo.processInfo.environment
-        if let path = env["KETAB_OCR_CONVERT"], let pdf = try? PdfDocument(url: URL(fileURLWithPath: path)) {
-            let title = env["KETAB_OCR_TITLE"] ?? URL(fileURLWithPath: path).deletingPathExtension().lastPathComponent
-            Conversions.shared.add(Conversion(id: "screenshot", pdf: URL(fileURLWithPath: path), title: title, pages: Array(0..<pdf.pageCount),
-                                              formats: [.pdf, .docx, .epub], output: BooksView.folder(title)))
-        }
+        func wait(_ done: () -> Bool) async { while !done() { try? await Task.sleep(for: .milliseconds(200)) } }
+        let work = Workspace.shared
+        if env["KETAB_OCR_SETTINGS"] != nil { return work.settings() }
         guard let path = env["KETAB_OCR_OPEN"] else { return }
-        read.open(URL(fileURLWithPath: path))
-        if let page = env["KETAB_OCR_PAGE"].flatMap(Int.init) { read.page = page }
-        guard env["KETAB_OCR_READ"] == "page" else { return }
-        for _ in 0..<100 where !read.canReadPage { try? await Task.sleep(for: .milliseconds(100)) }
-        try? await Task.sleep(for: .milliseconds(300))  // the PDF page shown last
-        read.read(selected: false)
+        work.open(URL(fileURLWithPath: path))
+        let step: Step = switch env["KETAB_OCR_STEP"] { case "check": .check; case "export": .export; default: .read }
+        if case .pdf(let choice) = work.place {
+            if let page = env["KETAB_OCR_PAGE"].flatMap(Int.init) {
+                choice.scope = .one
+                choice.page = page
+                try? await Task.sleep(for: .seconds(1))  // the page drawn
+                work.start(choice)
+            } else if let title = env["KETAB_OCR_BOOK"] {
+                choice.title = title
+                work.start(choice)
+                guard case .book(let book) = work.place, step != .read else { return }
+                await wait { book.state == .read }
+                if step == .export {
+                    book.write([.docx, .epub, .pdf])
+                    await wait { !book.writing }
+                }
+                work.go(step)
+            }
+        }
+        if case .document(let d) = work.place, env["KETAB_OCR_STEP"] != nil, step != .read {
+            work.read(d, selected: false)
+            await wait { !d.busy }
+            work.go(step)
+        }
     }
 }
 
-/// Language, help, credits, privacy and licences.
-struct AboutView: View {
-    private var language: Language { .shared }
+/// The first screen's buttons.
+struct SourceButtons: View {
+    @State private var photoItem: PhotosPickerItem?
+    @State private var showPhotos = false
+    @State private var showCamera = false
+    @State private var showFiles = false
+    @State private var types: [UTType] = [.image]
 
     var body: some View {
-        NavigationStack {
-            List {
-                Section(S.t("language_title")) {
-                    Picker(S.t("language_title"), selection: Binding(get: { language.fa }, set: { language.fa = $0 })) {
-                        Text("فارسی").tag(true)
-                        Text("English").tag(false)
-                    }
-                    .pickerStyle(.segmented)
-                }
-                Section(S.t("help_title")) {
-                    ForEach(["help_1", "help_2", "help_3", "help_4"], id: \.self) { para($0) }
-                    Link(S.t("full_manual"), destination: MainView.manual(fa: S.fa))
-                }
-                Section(S.t("help_tips_title")) {
-                    ForEach(["help_tip_1", "help_tip_2", "help_tip_3"], id: \.self) { para($0) }
-                }
-                Section(S.t("help_limits_title")) { para("help_limits") }
-                Section(S.t("crash_title")) {
-                    let report = CrashLog.read()
-                    para(report == nil ? "crash_none" : "crash_some")
-                    if let report {
-                        Button(S.t("crash_copy")) { UIPasteboard.general.string = report }
-                    }
-                }
-                Section(S.t("models_title")) { ModelUpdatesRows() }
-                Section(S.t("about_credit_title")) {
-                    para("about_credit")
-                    Text(S.t("about_links")).font(.footnote).foregroundStyle(.secondary).textSelection(.enabled)
-                    para("about_app")
-                    let _ = ModelUpdateUI.shared.generation
-                    let set = ActiveModels.shared.updates.active
-                    Text(S.t("about_versions", Storage.appVersion, set.reader, ModelPack.shared.upstreamTag, "\(set.tag) \(set.revision.prefix(10))"))
-                        .font(.footnote).foregroundStyle(.secondary)
-                }
-                Section(S.t("about_privacy_title")) { para("about_privacy") }
-                Section(S.t("about_licenses_title")) {
-                    Text(S.t("about_licenses")).font(.footnote).foregroundStyle(.secondary).textSelection(.enabled)
-                }
+        VStack(alignment: .leading, spacing: 10) {
+            if CameraView.available { big("take_photo", "camera") { showCamera = true } }
+            HStack(spacing: 10) {
+                big("choose_image", "photo") { showPhotos = true }
+                big("open_pdf", "doc.richtext") { pick([.pdf]) }
             }
-            .navigationTitle(S.t("tab_about"))
+            HStack(spacing: 18) {
+                Button(S.t("open_files")) { pick([.image, .pdf]) }
+                Button(S.t("paste"), action: paste)
+            }
+            .buttonStyle(LinkButton())
+        }
+        .photosPicker(isPresented: $showPhotos, selection: $photoItem, matching: .images)
+        .fullScreenCover(isPresented: $showCamera) {
+            CameraView { photo in if let data = photo.jpegData(compressionQuality: 0.95) { Workspace.shared.open(data, title: S.t("photo")) } }.ignoresSafeArea()
+        }
+        .fileImporter(isPresented: $showFiles, allowedContentTypes: types) { result in
+            if case .success(let url) = result, let copy = try? Storage.copyIn(url) { Workspace.shared.open(copy) }
+        }
+        .onChange(of: photoItem) { _, item in
+            guard let item else { return }
+            Task {
+                if let data = try? await item.loadTransferable(type: Data.self) { Workspace.shared.open(data, title: S.t("photo")) }
+                photoItem = nil
+            }
         }
     }
 
-    private func para(_ key: String) -> some View {
-        Text(S.t(key)).textSelection(.enabled)
+    private func pick(_ types: [UTType]) {
+        self.types = types
+        showFiles = true
+    }
+
+    private func big(_ key: String, _ icon: String, _ action: @escaping () -> Void) -> some View {
+        Button(action: action) { Label(S.t(key), systemImage: icon).frame(maxWidth: .infinity) }.buttonStyle(MainButton())
+    }
+
+    private func paste() {
+        let board = UIPasteboard.general
+        if let url = board.url, url.isFileURL {
+            Workspace.shared.open(url)
+        } else if let data = board.image?.pngData() {
+            Workspace.shared.open(data, title: S.t("screenshot"))
+        }
+    }
+}
+
+/// The camera, for a photo of a page.
+struct CameraView: UIViewControllerRepresentable {
+    static var available: Bool { UIImagePickerController.isSourceTypeAvailable(.camera) }
+    let taken: (UIImage) -> Void
+    @Environment(\.dismiss) private var dismiss
+
+    func makeUIViewController(context: Context) -> UIImagePickerController {
+        let picker = UIImagePickerController()
+        picker.sourceType = .camera
+        picker.delegate = context.coordinator
+        return picker
+    }
+
+    func updateUIViewController(_ controller: UIImagePickerController, context: Context) {}
+
+    func makeCoordinator() -> Coordinator { Coordinator(self) }
+
+    final class Coordinator: NSObject, UIImagePickerControllerDelegate, UINavigationControllerDelegate {
+        let parent: CameraView
+        init(_ parent: CameraView) { self.parent = parent }
+
+        func imagePickerController(_ picker: UIImagePickerController, didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]) {
+            if let photo = info[.originalImage] as? UIImage { parent.taken(photo) }
+            parent.dismiss()
+        }
+
+        func imagePickerControllerDidCancel(_ picker: UIImagePickerController) { parent.dismiss() }
     }
 }

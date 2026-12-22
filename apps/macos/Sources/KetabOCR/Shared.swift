@@ -1,14 +1,18 @@
-// Shared by the macOS and iOS apps (the iOS project compiles this file from here), with ModelPack.swift,
-// Conversions.swift, CrashLog.swift and ActiveModels.swift. Each app has its own Storage, string tables and views.
+// Shared by the macOS and iOS apps, like every file here but App.swift and Support.swift (the iOS project compiles them
+// from here). Each app has its own Storage, source buttons and wording.
 import Foundation
 import KetabCore
 import Observation
 
-/// The interface language; views that show text read it, so they are drawn again when it changes.
+/// The interface language and theme; views that show text read them, so they are drawn again when they change.
 @MainActor @Observable final class Language {
     static let shared = Language()
     var fa: Bool = Storage.loadFarsi() {
         didSet { Storage.saveFarsi(fa) }
+    }
+    /// "system", "light" or "dark".
+    var theme = UserDefaults.standard.string(forKey: "theme") ?? "system" {
+        didSet { UserDefaults.standard.set(theme, forKey: "theme") }
     }
 }
 
@@ -18,7 +22,7 @@ import Observation
 
     /// Text for the key; {0}-style arguments, numbers in Persian digits in Farsi.
     static func t(_ key: String, _ args: Any...) -> String {
-        var text = (fa ? faText[key] : nil) ?? enText[key] ?? key
+        var text = (fa ? faPlatform[key] ?? faText[key] : nil) ?? enPlatform[key] ?? enText[key] ?? key
         for (k, a) in args.enumerated() {
             let s: String
             switch a {
@@ -39,7 +43,9 @@ import Observation
         }))
     }
 
-    static func mb(_ bytes: Int64) -> String { t("{0}", Int((Double(bytes) / 1e6).rounded())) }
+    static func mb(_ bytes: Int64) -> String { t("{0}", max(1, Int((Double(bytes) / 1e6).rounded()))) }
+
+    static func toCheck(_ n: Int) -> String { n == 1 ? t("to_check_one") : t("to_check", n) }
 }
 
 /// The shared reader (the line reader and the line finder), loaded on first use; one reading at a time.
