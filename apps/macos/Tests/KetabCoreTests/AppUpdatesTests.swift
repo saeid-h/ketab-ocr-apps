@@ -1,8 +1,11 @@
+import CryptoKit
 import Foundation
 import Testing
 @testable import KetabCore
 
 @Suite struct AppUpdatesTests {
+    private let keys = P256.Signing.PrivateKey()
+
     private func updates(_ version: String, name: String = "app.dmg", schema: Int = 1) -> AppUpdates {
         var u = AppUpdates(platform: "macos", kind: "arm64", appVersion: "0.3.0")
         let json = """
@@ -10,7 +13,8 @@ import Testing
          "apps": {"macos": {"version": "\(version)",
           "files": {"arm64": {"name": "\(name)", "size": 6, "sha256": "00"}}}}}
         """
-        u.get = { _ in Data(json.utf8) }
+        u.key = keys.publicKey.derRepresentation
+        u.get = { [keys] in $0.hasSuffix(".sig") ? try keys.signature(for: Data(json.utf8)).derRepresentation : Data(json.utf8) }
         return u
     }
 
@@ -24,6 +28,28 @@ import Testing
     @Test func theSameOrAnOlderVersionIsNot() throws {
         #expect(try updates("0.3.0").check() == nil)
         #expect(try updates("0.2.9").check() == nil)
+    }
+
+    @Test func aListWithoutOurSignatureIsRefused() throws {
+        for signature in [try keys.signature(for: Data("another list".utf8)).derRepresentation, Data(), Data("not a signature".utf8)] {
+            var u = updates("0.4.0")
+            let get = u.get
+            u.get = { $0.hasSuffix(".sig") ? signature : try get($0) }
+            #expect(throws: ModelUpdateError.self) { try u.check() }
+        }
+    }
+
+    /// samples/app-update is signed with the real key, whose public half is in the app.
+    @Test func theRealKeyIsInTheApp() throws {
+        var root = URL(fileURLWithPath: #filePath)
+        for _ in 0..<5 { root.deleteLastPathComponent() }
+        let dir = root.appendingPathComponent("samples/app-update")
+        let read = { (url: String) in try Data(contentsOf: dir.appendingPathComponent(URL(string: url)!.lastPathComponent)) }
+        var u = AppUpdates(platform: "macos", kind: "arm64", appVersion: "0.3.0")
+        u.get = read
+        #expect(try u.check() == nil)
+        u.get = { $0.hasSuffix(".sig") ? try read($0) : try read($0) + Data(" ".utf8) }
+        #expect(throws: ModelUpdateError.self) { try u.check() }
     }
 
     @Test func offlineOrAnUnreadableListIsAnError() {

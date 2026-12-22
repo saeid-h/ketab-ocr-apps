@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "release": "release-sample",
+  "news": {"en": "A sample for the tests", "fa": "نمونه‌ای برای آزمون‌ها"},
+  "apps": {
+    "android": {"version": "0.0.1", "files": {}},
+    "windows": {"version": "0.0.1", "files": {}},
+    "python": {"version": "0.0.1", "files": {}},
+    "macos": {"version": "0.0.1", "files": {}},
+    "ios": {"version": "0.0.1", "files": {}}
+  }
+}

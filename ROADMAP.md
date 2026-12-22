@@ -23,7 +23,7 @@ Each phase is a GitHub milestone; its parts are issues.
   are a pack attached to the release and downloaded by the app after a notice.
 - **Distribution.** Google Play, F-Droid, Microsoft Store and the App Store need accounts and reviews; until then
   releases are on GitHub.
-- **Self-update on Windows and macOS.** The apps find and offer a new version, but the user replaces the old one by hand. An app
-  that replaces itself should be signed first.
+- **Self-update on Windows and macOS.** The apps find and offer a new version, but the user replaces the old one by hand. The signed
+  list of versions that this needs is there since 0.3.
 - **Signing.** Android releases need a release key kept outside the repository (GitHub Actions secrets); Windows and
   Apple builds need certificates for a warning-free install.

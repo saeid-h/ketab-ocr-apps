@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using System.Text;
 using Ketab.Core.Book;
 using Xunit;
@@ -6,14 +7,46 @@ namespace Ketab.Core.Tests;
 
 public class AppUpdatesTest
 {
-  private static AppUpdates Updates(string version, string name = "app.exe", int schema = 1) => new("windows", "x64", "0.3.0")
+  private static readonly ECDsa Keys = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+
+  private static byte[] Sign(byte[] data) => Keys.SignData(data, HashAlgorithmName.SHA256, DSASignatureFormat.Rfc3279DerSequence);
+
+  private static AppUpdates Updates(string version, string name = "app.exe", int schema = 1)
   {
-    Get = (_, _) => Task.FromResult(Encoding.UTF8.GetBytes($$$"""
+    var list = Encoding.UTF8.GetBytes($$$"""
       {"schema": {{{schema}}}, "release": "release-2027.01.01", "news": {"en": "New", "fa": "تازه"},
        "apps": {"windows": {"version": "{{{version}}}",
         "files": {"x64": {"name": "{{{name}}}", "size": 6, "sha256": "00"} } } } }
-      """)),
-  };
+      """);
+    return new("windows", "x64", "0.3.0")
+    {
+      Key = Keys.ExportSubjectPublicKeyInfo(),
+      Get = (url, _) => Task.FromResult(url.EndsWith(".sig") ? Sign(list) : list),
+    };
+  }
+
+  [Fact]
+  public async Task AListWithoutOurSignatureIsRefused()
+  {
+    foreach (var signature in new byte[][] { Sign("another list"u8.ToArray()), [], "not a signature"u8.ToArray() })
+    {
+      var u = Updates("0.4.0");
+      var get = u.Get;
+      u.Get = (url, token) => url.EndsWith(".sig") ? Task.FromResult(signature) : get(url, token);
+      await Assert.ThrowsAsync<InvalidDataException>(() => u.Check());
+    }
+  }
+
+  /// <summary>samples/app-update is signed with the real key, whose public half is in the app.</summary>
+  [Fact]
+  public async Task TheRealKeyIsInTheApp()
+  {
+    static byte[] Read(string url) => File.ReadAllBytes(Repo.Samples("app-update/" + url[(url.LastIndexOf('/') + 1)..]));
+    var u = new AppUpdates("windows", "x64", "0.3.0") { Get = (url, _) => Task.FromResult(Read(url)) };
+    Assert.Null(await u.Check());
+    u.Get = (url, _) => Task.FromResult(url.EndsWith(".sig") ? Read(url) : [.. Read(url), (byte)' ']);
+    await Assert.ThrowsAsync<InvalidDataException>(() => u.Check());
+  }
 
   [Fact]
   public async Task ANewerVersionIsOffered()

@@ -3,7 +3,7 @@
 ## One release for every app
 
 Each app keeps its own [semantic version](https://semver.org/), but they are released together: one tag
-`release-YYYY.MM.DD` publishes **every** app's files in one GitHub Release, also those of apps that did not change
+`release-YYYY.MM.DD` builds **every** app's files in one GitHub Release, also those of apps that did not change
 ([ADR 0010](decisions/0010-one-release-for-all-apps.md)). The 0.1 releases (`android-v0.1.0`, `windows-v0.1.1`, …)
 stay published; old apps keep downloading the book models from them.
 
@@ -20,7 +20,8 @@ tests, build its files and hand them over as an artifact; they publish nothing t
 pack `ketab-book-models-<revision>.zip` and the model list `models.json` with its `selftest-*.png` lines (what the
 apps read when they check for model updates; [models.md](models.md#model-updates)) and the app list `apps.json` (what they
 read when they check for a new version of themselves; [ADR 0013](decisions/0013-app-updates.md)), writes `SHA256SUMS.txt` over every
-file and publishes the release.
+file and makes a **draft** release. The draft is signed and published from the maintainer's computer
+([Update signing](#update-signing)).
 `scripts/release_notes.py` writes the notes: a table of the apps with their versions (an app whose version did not
 change since the previous `release-*` tag is marked *unchanged*), the ketab-ocr release and model revision used, the
 thanks to Ketab OCR's author, and each changed app's CHANGELOG section.
@@ -47,7 +48,12 @@ from Hugging Face at the pinned revision instead.
    ```bash
    git tag release-2026.12.20 && git push origin release-2026.12.20
    ```
-6. Check the release page: every file there, `sha256sum -c SHA256SUMS.txt`, install the Android APK on a phone and
+6. When the workflow is done, look at the draft, then sign and publish it, with that tag checked out:
+   ```bash
+   uv run scripts/sign_release.py release-2026.12.20
+   ```
+   Don't publish the draft on the website: without `apps.json.sig` no app can check for updates.
+7. Check the release page: every file there, `sha256sum -c SHA256SUMS.txt`, install the Android APK on a phone and
    read a sample, convert a book in one app (the book models come from the new release), and **Check for model
    updates** and **Check for a new version** in an app of the previous release (it should offer the new version; on Android,
    install it that way).
@@ -76,6 +82,28 @@ Creating the key once (keep the passwords):
 keytool -genkeypair -v -keystore ketab-release.jks -alias ketab -keyalg RSA -keysize 4096 -validity 10000
 base64 -i ketab-release.jks | gh secret set ANDROID_KEYSTORE_BASE64
 gh secret set ANDROID_KEYSTORE_PASSWORD; gh secret set ANDROID_KEY_ALIAS; gh secret set ANDROID_KEY_PASSWORD
+```
+
+## Update signing
+
+The apps accept the list of new versions (`apps.json`) only with a signature (`apps.json.sig`) made with our own free key, an
+ECDSA P-256 pair ([ADR 0013](decisions/0013-app-updates.md)). Its public half is in every app.
+
+- The private key is **only on the maintainer's computer**, in `~/.config/ketab-ocr/update-signing-key.pem` (or where
+  `KETAB_UPDATE_KEY` says): never in the repository, in GitHub's secrets or in CI. Keep an offline backup.
+- `scripts/sign_release.py <tag>` compares the draft's `apps.json` with the checkout and with the files on GitHub, signs it,
+  uploads the signature and publishes the release.
+- If the key is lost, released apps can no longer find updates, and their users have to come to the release page once. If it
+  leaks, make a new one, change it in every app and release.
+- `samples/app-update` is a list signed with this key (version 0.0.1, so no app is ever offered it): every app's tests check
+  it with the public key inside the app.
+
+Creating the key once, and signing the sample with it:
+
+```bash
+(umask 077; mkdir -p ~/.config/ketab-ocr; openssl ecparam -name prime256v1 -genkey -noout -out ~/.config/ketab-ocr/update-signing-key.pem)
+openssl ec -in ~/.config/ketab-ocr/update-signing-key.pem -pubout -outform DER | base64   # the public half, for the apps
+openssl dgst -sha256 -sign ~/.config/ketab-ocr/update-signing-key.pem -out samples/app-update/apps.json.sig samples/app-update/apps.json
 ```
 
 ## Manual screenshots

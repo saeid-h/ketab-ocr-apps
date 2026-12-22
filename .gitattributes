@@ -5,3 +5,4 @@
 *.pdf binary
 *.npy binary
 *.jar binary
+samples/app-update/* -text

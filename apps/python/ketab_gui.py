@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["ketab-ocr==1.8.1", "PySide6>=6.8"]
+# dependencies = ["ketab-ocr==1.8.1", "PySide6>=6.8", "cryptography>=42"]
 # ///
 """Ketab OCR desktop: read printed Persian from images, screenshots and PDFs, and convert PDF books, with the
 ketab-ocr package itself (no port). Run it with uv, on Windows, macOS or Linux:
@@ -13,6 +13,7 @@ This file: MIT, https://github.com/saeid-h/ketab-ocr-apps.
 
 from __future__ import annotations
 
+import base64
 import contextlib
 import hashlib
 import io
@@ -869,6 +870,13 @@ def check_update_crashes(last_run_crashed: bool) -> None:
 # ---------------------------------------------------------------- the app's own updates (docs/decisions/0013)
 
 
+# the public half of the update key (ECDSA P-256), the same in every app; see docs/releasing.md
+UPDATE_KEY = (
+    "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEY45S2sWhU4ALJRyHGqo/IpRclnkv"
+    "KzobcV/NFSG7IotidXfcUPn5X9Xv56ZQFrc6iWrZB8kNnIADJQyOBBfSVQ=="
+)
+
+
 @dataclass(frozen=True)
 class AppUpdate:
     """A newer version of this app: its file in our latest release, and what is new (English and Farsi)."""
@@ -886,8 +894,18 @@ class AppUpdate:
 
 def check_app() -> AppUpdate | None:
     """The newer version in apps.json of our latest release, or None when this is the newest. Raises when the list
-    can't be read."""
-    entry = json.loads(_get(MODEL_LIST + "apps.json"))
+    can't be read or isn't signed by us (apps.json.sig, made with a key that is not on GitHub)."""
+    from cryptography.exceptions import InvalidSignature
+    from cryptography.hazmat.primitives.asymmetric import ec
+    from cryptography.hazmat.primitives.hashes import SHA256
+    from cryptography.hazmat.primitives.serialization import load_der_public_key
+
+    data, signature = _get(MODEL_LIST + "apps.json"), _get(MODEL_LIST + "apps.json.sig")
+    try:
+        load_der_public_key(base64.b64decode(UPDATE_KEY)).verify(signature, data, ec.ECDSA(SHA256()))
+    except InvalidSignature:
+        raise ValueError("the app list is not signed by us") from None
+    entry = json.loads(data)
     if entry["schema"] != 1:
         raise ValueError("unknown app list")
     app = entry["apps"]["python"]

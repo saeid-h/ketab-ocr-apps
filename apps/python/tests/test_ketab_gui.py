@@ -2,6 +2,7 @@
 
 Run: uv run --project apps/python pytest apps/python/tests  (models from `uv run scripts/fetch_models.py`)."""
 
+import base64
 import importlib.util
 import json
 import os
@@ -13,6 +14,9 @@ from pathlib import Path
 
 import pytest
 import tomllib
+from cryptography.hazmat.primitives.asymmetric import ec
+from cryptography.hazmat.primitives.hashes import SHA256
+from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 
 REPO = Path(__file__).resolve().parents[3]
 CACHE = REPO / "models/.cache"
@@ -179,13 +183,20 @@ def test_document_is_kept_with_its_corrections(gui):
 
 
 def test_app_update_check(gui, monkeypatch):
-    """apps.json as the release job makes it: newer, the same, older, a bad name, no network."""
+    """apps.json as the release makes it: newer, the same, older, a bad name, not signed by us, no network."""
+    keys = ec.generate_private_key(ec.SECP256R1())
+    public = keys.public_key().public_bytes(Encoding.DER, PublicFormat.SubjectPublicKeyInfo)
+    monkeypatch.setattr(gui, "UPDATE_KEY", base64.b64encode(public).decode())
     files = {"any": {"name": "ketab_gui.py", "size": 1000, "sha256": "0" * 64}}
     entry = {"schema": 1, "release": "release-2030.01.01", "news": {"en": "New", "fa": "تازه"}}
 
-    def serve(version, **changes):
+    def serve(version, signature=None, **changes):
         data = {**entry, "apps": {"python": {"version": version, "files": files}}, **changes}
-        monkeypatch.setattr(gui, "_get", lambda url: json.dumps(data).encode() if url.endswith("/apps.json") else None)
+        text = json.dumps(data).encode()
+        sig = keys.sign(text, ec.ECDSA(SHA256())) if signature is None else signature
+        monkeypatch.setattr(
+            gui, "_get", {gui.MODEL_LIST + "apps.json": text, gui.MODEL_LIST + "apps.json.sig": sig}.get
+        )
 
     serve("99.0.0")
     update = gui.check_app()
@@ -204,6 +215,24 @@ def test_app_update_check(gui, monkeypatch):
 
     monkeypatch.setattr(gui, "_get", offline)
     with pytest.raises(OSError):
+        gui.check_app()
+
+    for signature in (keys.sign(b"another list", ec.ECDSA(SHA256())), b"", b"not a signature"):
+        serve("99.0.0", signature)
+        with pytest.raises(ValueError, match="not signed by us"):
+            gui.check_app()
+
+
+def test_the_real_update_key_is_in_the_app(gui, monkeypatch):
+    """samples/app-update is signed with the real key, whose public half is in the app."""
+
+    def read(url):
+        return (REPO / "samples/app-update" / url.rsplit("/", 1)[1]).read_bytes()
+
+    monkeypatch.setattr(gui, "_get", read)
+    assert gui.check_app() is None
+    monkeypatch.setattr(gui, "_get", lambda url: read(url) if url.endswith(".sig") else read(url) + b" ")
+    with pytest.raises(ValueError, match="not signed by us"):
         gui.check_app()
 
 

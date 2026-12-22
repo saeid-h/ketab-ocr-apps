@@ -279,6 +279,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/).
 
 - `apps.json` in every release: each app's version, files, sizes and sha256, and what is new, for the apps' own update check
   ([ADR 0013](docs/decisions/0013-app-updates.md)). The text is in `whats-new.json`, written for each release.
+  The list is signed with our own key, kept off GitHub; the apps refuse one that is not. Releases are now drafts until
+  `scripts/sign_release.py` signs and publishes them.
 - Worn versions of the Golestan samples (`golestan_worn`), with lines the reader is not sure of.
 - New manuals, pictures and demos in English and Farsi.
 - ketab-ocr 1.8.1; golden outputs made again.
