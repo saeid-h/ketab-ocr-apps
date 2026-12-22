@@ -41,7 +41,7 @@ struct MainView: View {
 
     /// For the screenshot tool (tools/screenshots.sh, on the Simulator): KETAB_OCR_OPEN opens a file; for a PDF KETAB_OCR_PAGE picks one
     /// page, KETAB_OCR_BOOK=title reads the whole book. KETAB_OCR_STEP says how far to go: read, check or export (which
-    /// also makes a book's files); KETAB_OCR_SETTINGS=1 shows the settings.
+    /// also makes a book's files), or demo (an image: read, a while at check, export); KETAB_OCR_SETTINGS=1 shows the settings.
     private func scripted() async {
         let env = ProcessInfo.processInfo.environment
         func wait(_ done: () -> Bool) async { while !done() { try? await Task.sleep(for: .milliseconds(200)) } }
@@ -49,7 +49,7 @@ struct MainView: View {
         if env["KETAB_OCR_SETTINGS"] != nil { return work.settings() }
         guard let path = env["KETAB_OCR_OPEN"] else { return }
         work.open(URL(fileURLWithPath: path))
-        let step: Step = switch env["KETAB_OCR_STEP"] { case "check": .check; case "export": .export; default: .read }
+        let step: Step = switch env["KETAB_OCR_STEP"] { case "check", "demo": .check; case "export": .export; default: .read }
         if case .pdf(let choice) = work.place {
             if let page = env["KETAB_OCR_PAGE"].flatMap(Int.init) {
                 choice.scope = .one
@@ -72,6 +72,9 @@ struct MainView: View {
             work.read(d, selected: false)
             await wait { !d.busy }
             work.go(step)
+            guard env["KETAB_OCR_STEP"] == "demo" else { return }  // on to the text, for the demo GIF
+            try? await Task.sleep(for: .seconds(4))
+            work.go(.export)
         }
     }
 }

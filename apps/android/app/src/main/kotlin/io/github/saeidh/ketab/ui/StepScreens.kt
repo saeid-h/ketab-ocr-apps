@@ -165,7 +165,7 @@ fun DocumentExportScreen(model: OcrViewModel) {
     if (uri != null && saveText(context, uri, text.text)) model.exported()
   }
   Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-    if (text.left > 0) Warning(stringResource(R.string.export_unchecked, text.left))
+    if (text.left > 0) Warning(unchecked(text.left))
     OutlinedTextField(
       text.text, model::editText, Modifier.fillMaxWidth().weight(1f), shape = Corner,
       textStyle = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Content, lineHeight = 30.sp),
@@ -354,7 +354,7 @@ fun BookExportScreen(books: BookJobs, job: BookJobs.Job) {
   }
   Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
     Text(stringResource(R.string.export_what), style = MaterialTheme.typography.titleMedium)
-    if (left > 0) Warning(stringResource(R.string.export_unchecked, left))
+    if (left > 0) Warning(unchecked(left))
     Panel {
       for ((format, name) in formatNames) {
         val on = format.name in picked

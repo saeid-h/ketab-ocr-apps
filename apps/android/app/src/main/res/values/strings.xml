@@ -171,6 +171,7 @@
   <string name="export_unread">The files can be made when every page is read.</string>
   <string name="export_done">The files are ready.</string>
   <string name="export_failed">The files could not be written.</string>
+  <string name="export_unchecked_one">1 line was not checked.</string>
   <string name="export_unchecked">%1$d lines were not checked.</string>
   <string name="open">Open</string>
   <string name="app_updates">App updates</string>

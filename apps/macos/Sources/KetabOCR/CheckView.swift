@@ -79,7 +79,7 @@ struct CheckView<Item: Checkable>: View {
                     .textFieldStyle(.plain).font(.system(size: 19)).focused($editing).lineLimit(1...3)
                     .padding(10).background(Palette.card, in: RoundedRectangle(cornerRadius: 9))
                     .overlay(RoundedRectangle(cornerRadius: 9).stroke(editing ? Palette.accent : Palette.line, lineWidth: editing ? 2 : 1))
-                    .reading(current.text)
+                    .typing(current.text)
                     .onSubmit(accept)
                     .onChange(of: text) { _, t in if t.contains("\n") { text = t.replacingOccurrences(of: "\n", with: ""); accept() } }
                 HStack(spacing: 10) {

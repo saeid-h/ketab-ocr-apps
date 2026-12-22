@@ -32,7 +32,10 @@ import Observation
             }
             text = text.replacingOccurrences(of: "{\(k)}", with: fa && !(a is String) ? digits(s) : s)
         }
-        return text
+        // a Farsi text that starts with a Latin word is still right to left
+        guard fa, text.first?.isASCII == true, text.first?.isLetter == true,
+              text.unicodeScalars.contains(where: { (0x0600...0x06FF).contains($0.value) }) else { return text }
+        return "\u{200F}" + text
     }
 
     /// Western digits to Persian ones (and the decimal point to the Persian one).
@@ -45,6 +48,7 @@ import Observation
 
     static func mb(_ bytes: Int64) -> String { t("{0}", max(1, Int((Double(bytes) / 1e6).rounded()))) }
 
+    static func unchecked(_ n: Int) -> String { n == 1 ? t("export_unchecked_one") : t("export_unchecked", n) }
     static func toCheck(_ n: Int) -> String { n == 1 ? t("to_check_one") : t("to_check", n) }
 }
 

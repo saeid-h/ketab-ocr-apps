@@ -117,7 +117,7 @@ public sealed class DocumentExportView : Grid
     side.Children.Add(bottom);
     if (d.Left(0) > 0)
     {
-      var warning = Ui.Warning(S.T("export_unchecked", d.Left(0)));
+      var warning = Ui.Warning(S.Unchecked(d.Left(0)));
       warning.Margin = new Thickness(0, 0, 0, 10);
       DockPanel.SetDock(warning, Dock.Top);
       side.Children.Add(warning);
@@ -498,7 +498,7 @@ public sealed class BookExportView : UserControl
     }
     _body.Children.Clear();
     _body.Children.Add(Ui.Title(S.T("export_what")));
-    if (left > 0) _body.Children.Add(Ui.Warning(S.T("export_unchecked", left)));
+    if (left > 0) _body.Children.Add(Ui.Warning(S.Unchecked(left)));
     _body.Children.Add(Ui.Card(checks));
     var writing = Ui.Note(_book.Writing ? S.T("book_writing") : "");
     writing.VerticalAlignment = VerticalAlignment.Center;

@@ -17,7 +17,7 @@ enum Storage {
 
     /// Finished books: the app's Documents folder, which the Files app shows as On My iPhone › Ketab OCR.
     static var output: URL {
-        override != nil ? data.appendingPathComponent("Documents")
+        override != nil ? data.appendingPathComponent("Files")  // not "Documents": the same as documents on a Mac's disk
             : FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
     }
 

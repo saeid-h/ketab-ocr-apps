@@ -290,6 +290,7 @@ EN = {
     "export_unread": "The files can be made when every page is read.",
     "export_done": "The files are ready.",
     "export_failed": "The files could not be written.",
+    "export_unchecked_one": "1 line was not checked.",
     "export_unchecked": "{0} lines were not checked.",
     "open": "Open",
     "language_title": "Language",
@@ -483,6 +484,7 @@ FA_TEXT = {
     "export_unread": "فایل‌ها را وقتی می‌شود ساخت که همهٔ صفحه‌ها خوانده شده باشند.",
     "export_done": "فایل‌ها آماده‌اند.",
     "export_failed": "فایل‌ها نوشته نشدند.",
+    "export_unchecked_one": "۱ سطر بررسی نشده است.",
     "export_unchecked": "{0} سطر بررسی نشده است.",
     "open": "باز کردن",
     "language_title": "زبان",
@@ -1660,6 +1662,9 @@ if __name__ == "__main__" or os.environ.get("KETAB_GUI_IMPORT"):
     def to_check(count: int) -> str:
         return T("to_check_one") if count == 1 else T("to_check", count)
 
+    def unchecked(count: int) -> str:
+        return T("export_unchecked_one") if count == 1 else T("export_unchecked", count)
+
     class Task(QThread):
         """Runs ``fn(report)`` on a worker thread; its result, error and progress come back as signals."""
 
@@ -2541,7 +2546,7 @@ if __name__ == "__main__" or os.environ.get("KETAB_GUI_IMPORT"):
             box.setContentsMargins(20, 20, 20, 20)
             box.setSpacing(10)
             if d.left(0):
-                box.addWidget(label(T("export_unchecked", d.left(0)), tone="check"))
+                box.addWidget(label(unchecked(d.left(0)), tone="check"))
             box.addWidget(self.text, 1)
             put(box, actions, label(d.summary, tone="muted"))
             whole = QHBoxLayout(self)
@@ -2616,7 +2621,7 @@ if __name__ == "__main__" or os.environ.get("KETAB_GUI_IMPORT"):
             self.make.setText(T("export_make_one") if count == 1 else T("export_make", count))
             self.make.setEnabled(c.state == "read" and not c.writing and count > 0)
             self.status.setText(T("book_writing") if c.writing else "")
-            self.unchecked.setText(T("export_unchecked", left))
+            self.unchecked.setText(unchecked(left))
             self.unchecked.setVisible(left > 0)
             self.note.setText(T("export_again" if c.state == "read" else "export_unread"))
             self.failed.setVisible(c.write_failed)

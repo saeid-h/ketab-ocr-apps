@@ -171,6 +171,7 @@
   <string name="export_unread">فایل‌ها را وقتی می‌شود ساخت که همهٔ صفحه‌ها خوانده شده باشند.</string>
   <string name="export_done">فایل‌ها آماده‌اند.</string>
   <string name="export_failed">فایل‌ها نوشته نشدند.</string>
+  <string name="export_unchecked_one">۱ سطر بررسی نشده است.</string>
   <string name="export_unchecked">%1$d سطر بررسی نشده است.</string>
   <string name="open">باز کردن</string>
   <string name="app_updates">به‌روزرسانیِ برنامه</string>

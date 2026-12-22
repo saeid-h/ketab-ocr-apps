@@ -43,7 +43,7 @@ struct DocumentExportView: View {
                 })
             }
             VStack(alignment: .leading, spacing: 12) {
-                if document.left > 0 { Text(S.t("export_unchecked", document.left)).font(.callout).foregroundStyle(Palette.check) }
+                if document.left > 0 { Text(S.unchecked(document.left)).font(.callout).foregroundStyle(Palette.check) }
                 TextEditor(text: $document.text)
                     .font(.system(size: 18)).scrollContentBackground(.hidden).padding(8)
                     .background(Palette.card, in: RoundedRectangle(cornerRadius: 9))
@@ -144,7 +144,7 @@ struct PdfChoiceView: View {
             } else {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(S.t("book_name")).font(.callout).foregroundStyle(Palette.muted)
-                    TextField("", text: $choice.title).textFieldStyle(.roundedBorder)
+                    TextField("", text: $choice.title).textFieldStyle(.roundedBorder).typing(choice.title)
                 }
                 if pack.state == .ready {
                     Button(S.t("pdf_start")) { Workspace.shared.start(choice) }.buttonStyle(MainButton()).keyboardShortcut(.defaultAction)
@@ -288,7 +288,7 @@ struct BookExportView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 Text(S.t("export_what")).font(.headline)
-                if book.left > 0 { Text(S.t("export_unchecked", book.left)).foregroundStyle(Palette.check) }
+                if book.left > 0 { Text(S.unchecked(book.left)).foregroundStyle(Palette.check) }
                 VStack(alignment: .leading, spacing: 12) {
                     ForEach(Self.all, id: \.self) { f in
                         Button { if formats.contains(f) { formats.remove(f) } else { formats.insert(f) } } label: {
@@ -334,8 +334,7 @@ struct BookExportView: View {
                 #endif
             }
             #if os(macOS)
-            Text(book.output.path).font(.callout).foregroundStyle(Palette.muted).textSelection(.enabled)
-            Button(S.t("book_open_folder")) { NSWorkspace.shared.open(book.output) }.buttonStyle(SideButton())
+            Button(S.t("book_open_folder")) { NSWorkspace.shared.open(book.output) }.buttonStyle(SideButton()).help(book.output.path)
             #else
             Text(S.t("book_files_hint", book.output.lastPathComponent)).font(.footnote).foregroundStyle(Palette.muted)
             ShareLink(items: book.files) { Text(S.t("book_open_folder")) }.buttonStyle(SideButton())

@@ -389,6 +389,9 @@ fun Note(text: String, modifier: Modifier = Modifier) =
 fun Warning(text: String) = Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.tertiary)
 
 @Composable
+fun unchecked(n: Int) = if (n == 1) stringResource(R.string.export_unchecked_one) else stringResource(R.string.export_unchecked, n)
+
+@Composable
 fun toCheck(n: Int) = if (n == 1) stringResource(R.string.to_check_one) else stringResource(R.string.to_check, n)
 
 @Composable

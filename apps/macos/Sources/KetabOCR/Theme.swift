@@ -77,8 +77,19 @@ extension View {
 
     /// Persian text in its own direction, whatever the interface's.
     func reading(_ text: String) -> some View {
-        environment(\.layoutDirection, text.unicodeScalars.contains { (0x0590...0x08FF).contains($0.value) } ? .rightToLeft : .leftToRight)
+        environment(\.layoutDirection, isPersian(text) ? .rightToLeft : .leftToRight)
     }
+
+    /// The same for a text field: macOS puts a right-to-left field's text on the left, whatever its alignment.
+    func typing(_ text: String) -> some View {
+        #if os(macOS)
+        multilineTextAlignment(isPersian(text) ? .trailing : .leading).environment(\.layoutDirection, .leftToRight)
+        #else
+        reading(text)
+        #endif
+    }
+
+    private func isPersian(_ text: String) -> Bool { text.unicodeScalars.contains { (0x0590...0x08FF).contains($0.value) } }
 }
 
 /// The four steps, the same for a photo and a whole book.
