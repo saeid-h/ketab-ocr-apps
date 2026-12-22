@@ -288,6 +288,64 @@ object Rules {
     return groups.sortedBy { it.first }.flatMap { it.second }
   }
 
+  private const val MIN_COLUMN_ROWS = 3  // rows of two lines that show where a gutter runs
+  private const val COLUMN_ROWS = 6  // rows side by side that are two columns of running text, not couplets or labels
+  private const val FULL_WIDTH = 0.7  // running text: the median line fills this share of its column's width
+
+  /** More Persian or Arabic letters than Latin ones: a line read right to left. */
+  fun rtl(text: String?): Boolean {
+    val t = text ?: ""
+    return t.count { it in '\u0600'..'\u06FF' } > t.count { it in 'A'..'Z' || it in 'a'..'z' }
+  }
+
+  /** A column's lines in reading order. Rows of two lines show where a gutter runs; rows with a line across it (a
+   *  spanning title, a masthead) cut the column into segments. A segment of COLUMN_ROWS or more rows with running text
+   *  on both sides is two columns that [columns] joined because of the spanning lines: right column top to bottom, then
+   *  the left one. Everything else (a couplet or two in prose, a label table, a label beside a formula) goes row by
+   *  row, each row right to left unless it is code or Latin with no Persian line. */
+  private fun inRows(col: List<Int>, boxes: List<Box>, texts: List<String>, roles: Map<Int, Role>, hm: Double): List<Int> {
+    val rs = rows(col, boxes, hm)
+    fun ltr(ids: List<Int>) = ids.any { roles[it] == Role.CODE } ||
+      (ids.none { rtl(texts[it]) } && ids.any { i -> texts[i].any { it in 'A'..'Z' || it in 'a'..'z' } })
+    fun byRows(part: List<List<Int>>) = part.flatMap { row ->
+      val left = ltr(row)
+      row.sortedBy { if (left) boxes[it][0] else -boxes[it][2] }
+    }
+    val gaps = rs.filter { it.size == 2 }.mapNotNull { row ->
+      val (a, b) = row.sortedBy { -boxes[it][2] }
+      if (boxes[b][2] < boxes[a][0]) (boxes[b][2] + boxes[a][0]) / 2 else null
+    }
+    if (gaps.size < MIN_COLUMN_ROWS) return byRows(rs)
+    val x = median(gaps)
+    // running text: most lines as wide as their column (labels are ragged)
+    fun full(side: List<Int>): Boolean {
+      if (side.isEmpty()) return false
+      val w = side.map { boxes[it][2] - boxes[it][0] }.sorted()
+      return w[w.size / 2] >= FULL_WIDTH * (side.maxOf { boxes[it][2] } - side.minOf { boxes[it][0] })
+    }
+    val out = mutableListOf<Int>()
+    val seg = mutableListOf<List<Int>>()
+    fun flush() {
+      val both = seg.count { row -> row.any { boxes[it][2] <= x } && row.any { boxes[it][0] >= x } }
+      val ids = seg.flatten()
+      val right = ids.filter { boxes[it][0] >= x }
+      val left = ids.filter { boxes[it][2] <= x }
+      if (both >= COLUMN_ROWS && ids.size < col.size && full(right) && full(left)) {
+        val (first, second) = if (ltr(ids)) left to right else right to left
+        out += inRows(first, boxes, texts, roles, hm) + inRows(second, boxes, texts, roles, hm)
+      } else out += byRows(seg)
+      seg.clear()
+    }
+    for (row in rs) {
+      if (row.any { boxes[it][0] < x && x < boxes[it][2] }) {
+        flush()
+        out += byRows(listOf(row))
+      } else seg.add(row)
+    }
+    flush()
+    return out
+  }
+
   /** Header, columns right to left (a pair's second line right after the first), tables and figure text as blocks
    *  where they start, footnotes, page numbers last. */
   private fun order(
@@ -298,7 +356,7 @@ object Rules {
     val main = ids.filter { roles[it] in FLOWING && it !in seconds }
     val flow = mutableListOf<Int>()
     for (col in columns(main, boxes, hm)) {
-      for (i in col.sortedBy { boxes[it][1] }) {
+      for (i in inRows(col, boxes, texts, roles, hm)) {
         flow.add(i)
         leftOf[i]?.let { flow.add(it) }
       }

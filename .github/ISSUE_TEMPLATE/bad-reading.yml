@@ -19,7 +19,7 @@ body:
     id: version
     attributes:
       label: App version
-      description: On the About screen, e.g. "App 0.1.0 · reader v10 · ketab-ocr v1.8.0"
+      description: On the About screen, e.g. "App 0.1.0 · reader v10 · ketab-ocr v1.8.1"
     validations:
       required: true
   - type: textarea

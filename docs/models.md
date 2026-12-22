@@ -26,7 +26,7 @@ The reader's ONNX metadata holds `alphabet` (181 symbols; class 0 is the CTC bla
 
 - `hf_repo` and `revision`: the Hub commit every file is downloaded from,
 - `upstream_tag` and `pypi`: the ketab-ocr release the golden outputs come from. The Hub has a tag of the same name
-  (`v1.8.0`) on `revision`: upstream tags the Hub at every release, and files under a tag never change
+  (`v1.8.1`) on `revision`: upstream tags the Hub at every release, and files under a tag never change
   ([MODELS.md upstream](https://github.com/iw4p/ketab-ocr/pull/9), [issue #8](https://github.com/iw4p/ketab-ocr/issues/8)),
 - `files`: the files the apps bundle, with size and sha256.
 
@@ -51,7 +51,7 @@ release attaches `models.json` and three `selftest-*.png` lines (`uv run scripts
 
 ```json
 {
-  "schema": 1, "contract": 1, "hf_repo": "iw4p/ketab-ocr", "hub_tag": "v1.8.0", "revision": "0ba393d0…",
+  "schema": 1, "contract": 1, "hf_repo": "iw4p/ketab-ocr", "hub_tag": "v1.8.1", "revision": "0ba393d0…",
   "reader": "v10", "files": {"models/v10.onnx": {"size": 23339550, "sha256": "98208e30…"}, "…": {}},
   "min_app": {"android": "0.2.0", "windows": "0.2.0", "python": "0.2.0", "macos": "0.2.0", "ios": "0.2.0"},
   "selftest": {"max_cer": 0.05, "lines": [{"image": "selftest-synth_digits.png", "sha256": "…", "text": "…"}]}

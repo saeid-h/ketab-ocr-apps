@@ -365,6 +365,76 @@ public static class Rules
 
   private static bool Is(Dictionary<int, Role> roles, int i, Role role) => roles.TryGetValue(i, out var r) && r == role;
 
+  private const int MinColumnRows = 3;  // rows of two lines that show where a gutter runs
+  private const int ColumnRows = 6;  // rows side by side that are two columns of running text, not couplets or labels
+  private const double FullWidth = 0.7;  // running text: the median line fills this share of its column's width
+
+  private static bool IsLatin(char c) => c is (>= 'A' and <= 'Z') or (>= 'a' and <= 'z');
+
+  /// <summary>More Persian or Arabic letters than Latin ones: a line read right to left.</summary>
+  private static bool IsRtl(string text) => text.Count(c => c is >= '\u0600' and <= '\u06FF') > text.Count(IsLatin);
+
+  /// <summary>A column's lines in reading order. Rows of two lines show where a gutter runs; rows with a line across it
+  /// (a spanning title, a masthead) cut the column into segments. A segment of ColumnRows or more rows with running text
+  /// on both sides is two columns that Columns() joined because of the spanning lines: right column top to bottom, then
+  /// the left one. Everything else (a couplet or two in prose, a label table, a label beside a formula) goes row by row,
+  /// each row right to left unless it is code or Latin with no Persian line.</summary>
+  private static List<int> InRows(
+    List<int> col, IReadOnlyList<double[]> boxes, IReadOnlyList<string> texts, Dictionary<int, Role> roles, double hm)
+  {
+    var rs = Rows(col, boxes, hm);
+    bool Ltr(List<int> ids) => ids.Any(i => Is(roles, i, Role.Code))
+      || (!ids.Any(i => IsRtl(texts[i])) && ids.Any(i => texts[i].Any(IsLatin)));
+    IEnumerable<int> ByRows(IEnumerable<List<int>> part) => part.SelectMany(row =>
+    {
+      var left = Ltr(row);
+      return row.OrderBy(i => left ? boxes[i][0] : -boxes[i][2]);
+    });
+    var gaps = new List<double>();
+    foreach (var row in rs.Where(r => r.Count == 2))
+    {
+      var s = row.OrderBy(i => -boxes[i][2]).ToList();
+      if (boxes[s[1]][2] < boxes[s[0]][0]) gaps.Add((boxes[s[1]][2] + boxes[s[0]][0]) / 2);
+    }
+    if (gaps.Count < MinColumnRows) return ByRows(rs).ToList();
+    var x = Median(gaps);
+    // running text: most lines as wide as their column (labels are ragged)
+    bool Full(List<int> side)
+    {
+      if (side.Count == 0) return false;
+      var w = side.Select(i => boxes[i][2] - boxes[i][0]).Order().ToList();
+      return w[w.Count / 2] >= FullWidth * (side.Max(i => boxes[i][2]) - side.Min(i => boxes[i][0]));
+    }
+    var output = new List<int>();
+    var seg = new List<List<int>>();
+    void Flush()
+    {
+      var both = seg.Count(row => row.Any(i => boxes[i][2] <= x) && row.Any(i => boxes[i][0] >= x));
+      var ids = seg.SelectMany(row => row).ToList();
+      var right = ids.Where(i => boxes[i][0] >= x).ToList();
+      var left = ids.Where(i => boxes[i][2] <= x).ToList();
+      if (both >= ColumnRows && ids.Count < col.Count && Full(right) && Full(left))
+      {
+        var (first, second) = Ltr(ids) ? (left, right) : (right, left);
+        output.AddRange(InRows(first, boxes, texts, roles, hm));
+        output.AddRange(InRows(second, boxes, texts, roles, hm));
+      }
+      else output.AddRange(ByRows(seg));
+      seg.Clear();
+    }
+    foreach (var row in rs)
+    {
+      if (row.Any(i => boxes[i][0] < x && x < boxes[i][2]))
+      {
+        Flush();
+        output.AddRange(ByRows([row]));
+      }
+      else seg.Add(row);
+    }
+    Flush();
+    return output;
+  }
+
   /// <summary>Header, columns right to left (a pair's second line right after the first), tables and figure text as
   /// blocks where they start, footnotes, page numbers last.</summary>
   private static List<int> Order(
@@ -378,7 +448,7 @@ public static class Rules
     var flow = new List<int>();
     foreach (var col in Columns(main, boxes, hm))
     {
-      foreach (var i in col.OrderBy(i => boxes[i][1]))
+      foreach (var i in InRows(col, boxes, texts, roles, hm))
       {
         flow.Add(i);
         if (leftOf.TryGetValue(i, out var second)) flow.Add(second);

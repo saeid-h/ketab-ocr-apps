@@ -19,7 +19,7 @@
       "page": "test_book_p0003",
       "lines": 19,
       "truth_lines": 19,
-      "cer": 4.04,
+      "cer": 0.0,
       "roles_same": 13
     },
     {

@@ -11,7 +11,7 @@ The shared test data for every app. Each app's tests read these files and must a
 | `book/` | the typeset test book for book mode: `book.json` (its content), `test_book.pdf` (6 scanned-style A5 pages), `ground_truth.json` (every printed line with its role) |
 | `ground_truth.json` | the exact text of the images where it is known (hand-checked or rendered from known text) |
 | `synthetic.json` | text, font and style of the synthetic lines, input of `scripts/render_synthetic.swift` |
-| `expected/reference.json` | what the Python reference (ketab-ocr 1.8.0, pinned model) reads, with and without the line finder, its line boxes and its character error rate |
+| `expected/reference.json` | what the Python reference (ketab-ocr 1.8.1, pinned model) reads, with and without the line finder, its line boxes and its character error rate |
 | `expected/book/` | what the reference's book mode makes of `book/test_book.pdf`: each page's lines, roles, reading order, couplets and tables, the Markdown output, and a summary against the ground truth |
 | `golden/<image>/` | the reference's intermediate steps: `contrast.png`, `contrast_gentle.png`, `crop_<i>.png`, `input_<i>.npy` |
 
