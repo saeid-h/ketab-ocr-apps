@@ -18,14 +18,17 @@ import hashlib
 import io
 import json
 import os
+import re
+import shutil
 import sys
 import threading
 import time
 import webbrowser
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
+from string import Template
 
-APP_VERSION = "0.2.0"
+APP_VERSION = "0.3.0"
 KETAB_OCR_VERSION = "1.8.1"
 HF_REPO = "iw4p/ketab-ocr"
 # The models are pinned to one Hugging Face revision (models/models.lock.json in the repository) and checked on download.
@@ -129,15 +132,9 @@ FA = False
 
 EN = {
     "app_name": "Ketab OCR",
-    "tagline": "Read printed Persian text from images, screenshots and PDFs, on your computer.",
-    "tab_read": "Read",
-    "tab_books": "Books",
-    "tab_about": "Help and about",
-    "open_image": "Open image",
     "open_pdf": "Open PDF",
     "paste": "Paste",
     "page": "Page",
-    "of": "of {0}",
     "read_selection": "Read selection",
     "read_page": "Read page",
     "reading": "Reading…",
@@ -151,31 +148,25 @@ EN = {
     "save_failed": "Could not save the file",
     "text_summary": "{0} lines · {1}% confidence · {2} s",
     "nothing_found": "No text was found. Select a smaller part of the image around the text, or use a sharper image.",
-    "low_confidence": "Lines marked in red may have mistakes: check them, or select a smaller part and read again.",
     "error_open": "This image could not be opened.",
     "error_pdf": "This PDF could not be opened. It may be damaged or protected with a password.",
-    "empty_read": "Open an image or a PDF, paste a screenshot (Ctrl+V), or drop a file here.",
-    "select_hint": "Drag to select the lines to read, or read the whole page. Click a line on the page to copy it.",
-    "text_hint": "The text appears here. You can correct it before copying or saving.",
     "line_copied": "Line copied",
     "language": "فارسی",
-    "help_title": "How to use Ketab OCR",
-    "help_1": "1. On the Read tab, open an image or a PDF, paste a screenshot with Ctrl+V, or drop a file on the window.",
-    "help_2": "2. Drag over the page to select the paragraph or lines you want, or read the whole page. For a PDF, choose "
-    "the page first.",
-    "help_3": "3. After reading a whole page, each line is outlined (red: check it); click a line to copy just that "
-    "line. The text on the right can be corrected, copied or saved.",
-    "help_4": "4. To convert a whole PDF book, with its headings, poems and footnotes, to a searchable PDF, Word, EPUB, "
-    "Markdown and HTML, use the Books tab. Its models (195 MB) are downloaded once, when you ask.",
+    "help_1": "1. Open: choose an image or a PDF, paste a screenshot ({0}), or drop a file on the window.",
+    "help_2": "2. Read: drag over the lines you want, or read the whole page. For a PDF, choose the whole book, some "
+    "pages, or one page.",
+    "help_3": "3. Check: the app shows each line it was not sure of, next to its print. Say it is right, or correct it. "
+    "You can also click any other line on the page and correct that one.",
+    "help_4": "4. Export: copy or save the text. A book becomes a Word document, an EPUB, a searchable PDF, Markdown or "
+    "HTML, with your corrections; you can make another format later.",
     "help_tips_title": "Tips for good results",
     "help_tip_1": "• Select only the text: a few lines to a paragraph works best. Pictures and page edges in the "
     "selection can confuse the reader.",
     "help_tip_2": "• Scans and screenshots work very well. For photos, keep the page flat, evenly lit and sharp.",
     "help_tip_3": "• White text on a dark background is fine too.",
     "help_limits_title": "Limits",
-    "help_limits": "Printed text only (no handwriting or calligraphy). The Read tab reads lines and paragraphs, one PDF "
-    "page at a time; the Books tab converts whole PDF books with their layout. In books, formulas come out as "
-    "pictures and text inside pictures is not read.",
+    "help_limits": "Printed text only (no handwriting or calligraphy). In books, formulas come out as pictures and text "
+    "inside pictures is not read.",
     "full_manual": "Open the full user manual",
     "about_credit_title": "Built on Ketab OCR",
     "about_credit": "The text reader and the book pipeline are Ketab OCR by Nima Akbarzadeh (@iw4p): open-source "
@@ -216,16 +207,14 @@ EN = {
     "crash_copy": "Copy crash report",
     "crash_folder": "Open its folder",
     "about_privacy_title": "Privacy",
-    "about_privacy": "Everything runs on your computer. Images, books and text never leave it. The app uses the "
-    "internet only to download the models from Hugging Face (the reader on first use, the book models when you ask) "
-    "and, when you check for model updates, the list of models from GitHub.",
+    "about_privacy": "Everything runs on your computer. Images, books and text never leave it. The app uses the internet only "
+    "to download the models from Hugging Face (the reader on first use, the book models when you ask) and, "
+    "when you check for updates, the lists of versions and models from GitHub, a new app version from GitHub "
+    "and a new model from Hugging Face.",
     "about_licenses_title": "Open-source licences",
     "about_licenses": "Ketab OCR models and code: Apache-2.0 (Nima Akbarzadeh)\nPP-OCRv5 line detector: Apache-2.0 "
     "(PaddlePaddle)\nONNX Runtime: MIT (Microsoft)\nOpenCV: Apache-2.0\nPDFium (pypdfium2): Apache-2.0 / BSD\n"
     "pikepdf: MPL-2.0; Pillow: MIT-CMU; NumPy: BSD\nQt for Python (PySide6): LGPL-3.0",
-    "book_title": "Convert a book",
-    "book_intro": "Turn a whole PDF book into a searchable PDF, a Word document, an EPUB, Markdown and HTML, with its "
-    "headings, poems and footnotes. The conversion runs on your computer.",
     "book_models": "Book models",
     "book_models_missing": "Book mode needs extra models ({0} MB). They are downloaded once, when you ask, from the "
     "models' home on Hugging Face (huggingface.co/iw4p/ketab-ocr). Nothing of yours is sent.",
@@ -234,49 +223,111 @@ EN = {
     "book_models_ready": "Installed ({0} MB).",
     "book_models_delete": "Delete models",
     "book_models_failed": "The download failed. Check your internet connection and try again.",
-    "book_choose": "Choose a PDF book…",
     "book_name": "Book title",
-    "book_pages": "Pages",
-    "book_all_pages": "All ({0} pages), or e.g. 1-20, 25",
     "book_pages_bad": "Write pages like 1-20, 25 (the book has {0})",
-    "book_make": "Make",
     "book_format_pdf": "Searchable PDF",
     "book_format_docx": "Word document",
     "book_format_epub": "EPUB e-book",
     "book_format_md": "Markdown",
     "book_format_html": "HTML",
     "book_makes": "The searchable PDF is made from scanned pages; a PDF with real text needs none.",
-    "book_formats_none": "Choose at least one format.",
-    "book_output": "Save to: {0}",
-    "book_start": "Start",
     "cancel": "Cancel",
-    "book_conversions": "Conversions",
-    "book_none": "Books you convert are listed here.",
-    "book_running": "Page {0} of {1}",
     "book_minutes_left": "about {0} min left",
     "book_writing": "Writing the files…",
     "book_stopped": "Stopped at page {0} of {1}",
     "book_failed": "The conversion failed. Try again: it goes on from the last page.",
-    "book_done": "Done: {0} pages",
     "book_waiting": "Waiting",
     "book_stop": "Stop",
     "book_resume": "Continue",
     "book_open_folder": "Open folder",
     "delete": "Delete",
-    "book_need_models": "Download the book models first.",
+    "step_open": "Open",
+    "step_read": "Read",
+    "step_check": "Check",
+    "step_export": "Export",
+    "settings": "Settings",
+    "back": "Back",
+    "choose_image": "Choose image",
+    "unfinished": "Unfinished",
+    "finished": "Finished",
+    "home_empty": "Open a photo, a screenshot or a PDF. Your work is listed here, so you can come back to it.",
+    "to_check_one": "1 line to check",
+    "to_check": "{0} lines to check",
+    "go_on": "Go on",
+    "not_read": "Not read yet",
+    "lines_read": "{0} lines",
+    "screenshot": "Screenshot",
+    "read_hint": "Drag over the lines you want, or read the whole page.",
+    "check_title": "Does this match?",
+    "check_count": "{0} of {1}",
+    "check_right": "It's right",
+    "check_fix": "Fix",
+    "check_save": "Save the correction",
+    "check_skip": "Skip checking",
+    "check_next": "Next line",
+    "check_previous": "Previous line",
+    "check_none": "Nothing to check",
+    "check_none_text": "The app was sure of every line. You can still open any line on the page and correct it.",
+    "check_done": "All lines are checked",
+    "check_waiting": "The lines read so far are checked. More come as the book is read.",
+    "check_keys": "Enter keeps the line, Tab edits it.",
+    "to_export": "Go to export",
+    "pdf_title": "What should be read?",
+    "pdf_whole": "The whole book ({0} pages)",
+    "pdf_some": "Some pages",
+    "pdf_one": "Only this page",
+    "pdf_start": "Start reading",
+    "pdf_open_page": "Open this page",
+    "pdf_pages_hint": "e.g. 1-20, 25",
+    "book_all_read": "All {0} pages are read",
+    "book_check_now": "Check now",
+    "book_legend": "Yellow pages have lines to check. You can check them while the rest is read.",
+    "book_reading": "Reading page {0} of {1}",
+    "export_what": "Which files?",
+    "export_make_one": "Make 1 file",
+    "export_make": "Make {0} files",
+    "export_again": "Your corrections go into every file. You can come back and make another format later.",
+    "export_unread": "The files can be made when every page is read.",
+    "export_done": "The files are ready.",
+    "export_failed": "The files could not be written.",
+    "export_unchecked": "{0} lines were not checked.",
+    "open": "Open",
+    "language_title": "Language",
+    "theme": "Theme",
+    "theme_system": "System",
+    "theme_light": "Light",
+    "theme_dark": "Dark",
+    "keep_documents": "Keep recent documents",
+    "keep_documents_text": "Images you read stay on this device, so you can come back to them. When this is off, they are deleted "
+    "when the app closes.",
+    "app_updates": "App updates",
+    "app_version": "Version {0}",
+    "app_check": "Check for a new version",
+    "app_weekly": "Check once a week",
+    "app_checking": "Checking…",
+    "app_current": "You have the newest version.",
+    "app_no_network": "The list of versions could not be downloaded. Check the internet connection and try again.",
+    "app_privacy": "The app looks for a new version only when you ask (or once a week, if you turn that on), on its release "
+    "page on GitHub. Nothing about you or your files is sent, and nothing is installed without your say.",
+    "app_offer": "Version {0} is available ({1} MB)",
+    "app_get": "Download",
+    "app_later": "Later",
+    "help": "Help",
+    "about": "About and licences",
+    "help_5": "Reading a book with its headings, poems and footnotes needs extra models (195 MB). They are downloaded "
+    "once, when you ask.",
+    "number": "{0}",
+    "drop_hint": "or drop a file here",
+    "read_failed": "The page could not be read. Try again, or select a smaller part.",
+    "app_offer_note": "Your browser downloads the new version. Close the app, put the new file in the place of {0}, and run it "
+    "as before; your documents, books and settings stay.",
 }
 
 FA_TEXT = {
     "app_name": "Ketab OCR",
-    "tagline": "متن چاپی فارسی را از تصویر، اسکرین‌شات و PDF بخوانید؛ روی رایانهٔ خودتان.",
-    "tab_read": "خواندن",
-    "tab_books": "کتاب‌ها",
-    "tab_about": "راهنما و درباره",
-    "open_image": "باز کردن تصویر",
     "open_pdf": "باز کردن PDF",
     "paste": "چسباندن",
     "page": "صفحه",
-    "of": "از {0}",
     "read_selection": "خواندنِ انتخاب",
     "read_page": "خواندنِ صفحه",
     "reading": "در حال خواندن…",
@@ -290,33 +341,25 @@ FA_TEXT = {
     "save_failed": "فایل ذخیره نشد",
     "text_summary": "{0} سطر · اطمینان {1}٪ · {2} ثانیه",
     "nothing_found": "متنی پیدا نشد. بخش کوچک‌تری از تصویر را دورِ متن انتخاب کنید یا تصویر واضح‌تری به کار ببرید.",
-    "low_confidence": "سطرهای قرمز ممکن است غلط داشته باشند: بررسی‌شان کنید، یا بخش کوچک‌تری را انتخاب کنید و دوباره "
-    "بخوانید.",
     "error_open": "این تصویر باز نشد.",
     "error_pdf": "این PDF باز نشد. شاید آسیب دیده یا رمز داشته باشد.",
-    "empty_read": "تصویر یا PDF باز کنید، اسکرین‌شات را بچسبانید (Ctrl+V)، یا فایلی را این‌جا رها کنید.",
-    "select_hint": "بکشید تا سطرهای دلخواه انتخاب شوند، یا کل صفحه را بخوانید. روی هر سطرِ صفحه کلیک کنید تا کپی شود.",
-    "text_hint": "متن این‌جا می‌آید. پیش از کپی یا ذخیره می‌توانید اصلاحش کنید.",
     "line_copied": "سطر کپی شد",
     "language": "English",
-    "help_title": "راهنمای Ketab OCR",
-    "help_1": "۱. در زبانهٔ «خواندن» تصویر یا PDF باز کنید، اسکرین‌شات را با Ctrl+V بچسبانید، یا فایلی را روی پنجره رها "
-    "کنید.",
-    "help_2": "۲. روی صفحه بکشید تا بند یا سطرهای دلخواه انتخاب شوند، یا کل صفحه را بخوانید. در PDF، اول صفحه را انتخاب "
-    "کنید.",
-    "help_3": "۳. پس از خواندنِ کلِ صفحه، دورِ هر سطر کادر کشیده می‌شود (قرمز: بررسی کنید)؛ روی یک سطر کلیک کنید تا فقط "
-    "همان کپی شود. متنِ سمتِ دیگر را می‌توانید اصلاح، کپی یا ذخیره کنید.",
-    "help_4": "۴. برای تبدیلِ کلِ یک کتاب PDF، با عنوان‌ها و شعرها و پانویس‌هایش، به PDF جست‌وجوپذیر، Word، EPUB، "
-    "مارک‌داون و HTML، به زبانهٔ «کتاب‌ها» بروید. مدل‌هایش (۱۹۵ مگابایت) یک بار و هر وقت بخواهید بارگیری می‌شوند.",
+    "help_1": "۱. باز کردن: تصویر یا PDF انتخاب کنید، اسکرین‌شات را بچسبانید ({0})، یا فایلی را روی پنجره رها کنید.",
+    "help_2": "۲. خواندن: روی سطرهای دلخواه بکشید، یا کلِ صفحه را بخوانید. در PDF، کلِ کتاب، چند صفحه یا یک صفحه را "
+    "انتخاب کنید.",
+    "help_3": "۳. بررسی: برنامه هر سطری را که از آن مطمئن نبوده، کنارِ چاپش نشان می‌دهد. بگویید درست است، یا اصلاحش "
+    "کنید. روی هر سطرِ دیگرِ صفحه هم می‌توانید کلیک و آن را اصلاح کنید.",
+    "help_4": "۴. خروجی: متن را کپی یا ذخیره کنید. کتاب با اصلاح‌های شما به سندِ Word، EPUB، PDF جست‌وجوپذیر، مارک‌داون "
+    "یا HTML تبدیل می‌شود؛ بعداً هم می‌توانید قالبِ دیگری بسازید.",
     "help_tips_title": "نکته‌هایی برای نتیجهٔ بهتر",
     "help_tip_1": "• فقط متن را انتخاب کنید؛ چند سطر تا یک بند بهترین نتیجه را می‌دهد. تصویر و لبهٔ صفحه در انتخاب "
     "ممکن است خواننده را گیج کند.",
     "help_tip_2": "• اسکن و اسکرین‌شات بسیار خوب خوانده می‌شوند. در عکس، صفحه صاف، با نورِ یکنواخت و واضح باشد.",
     "help_tip_3": "• متن روشن روی زمینهٔ تیره هم مشکلی ندارد.",
     "help_limits_title": "محدودیت‌ها",
-    "help_limits": "فقط متن چاپی (نه دست‌نویس یا خوشنویسی). زبانهٔ «خواندن» سطر و بند را می‌خواند و از PDF هر بار یک "
-    "صفحه را؛ زبانهٔ «کتاب‌ها» کلِ کتاب PDF را با چیدمانش تبدیل می‌کند. در کتاب‌ها فرمول‌ها به صورتِ تصویر می‌آیند و "
-    "متنِ درونِ تصویرها خوانده نمی‌شود.",
+    "help_limits": "فقط متن چاپی (نه دست‌نویس یا خوشنویسی). در کتاب‌ها فرمول‌ها به صورتِ تصویر می‌آیند و متنِ درونِ تصویرها "
+    "خوانده نمی‌شود.",
     "full_manual": "باز کردن راهنمای کامل",
     "about_credit_title": "ساخته‌شده بر پایهٔ Ketab OCR",
     "about_credit": "خوانندهٔ متن و روشِ تبدیلِ کتاب، Ketab OCR ساختهٔ نیما اکبرزاده (@iw4p) است: مدل‌ها و کدِ متن‌باز "
@@ -357,16 +400,14 @@ FA_TEXT = {
     "crash_copy": "کپیِ گزارشِ خطا",
     "crash_folder": "باز کردنِ پوشه‌اش",
     "about_privacy_title": "حریم خصوصی",
-    "about_privacy": "همه‌چیز روی رایانهٔ شما اجرا می‌شود. تصویرها، کتاب‌ها و متن‌ها هرگز از آن خارج نمی‌شوند. برنامه "
-    "فقط برای بارگیریِ مدل‌ها از هاگینگ‌فیس (خواننده در اولین استفاده، و مدل‌های کتاب به خواستِ شما) و، وقتی دنبالِ "
-    "مدلِ تازه می‌گردید، برای گرفتنِ فهرستِ مدل‌ها از گیت‌هاب از اینترنت استفاده می‌کند.",
+    "about_privacy": "همه‌چیز روی رایانهٔ شما اجرا می‌شود. تصویرها، کتاب‌ها و متن‌ها هرگز از آن خارج نمی‌شوند. برنامه فقط برای "
+    "بارگیریِ مدل‌ها از هاگینگ‌فیس (خواننده در اولین استفاده، و مدل‌های کتاب به خواستِ شما) و، وقتی دنبالِ "
+    "به‌روزرسانی می‌گردید، برای گرفتنِ فهرستِ نسخه‌ها و مدل‌ها و نسخهٔ تازهٔ برنامه از گیت‌هاب و مدلِ تازه از "
+    "هاگینگ‌فیس از اینترنت استفاده می‌کند.",
     "about_licenses_title": "لیسانس‌های متن‌باز",
     "about_licenses": "مدل‌ها و کدِ Ketab OCR: Apache-2.0 (نیما اکبرزاده)\nآشکارساز سطرِ PP-OCRv5: Apache-2.0 "
     "(PaddlePaddle)\nONNX Runtime: MIT (Microsoft)\nOpenCV: Apache-2.0\nPDFium (pypdfium2): Apache-2.0 / BSD\n"
     "pikepdf: MPL-2.0؛ Pillow: MIT-CMU؛ NumPy: BSD\nQt for Python (PySide6): LGPL-3.0",
-    "book_title": "تبدیل کتاب",
-    "book_intro": "کلِ یک کتابِ PDF را با عنوان‌ها، شعرها و پانویس‌هایش به PDF جست‌وجوپذیر، سندِ Word، EPUB، مارک‌داون "
-    "و HTML تبدیل کنید. تبدیل روی رایانهٔ خودتان انجام می‌شود.",
     "book_models": "مدل‌های کتاب",
     "book_models_missing": "حالتِ کتاب مدل‌های بیشتری لازم دارد ({0} مگابایت) که یک بار و هر وقت بخواهید از خانهٔ "
     "مدل‌ها در هاگینگ‌فیس (huggingface.co/iw4p/ketab-ocr) بارگیری می‌شوند. چیزی از شما فرستاده نمی‌شود.",
@@ -375,36 +416,104 @@ FA_TEXT = {
     "book_models_ready": "نصب شده ({0} مگابایت).",
     "book_models_delete": "حذفِ مدل‌ها",
     "book_models_failed": "بارگیری انجام نشد. اتصالِ اینترنت را بررسی کنید و دوباره امتحان کنید.",
-    "book_choose": "انتخابِ کتابِ PDF…",
     "book_name": "عنوانِ کتاب",
-    "book_pages": "صفحه‌ها",
-    "book_all_pages": "همه ({0} صفحه)، یا مثلاً ۱-۲۰، ۲۵",
     "book_pages_bad": "صفحه‌ها را این‌طور بنویسید: ۱-۲۰، ۲۵ (کتاب {0} صفحه دارد)",
-    "book_make": "ساختن",
     "book_format_pdf": "PDF جست‌وجوپذیر",
     "book_format_docx": "سندِ Word",
     "book_format_epub": "کتابِ الکترونیکیِ EPUB",
     "book_format_md": "مارک‌داون",
     "book_format_html": "HTML",
     "book_makes": "از صفحه‌های اسکن‌شده PDF جست‌وجوپذیر ساخته می‌شود؛ PDFی که متنِ واقعی دارد به آن نیازی ندارد.",
-    "book_formats_none": "دست‌کم یک قالب را انتخاب کنید.",
-    "book_output": "ذخیره در: {0}",
-    "book_start": "شروع",
     "cancel": "لغو",
-    "book_conversions": "تبدیل‌ها",
-    "book_none": "کتاب‌هایی که تبدیل می‌کنید این‌جا فهرست می‌شوند.",
-    "book_running": "صفحهٔ {0} از {1}",
     "book_minutes_left": "حدودِ {0} دقیقه مانده",
     "book_writing": "در حالِ نوشتنِ فایل‌ها…",
     "book_stopped": "در صفحهٔ {0} از {1} متوقف شد",
     "book_failed": "تبدیل ناموفق بود. دوباره امتحان کنید: از آخرین صفحه ادامه می‌دهد.",
-    "book_done": "انجام شد: {0} صفحه",
     "book_waiting": "در انتظار",
     "book_stop": "توقف",
     "book_resume": "ادامه",
     "book_open_folder": "باز کردنِ پوشه",
     "delete": "حذف",
-    "book_need_models": "اول مدل‌های کتاب را بارگیری کنید.",
+    "step_open": "باز کردن",
+    "step_read": "خواندن",
+    "step_check": "بررسی",
+    "step_export": "خروجی",
+    "settings": "تنظیمات",
+    "back": "بازگشت",
+    "choose_image": "انتخابِ تصویر",
+    "unfinished": "ناتمام",
+    "finished": "تمام‌شده",
+    "home_empty": "عکس، اسکرین‌شات یا PDF باز کنید. کارهایتان این‌جا فهرست می‌شوند تا بعد به آن‌ها برگردید.",
+    "to_check_one": "۱ سطر برای بررسی",
+    "to_check": "{0} سطر برای بررسی",
+    "go_on": "ادامه",
+    "not_read": "هنوز خوانده نشده",
+    "lines_read": "{0} سطر",
+    "screenshot": "اسکرین‌شات",
+    "read_hint": "روی سطرهای دلخواه بکشید، یا کلِ صفحه را بخوانید.",
+    "check_title": "درست خوانده شده؟",
+    "check_count": "{0} از {1}",
+    "check_right": "درست است",
+    "check_fix": "اصلاح",
+    "check_save": "ذخیرهٔ اصلاح",
+    "check_skip": "رد شدن از بررسی",
+    "check_next": "سطرِ بعدی",
+    "check_previous": "سطرِ قبلی",
+    "check_none": "چیزی برای بررسی نیست",
+    "check_none_text": "برنامه از همهٔ سطرها مطمئن بود. باز هم می‌توانید هر سطری را روی صفحه باز و اصلاح کنید.",
+    "check_done": "همهٔ سطرها بررسی شد",
+    "check_waiting": "سطرهایی که تا حالا خوانده شده‌اند بررسی شدند. با ادامهٔ خواندنِ کتاب، سطرهای تازه می‌آیند.",
+    "check_keys": "\u200fEnter سطر را نگه می‌دارد، Tab ویرایشش می‌کند.",
+    "to_export": "رفتن به خروجی",
+    "pdf_title": "چه چیزی خوانده شود؟",
+    "pdf_whole": "کلِ کتاب ({0} صفحه)",
+    "pdf_some": "چند صفحه",
+    "pdf_one": "فقط این صفحه",
+    "pdf_start": "شروعِ خواندن",
+    "pdf_open_page": "باز کردنِ این صفحه",
+    "pdf_pages_hint": "مثلاً ۱-۲۰، ۲۵",
+    "book_all_read": "همهٔ {0} صفحه خوانده شد",
+    "book_check_now": "بررسی از حالا",
+    "book_legend": "صفحه‌های زرد سطرِ بررسی‌نشده دارند. تا بقیه خوانده شود می‌توانید بررسی‌شان کنید.",
+    "book_reading": "خواندنِ صفحهٔ {0} از {1}",
+    "export_what": "کدام فایل‌ها؟",
+    "export_make_one": "ساختنِ ۱ فایل",
+    "export_make": "ساختنِ {0} فایل",
+    "export_again": "اصلاح‌هایتان در همهٔ فایل‌ها می‌آید. هر وقت خواستید برگردید و قالبِ دیگری بسازید.",
+    "export_unread": "فایل‌ها را وقتی می‌شود ساخت که همهٔ صفحه‌ها خوانده شده باشند.",
+    "export_done": "فایل‌ها آماده‌اند.",
+    "export_failed": "فایل‌ها نوشته نشدند.",
+    "export_unchecked": "{0} سطر بررسی نشده است.",
+    "open": "باز کردن",
+    "language_title": "زبان",
+    "theme": "پوسته",
+    "theme_system": "سیستم",
+    "theme_light": "روشن",
+    "theme_dark": "تیره",
+    "keep_documents": "نگه داشتنِ کارهای اخیر",
+    "keep_documents_text": "تصویرهایی که می‌خوانید روی همین دستگاه می‌مانند تا به آن‌ها برگردید. اگر خاموش باشد، با بسته شدنِ برنامه "
+    "پاک می‌شوند.",
+    "app_updates": "به‌روزرسانیِ برنامه",
+    "app_version": "نسخهٔ {0}",
+    "app_check": "جست‌وجوی نسخهٔ تازه",
+    "app_weekly": "هفته‌ای یک بار بررسی شود",
+    "app_checking": "در حالِ بررسی…",
+    "app_current": "تازه‌ترین نسخه را دارید.",
+    "app_no_network": "فهرستِ نسخه‌ها بارگیری نشد. اتصالِ اینترنت را بررسی کنید و دوباره امتحان کنید.",
+    "app_privacy": "برنامه فقط وقتی شما بخواهید (یا اگر روشنش کنید، هفته‌ای یک بار) در صفحهٔ انتشارش در گیت‌هاب دنبالِ نسخهٔ "
+    "تازه می‌گردد. چیزی دربارهٔ شما یا فایل‌هایتان فرستاده نمی‌شود و بدونِ اجازهٔ شما چیزی نصب نمی‌شود.",
+    "app_offer": "نسخهٔ {0} آماده است ({1} مگابایت)",
+    "app_get": "بارگیری",
+    "app_later": "بعداً",
+    "help": "راهنما",
+    "about": "درباره و لیسانس‌ها",
+    "help_5": "خواندنِ کتاب با عنوان‌ها و شعرها و پانویس‌هایش مدل‌های بیشتری لازم دارد (۱۹۵ مگابایت) که یک بار و هر وقت "
+    "بخواهید بارگیری می‌شوند.",
+    "number": "{0}",
+    "drop_hint": "یا فایلی را این‌جا رها کنید",
+    "read_failed": "صفحه خوانده نشد. دوباره امتحان کنید، یا بخشِ کوچک‌تری را انتخاب کنید.",
+    "app_offer_note": "مرورگر نسخهٔ تازه را بارگیری می‌کند. برنامه را ببندید، فایلِ تازه را به جای {0} بگذارید و مثلِ قبل اجرایش "
+    "کنید؛ کارها، کتاب‌ها و تنظیمات می‌مانند.",
 }
 
 PERSIAN_DIGITS = str.maketrans("0123456789.", "۰۱۲۳۴۵۶۷۸۹٫")
@@ -423,7 +532,8 @@ def T(key: str, *args) -> str:
             return str(a)
         return a.translate(PERSIAN_DIGITS) if FA else a
 
-    return text.format(*(show(a) for a in args))
+    text = text.format(*(show(a) for a in args))
+    return "\u200f" + text if FA and text[:1].isascii() and text[:1].isalpha() else text  # still right to left
 
 
 def mb(size: float) -> int:
@@ -679,8 +789,6 @@ def _cer(text: str, truth: str) -> float:
 def install_update(offer: Offer, report, stop: threading.Event | None = None) -> None:
     """Download into a staging folder (sha256-checked), read the self-test lines with the new reader, then switch to
     it in one step and delete the set it replaces. On any failure the models in use stay as they are."""
-    import shutil
-
     from ketab_ocr import KetabOCR
 
     old, new = active(), offer.models
@@ -727,8 +835,6 @@ def install_update(offer: Offer, report, stop: threading.Event | None = None) ->
 
 def use_pinned(reason: str = "") -> None:
     """Back to the pinned models: the update set is deleted."""
-    import shutil
-
     global fell_back
     ACTIVE.unlink(missing_ok=True)
     shutil.rmtree(UPDATES, ignore_errors=True)
@@ -758,6 +864,39 @@ def check_update_crashes(last_run_crashed: bool) -> None:
         counter.write_text(str(count))
 
 
+# ---------------------------------------------------------------- the app's own updates (docs/decisions/0013)
+
+
+@dataclass(frozen=True)
+class AppUpdate:
+    """A newer version of this app: its file in our latest release, and what is new (English and Farsi)."""
+
+    version: str
+    release: str
+    file: str
+    size: int
+    news: dict
+
+    @property
+    def url(self) -> str:  # the file in that release (never one the list could point elsewhere)
+        return f"https://github.com/saeid-h/ketab-ocr-apps/releases/download/{self.release}/{self.file}"
+
+
+def check_app() -> AppUpdate | None:
+    """The newer version in apps.json of our latest release, or None when this is the newest. Raises when the list
+    can't be read."""
+    entry = json.loads(_get(MODEL_LIST + "apps.json"))
+    if entry["schema"] != 1:
+        raise ValueError("unknown app list")
+    app = entry["apps"]["python"]
+    if _version(app["version"]) <= _version(APP_VERSION) or "any" not in app["files"]:
+        return None
+    file = app["files"]["any"]
+    if not all(re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9._-]*", name) for name in (entry["release"], file["name"])):
+        raise ValueError("unexpected name in the app list")
+    return AppUpdate(app["version"], entry["release"], file["name"], file["size"], entry["news"])
+
+
 # ---------------------------------------------------------------- reading
 
 
@@ -765,14 +904,33 @@ def check_update_crashes(last_run_crashed: bool) -> None:
 class Line:
     text: str
     confidence: float
-    box: tuple[int, int, int, int] | None = None  # x0, y0, x1, y1 in image pixels
+    box: tuple[int, int, int, int]  # x0, y0, x1, y1 in image pixels
+    checked: bool = False  # by the user, or a line that needs no check (a page number, a header)
+
+    @property
+    def unsure(self) -> bool:
+        """The user should look at this line."""
+        return not self.checked and bool(self.text) and self.confidence < LOW_CONFIDENCE
 
 
 def read_selection(gray, box) -> list[Line]:
-    """A part of the image, read as ketab-ocr reads an image (``KetabOCR.recognize``): line by line."""
+    """A part of the image, read as ketab-ocr reads an image (``KetabOCR.recognize``): line by line, each with its
+    place on the page."""
+    from ketab_ocr.ocr import line_crops
+
     x0, y0, x1, y1 = box
-    result = reader().recognize([gray[y0:y1, x0:x1]])[0]
-    return [Line(t, result.confidence) for t in result.text.split("\n") if t]
+    part = gray[y0:y1, x0:x1].copy()
+    ocr = reader()
+    crops = line_crops(part, True, ocr.finder.detect)
+    lines = []
+    for crop, read in zip(crops, ocr.recognize(crops, crop=False), strict=True):
+        x, y, (h, w) = 0, 0, crop.shape
+        whole = crop if crop.base is None else crop.base  # the crops are views of the whole part: where they start
+        if whole.shape == part.shape:
+            y, x = divmod(crop.ctypes.data - whole.ctypes.data, whole.strides[0])
+        if read.text:
+            lines.append(Line(read.text, read.confidence, (x0 + x, y0 + y, x0 + x + w, y0 + y + h)))
+    return lines
 
 
 def read_page(gray) -> list[Line]:
@@ -826,38 +984,248 @@ def pdf_page_count(path: str | Path) -> int:
         pdf.close()
 
 
-# ---------------------------------------------------------------- book conversions
+# ---------------------------------------------------------------- documents and books: what the four steps work on
+#
+# Both have the same members for the Check step: ``check_pages()``, ``check_lines(page)``, ``left(page)``,
+# ``page_image(page)``, ``correct(page, line, text)`` and ``reading`` (more lines may still come).
+
+DOCUMENTS = DATA / "documents"
+
+
+def new_id() -> str:
+    """Of a document or a book: the time it was made, so ids sort by age."""
+    return f"{time.strftime('%Y%m%d-%H%M%S')}-{time.time_ns() // 1000 % 1000000:06d}"
+
+
+def _write(path: Path, data) -> None:
+    """The whole file or none of it."""
+    part = path.with_name(path.name + ".part")
+    part.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    part.replace(path)
+
+
+def left_in_all(item) -> int:
+    return sum(item.left(p) for p in item.check_pages())
+
+
+@dataclass
+class Document:
+    """An image read (a photo, a screenshot, one PDF page), kept so the user can come back to it."""
+
+    id: str
+    title: str
+    lines: list[Line] = field(default_factory=list)
+    text: str = ""  # what is exported: the lines, and the user's own changes to them
+    exported: bool = False  # copied or saved: no longer among the unfinished
+    image: object = field(default=None, repr=False)  # RGB PIL image
+    gray: object = field(default=None, repr=False)
+    busy: bool = False
+    summary: str = ""
+
+    reading = False
+
+    @property
+    def folder(self) -> Path:
+        return DOCUMENTS / self.id
+
+    @property
+    def finished(self) -> bool:
+        return bool(self.lines) and (self.exported or not self.left(0))
+
+    @staticmethod
+    def create(data: bytes, title: str) -> Document:
+        """A new document from an image file's bytes; raises when it is no image."""
+        d = Document(new_id(), title)
+        d.image, d.gray = open_image(io.BytesIO(data))
+        d.folder.mkdir(parents=True)
+        (d.folder / "image").write_bytes(data)
+        d.save()
+        return d
+
+    @staticmethod
+    def load(folder: Path) -> Document | None:
+        try:
+            d = json.loads((folder / "document.json").read_text(encoding="utf-8"))
+            lines = [Line(x["text"], x["confidence"], tuple(x["box"]), x["checked"]) for x in d["lines"]]
+            return Document(folder.name, d["title"], lines, d["text"], d["exported"])
+        except (OSError, ValueError, KeyError, TypeError):
+            return None
+
+    def save(self) -> None:
+        lines = [asdict(line) for line in self.lines]
+        _write(
+            self.folder / "document.json",
+            {"title": self.title, "text": self.text, "exported": self.exported, "lines": lines},
+        )
+
+    def load_image(self) -> None:
+        if self.image is None:
+            self.image, self.gray = open_image(self.folder / "image")
+
+    def set_lines(self, lines: list[Line], seconds: float) -> None:
+        self.lines, self.exported = lines, False
+        self.text = "\n".join(ln.text for ln in lines)
+        confidence = round(100 * sum(ln.confidence for ln in lines) / len(lines)) if lines else 0
+        self.summary = T("text_summary", len(lines), confidence, seconds)
+        self.save()
+
+    def check_pages(self) -> list[int]:
+        return [0] if self.lines else []
+
+    def left(self, page: int) -> int:
+        return sum(ln.unsure for ln in self.lines)
+
+    def check_lines(self, page: int) -> list[tuple[int, Line]]:
+        return list(enumerate(self.lines))
+
+    def page_image(self, page: int):
+        return self.image
+
+    def correct(self, page: int, line: int, text: str) -> None:
+        old = self.lines[line].text
+        self.lines[line] = replace(self.lines[line], text=text, checked=True)
+        rows = self.text.split("\n")  # the text may hold the user's own changes: replace this line only
+        if len(rows) == len(self.lines):
+            rows[line] = text
+            self.text = "\n".join(rows)
+        else:
+            self.text = self.text.replace(old, text, 1)
+        self.save()
+
+
+class Documents:
+    """The images read, newest first."""
+
+    def __init__(self):
+        folders = sorted(DOCUMENTS.iterdir(), reverse=True) if DOCUMENTS.is_dir() else []
+        self.all = [d for d in map(Document.load, folders) if d is not None]
+
+    def delete(self, d: Document) -> None:
+        self.all.remove(d)
+        shutil.rmtree(d.folder, ignore_errors=True)
 
 
 @dataclass
 class Conversion:
-    """One book: its pages are analysed one by one into ``out``/pages (as ketab-ocr's ``convert`` writes them), so a
-    stopped conversion goes on where it stopped; then ``build_outputs`` writes the book files."""
+    """A book: its pages are read one by one into ``out``/pages (as ketab-ocr's ``convert`` writes them), so a stopped
+    book goes on where it stopped. The files are made from the saved pages, whenever the user asks, so corrections go
+    into every one of them. Beside each page's .json, a .check file holds how sure the reader was of each line and
+    which ones the user checked (the package's own pages have no place for that)."""
 
     pdf: str
     title: str
     pages: list[int]  # 1-based
     out: str
-    formats: list[str] = field(default_factory=lambda: list(FORMATS))  # keys of FORMATS
-    state: str = "waiting"  # waiting, running, writing, stopped, failed, done
+    id: str = ""  # "" for books converted before 0.3
+    written: list[str] = field(default_factory=list)  # the files made (keys of FORMATS)
+    state: str = "waiting"  # waiting, running, stopped, failed, read
     done: int = 0
     seconds_per_page: float = field(default=0.0, repr=False)
+    writing: bool = field(default=False, repr=False)
+    write_failed: bool = field(default=False, repr=False)
+    _lines: dict = field(default_factory=dict, repr=False)  # page -> its lines, read once
+
+    @staticmethod
+    def new(pdf: str, title: str, pages: list[int], out: Path) -> Conversion:
+        """With its own copy of the PDF, so the pages can be shown and the files made when the original is gone."""
+        copy = out / "pages" / Path(pdf).name
+        copy.parent.mkdir(parents=True)
+        shutil.copyfile(pdf, copy)
+        return Conversion(str(copy), title, pages, str(out), new_id())
+
+    @property
+    def reading(self) -> bool:
+        return self.state in ("waiting", "running")
+
+    @property
+    def finished(self) -> bool:
+        return bool(self.written)
 
     def name(self, number: int) -> str:
         return f"{Path(self.pdf).stem[:30]}_p{number:04d}"  # as ketab_ocr.book.source names pages
 
-    def page_file(self, number: int) -> Path:
-        return Path(self.out) / "pages" / f"{self.name(number)}.json"
+    def page_file(self, number: int, kind: str = "json") -> Path:
+        return Path(self.out) / "pages" / f"{self.name(number)}.{kind}"
+
+    def is_read(self, number: int) -> bool:
+        return number in self._lines or self.page_file(number).exists()
 
     def count_done(self) -> int:
         return sum(self.page_file(n).exists() for n in self.pages)
 
+    def files(self) -> list[Path]:
+        return [p for p in (Path(self.out) / FORMATS[k] for k in self.written) if p.is_file()]
 
-def convert(c: Conversion, models, stop: threading.Event, changed) -> None:
-    """Analyses the pages not done yet, then writes the book (unless stopped)."""
-    from ketab_ocr.book.convert import build_outputs
+    def check_pages(self) -> list[int]:
+        return [n for n in self.pages if self.is_read(n)]
+
+    def left(self, page: int) -> int:
+        return sum(ln.unsure for _, ln in self.check_lines(page)) if self.is_read(page) else 0
+
+    def _marks(self, number: int, count: int) -> dict:
+        try:
+            return json.loads(self.page_file(number, "check").read_text(encoding="utf-8"))
+        except (OSError, ValueError):  # read before 0.3: how sure the reader was is not known
+            return {"confidence": [1.0] * count, "checked": []}
+
+    def check_lines(self, page: int) -> list[tuple[int, Line]]:
+        if page not in self._lines:
+            from ketab_ocr.book.roles import OUT_OF_FLOW
+
+            d = json.loads(self.page_file(page).read_text(encoding="utf-8"))
+            marks = self._marks(page, len(d["lines"]))
+            order = d["order"] + [i for i in range(len(d["lines"])) if i not in d["order"]]
+            found = []
+            for i in order:
+                x = d["lines"][i]
+                checked = i in marks["checked"] or x["role"] in OUT_OF_FLOW
+                found.append((i, Line(x["text"], marks["confidence"][i], tuple(x["box"]), checked)))
+            self._lines[page] = found
+        return self._lines[page]
+
+    def page_image(self, page: int):
+        """The page as it was read (RGB PIL image)."""
+        from PIL import Image
+
+        saved = self.page_file(page, "jpg")
+        return Image.open(saved).convert("RGB") if saved.exists() else pdf_page(self.pdf, page)[0]
+
+    def correct(self, page: int, line: int, text: str) -> None:
+        from ketab_ocr.bidi import visual_label
+
+        d = json.loads(self.page_file(page).read_text(encoding="utf-8"))
+        x = d["lines"][line]
+        x["text"], x["visual"] = text, text if x["reader"] == "english" else visual_label(text)
+        marks = self._marks(page, len(d["lines"]))
+        marks["checked"] = sorted({*marks["checked"], line})
+        _write(self.page_file(page), d)
+        _write(self.page_file(page, "check"), marks)
+        self._lines[page] = [
+            (i, replace(ln, text=text, checked=True) if i == line else ln) for i, ln in self.check_lines(page)
+        ]
+
+
+class _Reader:
+    """The reader (or the English one), remembering how sure it was of each line: the book pipeline drops that."""
+
+    def __init__(self, model):
+        self.model = model
+        self.reads: list = []  # of the last ``recognize``
+        self.confidence: dict = {}  # of each text ``read``
+
+    def recognize(self, crops, **options):
+        self.reads = self.model.recognize(crops, **options)
+        return self.reads
+
+    def read(self, crop):
+        text, confidence = self.model.read(crop)
+        self.confidence[text] = confidence
+        return text, confidence
+
+
+def read_book(c: Conversion, models, stop: threading.Event, changed) -> None:
+    """Reads the pages not read yet."""
     from ketab_ocr.book.layout.analyze import analyze_page
-    from ketab_ocr.book.page import Page
     from ketab_ocr.book.source import iter_pages
 
     out = Path(c.out)
@@ -868,32 +1236,52 @@ def convert(c: Conversion, models, stop: threading.Event, changed) -> None:
     for k, item in enumerate(iter_pages(c.pdf, todo) if todo else []):
         if stop.is_set():
             raise InterruptedError
-        crash_note(f"converting a book: page {k + 1} of the {len(todo)} left")
-        result = analyze_page(models, item.name, item.image, item.source)
+        crash_note(f"reading a book: page {k + 1} of the {len(todo)} left")
+        ours, english = _Reader(models.reader), _Reader(models.english)
+        listening = replace(models, reader=ours, english=models.english and english)
+        result = analyze_page(listening, item.name, item.image, item.source)
         for name, crop in result.crops.items():
             crop.save(out / "assets" / name)
         if item.source is not None and item.source.scan:
             item.image.save(out / "pages" / f"{item.name}.jpg", quality=80)
-        part = out / "pages" / f"{item.name}.part"
-        part.write_text(json.dumps(result.page.to_dict(), ensure_ascii=False), encoding="utf-8")
-        part.replace(out / "pages" / f"{item.name}.json")  # only a whole page counts as done
+        confidence = [
+            english.confidence[line.text] if line.reader == "english" else read.confidence
+            for line, read in zip(result.page.lines, ours.reads, strict=True)
+        ]
+        _write(out / "pages" / f"{item.name}.check", {"confidence": confidence, "checked": []})
+        _write(out / "pages" / f"{item.name}.json", result.page.to_dict())  # last: only a whole page counts as read
         c.done = c.count_done()
         c.seconds_per_page = (time.monotonic() - started) / (k + 1)
         changed()
     if stop.is_set():
         raise InterruptedError
-    c.state = "writing"
-    changed()
-    crash_note("writing a converted book")
+
+
+def write_book(c: Conversion, formats: list[str]) -> None:
+    """Makes the files from the saved pages, with the user's corrections. The package writes every format: the ones
+    not asked for go, and a file made earlier stays as it was (the user may have worked on it)."""
+    from ketab_ocr.book.convert import build_outputs
+    from ketab_ocr.book.page import Page
+
+    crash_note("writing a book")
+    out = Path(c.out)
     pages = [Page.from_dict(json.loads(c.page_file(n).read_text(encoding="utf-8"))) for n in c.pages]
-    build_outputs(pages, out, c.title)
-    for key, name in FORMATS.items():
-        if key not in c.formats:
-            (out / name).unlink(missing_ok=True)
+    others = [out / name for key, name in FORMATS.items() if key not in formats]
+    kept = [(p, p.with_name(p.name + ".kept")) for p in others if p.is_file()]
+    for path, aside in kept:
+        path.replace(aside)
+    try:
+        build_outputs(pages, out, c.title)
+    finally:
+        for path in others:
+            path.unlink(missing_ok=True)
+        for path, aside in kept:
+            aside.replace(path)
+    c.written = [k for k, name in FORMATS.items() if (k in formats or k in c.written) and (out / name).is_file()]
 
 
 class Conversions:
-    """The conversions (kept in DATA/books.json), run one at a time on a worker thread."""
+    """The books (kept in DATA/books.json), read one at a time on a worker thread."""
 
     def __init__(self, changed):
         self.changed = changed  # called from any thread
@@ -905,17 +1293,17 @@ class Conversions:
         file = DATA / "books.json"
         if file.exists():
             for item in json.loads(file.read_text(encoding="utf-8")):
-                c = Conversion(**{k: item[k] for k in ("pdf", "title", "pages", "out", "state")})
-                c.formats = item.get("formats", c.formats)
+                c = Conversion(**{k: item[k] for k in ("pdf", "title", "pages", "out")}, id=item.get("id", ""))
+                # before 0.3 a book was "done" when its files were written
+                c.written = item.get("written", item.get("formats", list(FORMATS)) if item["state"] == "done" else [])
                 c.done = c.count_done()
-                if c.state != "done":
-                    c.state = "stopped"
+                c.state = "read" if c.done == len(c.pages) else "stopped"
                 self.all.append(c)
 
     def save(self) -> None:
         DATA.mkdir(parents=True, exist_ok=True)
-        items = [{k: v for k, v in asdict(c).items() if k != "seconds_per_page"} for c in self.all]
-        (DATA / "books.json").write_text(json.dumps(items, ensure_ascii=False, indent=1), encoding="utf-8")
+        keys = ("id", "pdf", "title", "pages", "out", "written", "state")
+        _write(DATA / "books.json", [{k: getattr(c, k) for k in keys} for c in self.all])
 
     def add(self, c: Conversion) -> None:
         self.all.insert(0, c)
@@ -923,7 +1311,7 @@ class Conversions:
 
     def start(self, c: Conversion) -> None:
         with self.lock:
-            if c.state in ("running", "writing"):
+            if c.state == "running":
                 return
             c.state = "waiting"
         self.save()
@@ -940,11 +1328,39 @@ class Conversions:
         self.changed()
 
     def delete(self, c: Conversion) -> None:
-        if c is self.running:
+        """Off the list, with its saved pages; the files made stay in their folder."""
+        if c is self.running or c.writing:
             return
         self.all.remove(c)
+        shutil.rmtree(Path(c.out) / "pages", ignore_errors=True)
+        if not c.written:
+            shutil.rmtree(Path(c.out) / "assets", ignore_errors=True)
+            with contextlib.suppress(OSError):  # not empty: the user's own files
+                Path(c.out).rmdir()
         self.save()
         self.changed()
+
+    def write(self, c: Conversion, formats: list[str]) -> None:
+        """Makes the files on a worker thread."""
+        if c.state != "read" or c.writing or not formats:
+            return
+        c.writing, c.write_failed = True, False
+        self.changed()
+
+        def work():
+            try:
+                write_book(c, formats)
+            except Exception:
+                import traceback
+
+                crash_record("Writing a book failed", traceback.format_exc())
+                c.write_failed = True
+            crash_note("idle")
+            c.writing = False
+            self.save()
+            self.changed()
+
+        threading.Thread(target=work, daemon=True).start()
 
     def _next(self) -> None:
         with self.lock:
@@ -966,15 +1382,15 @@ class Conversions:
                 from ketab_ocr.book.convert import load_models
 
                 self.models = load_models(version=active().reader_name, model_dir=active().folder)
-            convert(c, self.models, self.stop, self.changed)
-            c.state = "done"
+            read_book(c, self.models, self.stop, self.changed)
+            c.state = "read"
         except InterruptedError:
             c.state = "stopped"
         except Exception:
             import traceback
 
             traceback.print_exc()
-            crash_record("Book conversion failed", traceback.format_exc())
+            crash_record("Reading a book failed", traceback.format_exc())
             c.state = "failed"
         crash_note("idle")
         with self.lock:
@@ -987,21 +1403,38 @@ class Conversions:
 # ---------------------------------------------------------------- the window
 
 if __name__ == "__main__" or os.environ.get("KETAB_GUI_IMPORT"):
-    from PySide6.QtCore import QObject, QPoint, QRect, QSettings, Qt, QThread, QTimer, QUrl, Signal
+    from PySide6.QtCore import (
+        QBuffer,
+        QEvent,
+        QObject,
+        QPoint,
+        QRect,
+        QSettings,
+        QSize,
+        Qt,
+        QThread,
+        QTimer,
+        QUrl,
+        Signal,
+    )
     from PySide6.QtGui import (
         QColor,
         QDesktopServices,
+        QIcon,
         QImage,
         QKeySequence,
         QPainter,
+        QPalette,
         QPen,
         QPixmap,
         QRegion,
         QShortcut,
+        QTextCursor,
         QTextOption,
     )
     from PySide6.QtWidgets import (
         QApplication,
+        QButtonGroup,
         QCheckBox,
         QFileDialog,
         QFrame,
@@ -1013,53 +1446,219 @@ if __name__ == "__main__" or os.environ.get("KETAB_GUI_IMPORT"):
         QPlainTextEdit,
         QProgressBar,
         QPushButton,
+        QRadioButton,
         QScrollArea,
+        QSizePolicy,
         QSpinBox,
-        QSplitter,
-        QTabWidget,
         QVBoxLayout,
         QWidget,
     )
+    from shiboken6 import isValid
 
-    TEAL = "#17777D"
-    ACCENT = f"QPushButton[accent='true'] {{ background: {TEAL}; color: white; border: none; border-radius: 4px; "
-    ACCENT += "padding: 6px 14px; } QPushButton[accent='true']:disabled { background: #9bbcbe; }"
-    CARD = "QFrame#card { background: rgba(23, 119, 125, 0.08); border-radius: 8px; }"
+    # The look of "Proofread" (docs/decisions/0012-proofread-design.md): name -> (light, dark). Yellow only ever means
+    # "check this".
+    COLORS = {
+        "background": ("#F5F6F8", "#10131B"),
+        "card": ("#FFFFFF", "#191E2A"),
+        "line": ("#D9DDE5", "#323A4C"),
+        "desk": ("#DFE3EA", "#090B10"),  # behind the page
+        "text": ("#13182A", "#E8EBF5"),
+        "muted": ("#59607A", "#A5ADC3"),
+        "accent": ("#2346B0", "#9DB4FF"),
+        "soft": ("#E2E8FA", "#252F50"),
+        "on": ("#FFFFFF", "#0C1536"),  # text on the accent colour
+        "check": ("#C27A00", "#F0B04D"),
+    }
+    CHECK_FILL, CHECK_INK, PAPER_TEXT = "#FFE2A8", "#C27A00", "#13182A"
+    CHECK_MARK = "#59FFBE3C"  # over the page: the print stays readable
+    STYLE = """
+        QFrame#card { background: $card; border: 1px solid $line; border-radius: 9px; }
+        QFrame#header { background: $card; border: none; border-bottom: 1px solid $line; }
+        QScrollArea { border: none; background: transparent; }
+        QLabel[tone="muted"] { color: $muted; }
+        QLabel[tone="check"] { color: $check; }
+        QPushButton { background: $card; color: $text; border: 1px solid $line; border-radius: 9px; padding: 7px 16px; }
+        QPushButton:hover { background: $soft; }
+        QPushButton:focus { border-color: $accent; }
+        QPushButton:disabled { color: $muted; background: $background; }
+        QPushButton[look="accent"] { background: $accent; color: $on; border-color: $accent; font-weight: 600; }
+        QPushButton[look="accent"]:disabled { background: $line; color: $muted; border-color: $line; }
+        QPushButton[look="link"] { background: transparent; color: $accent; border: 1px solid transparent; padding: 5px 6px; }
+        QPushButton[look="link"]:hover { background: $soft; }
+        QPushButton[look="link"]:focus { border-color: $accent; }
+        QPushButton[look="step"], QPushButton[look="here"] { background: transparent; border: 1px solid transparent;
+            padding: 3px 6px; color: $muted; }
+        QPushButton[look="step"]:hover { background: $soft; }
+        QPushButton[look="step"]:focus { border-color: $accent; }
+        QPushButton[look="here"] { color: $text; font-weight: 600; }
+        QPlainTextEdit, QLineEdit { background: $card; color: $text; border: 1px solid $line; border-radius: 9px;
+            padding: 6px; selection-background-color: $accent; selection-color: $on; }
+        QPlainTextEdit:focus, QLineEdit:focus { border-color: $accent; }
+        QProgressBar { background: $line; border: none; border-radius: 3px; max-height: 6px; min-height: 6px; }
+        QProgressBar::chunk { background: $accent; border-radius: 3px; }
+        QScrollBar:vertical { background: transparent; width: 12px; margin: 2px; }
+        QScrollBar::handle:vertical { background: $line; border-radius: 4px; min-height: 40px; }
+        QScrollBar::handle:vertical:hover { background: $muted; }
+        QScrollBar::add-line, QScrollBar::sub-line, QScrollBar::add-page, QScrollBar::sub-page { background: none; height: 0; }
+    """
 
-    def button(key: str, accent: bool = False) -> QPushButton:
-        b = QPushButton(T(key))
-        if accent:
-            b.setProperty("accent", True)
+    def settings() -> QSettings:
+        if os.environ.get("KETAB_OCR_DATA"):
+            return QSettings(str(DATA / "settings.ini"), QSettings.Format.IniFormat)
+        return QSettings("KetabOCR", "KetabOCR")
+
+    def setting(key: str, default):
+        return settings().value(key, default, type=type(default))
+
+    def is_dark() -> bool:
+        theme = setting("theme", "system")
+        return theme == "dark" or (theme == "system" and QApplication.styleHints().colorScheme() == Qt.ColorScheme.Dark)
+
+    def color(name: str) -> str:
+        return COLORS[name][is_dark()]
+
+    def paint_app() -> None:
+        """The colours of the theme chosen, for the whole app."""
+        colors = {name: color(name) for name in COLORS}
+        palette = QPalette()
+        roles = QPalette.ColorRole
+        for role, name in (
+            (roles.Window, "background"),
+            (roles.WindowText, "text"),
+            (roles.Base, "card"),
+            (roles.AlternateBase, "soft"),
+            (roles.Text, "text"),
+            (roles.Button, "card"),
+            (roles.ButtonText, "text"),
+            (roles.ToolTipBase, "card"),
+            (roles.ToolTipText, "text"),
+            (roles.PlaceholderText, "muted"),
+            (roles.Highlight, "accent"),
+            (roles.HighlightedText, "on"),
+            (roles.Accent, "accent"),
+            (roles.Link, "accent"),
+        ):
+            palette.setColor(role, QColor(colors[name]))
+        for role in (roles.WindowText, roles.Text, roles.ButtonText):
+            palette.setColor(QPalette.ColorGroup.Disabled, role, QColor(colors["muted"]))
+        app = QApplication.instance()
+        app.setPalette(palette)
+        app.setStyleSheet(Template(STYLE).substitute(colors))
+
+    # small helpers for building the interface
+
+    def button(text: str, look: str = "", click=None) -> QPushButton:
+        b = QPushButton(text)
+        if look:
+            b.setProperty("look", look)
+        if click:
+            b.clicked.connect(lambda _=False: click())
         return b
 
-    def label(text: str, bold: bool = False, size: int | None = None, faint: bool = False) -> QLabel:
+    def label(text: str, bold: bool = False, tone: str = "", select: bool = True) -> QLabel:
         w = QLabel(text)
+        w.setTextFormat(Qt.TextFormat.PlainText)
         w.setWordWrap(True)
         if FA:  # lines of only Latin text too, on the right with the rest
-            w.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignAbsolute)
-        w.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
-        font = w.font()
+            w.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignAbsolute | Qt.AlignmentFlag.AlignVCenter)
+        if select:
+            w.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         if bold:
+            font = w.font()
             font.setBold(True)
-        if size:
-            font.setPointSize(size)
-        w.setFont(font)
-        if faint:
-            w.setStyleSheet("color: palette(placeholder-text);")
+            w.setFont(font)
+        if tone:
+            w.setProperty("tone", tone)
         return w
 
-    def card() -> tuple[QFrame, QVBoxLayout]:
+    def title(text: str) -> QLabel:
+        w = label(text, bold=True)
+        font = w.font()
+        font.setPointSizeF(font.pointSizeF() * 1.2)
+        w.setFont(font)
+        return w
+
+    def put(box, *items, stretch: bool = False):
+        """Adds widgets and layouts to a layout; ``stretch`` leaves the rest of it empty."""
+        for item in items:
+            if isinstance(item, QWidget):
+                box.addWidget(item)
+            else:
+                box.addLayout(item)
+        if stretch:
+            box.addStretch()
+        return box
+
+    def row(*items) -> QHBoxLayout:
+        box = QHBoxLayout()
+        box.setSpacing(10)
+        return put(box, *items, stretch=True)
+
+    def column(*items, spacing: int = 8) -> QVBoxLayout:
+        box = QVBoxLayout()
+        box.setSpacing(spacing)
+        return put(box, *items)
+
+    def card(*items, spacing: int = 8) -> QFrame:
         frame = QFrame()
         frame.setObjectName("card")
         box = QVBoxLayout(frame)
         box.setContentsMargins(14, 12, 14, 12)
-        return frame, box
+        box.setSpacing(spacing)
+        put(box, *items)
+        return frame
+
+    def clear(box) -> None:
+        while box.count():
+            item = box.takeAt(0)
+            if item.widget():
+                item.widget().hide()  # off the screen now; deleted at the next event loop turn
+                item.widget().deleteLater()
+            elif item.layout():
+                clear(item.layout())
+                item.layout().deleteLater()
+
+    def progress_bar(done: float, total: float) -> QProgressBar:
+        bar = QProgressBar()
+        bar.setRange(0, 1000)
+        bar.setValue(int(1000 * done / max(1, total)))
+        bar.setTextVisible(False)
+        return bar
+
+    def group(*radios) -> None:
+        """One of them at a time, wherever they are laid out."""
+        g = QButtonGroup(radios[0])
+        for r in radios:
+            g.addButton(r)
+
+    def set_direction(edit: QPlainTextEdit, text: str) -> None:
+        """Persian text in its own direction, whatever the interface's."""
+        rtl = any("\u0590" <= c <= "\u08ff" for c in text)
+        edit.setLayoutDirection(Qt.LayoutDirection.RightToLeft if rtl else Qt.LayoutDirection.LeftToRight)
+        option = QTextOption()
+        option.setTextDirection(edit.layoutDirection())
+        side = Qt.AlignmentFlag.AlignRight if rtl else Qt.AlignmentFlag.AlignLeft
+        option.setAlignment(side | Qt.AlignmentFlag.AlignAbsolute)
+        edit.document().setDefaultTextOption(option)
+
+    def text_edit() -> QPlainTextEdit:
+        edit = QPlainTextEdit()
+        font = edit.font()
+        font.setPointSizeF(font.pointSizeF() * 1.3)
+        edit.setFont(font)
+        return edit
+
+    def open_file(path) -> None:
+        QDesktopServices.openUrl(QUrl.fromLocalFile(str(path)))
 
     def to_pixmap(image) -> QPixmap:
         rgb = image.convert("RGB")
         data = rgb.tobytes()
         q = QImage(data, rgb.width, rgb.height, 3 * rgb.width, QImage.Format.Format_RGB888)
         return QPixmap.fromImage(q.copy())
+
+    def to_check(count: int) -> str:
+        return T("to_check_one") if count == 1 else T("to_check", count)
 
     class Task(QThread):
         """Runs ``fn(report)`` on a worker thread; its result, error and progress come back as signals."""
@@ -1081,31 +1680,56 @@ if __name__ == "__main__" or os.environ.get("KETAB_GUI_IMPORT"):
                 crash_record("Task failed", traceback.format_exc())
                 self.failed.emit(str(e))
 
+    TASKS: set[Task] = set()  # running: a view can close before its task ends
+
+    def run_task(view: QWidget, fn, done=None, failed=None, progress=None) -> Task:
+        """A task whose answers go to ``view`` while it is on the screen."""
+        task = Task(fn)
+        TASKS.add(task)
+        for signal, answer in ((task.done, done), (task.failed, failed), (task.progress, progress)):
+            if answer:
+                signal.connect(lambda x, answer=answer: answer(x) if isValid(view) else None)
+        task.finished.connect(lambda: TASKS.discard(task))
+        task.start()
+        return task
+
+    class Bus(QObject):
+        changed = Signal()
+
     class PageView(QWidget):
-        """The page fitted to the view: drag to select (image pixels in ``selection``); lines read are outlined (red
-        when unsure) and a click on one copies it."""
+        """The page fitted to the view, with its lines: the unsure ones in yellow, the one looked at outlined. A click
+        on a line raises ``line_clicked``; with ``can_select``, a drag selects the part to read (image pixels in
+        ``selection``)."""
 
         selection_changed = Signal()
-        line_clicked = Signal(object)
+        line_clicked = Signal(int)
 
-        def __init__(self):
+        def __init__(self, image=None, can_select: bool = False):
             super().__init__()
-            self.pixmap: QPixmap | None = None
+            self.can_select = can_select
+            self.pixmap: QPixmap | None = to_pixmap(image) if image is not None else None
             self.selection: QRect | None = None
-            self.lines: list[Line] = []
+            self.lines: list[tuple[int, Line]] = []
+            self.current: int | None = None
             self.start: QPoint | None = None
             self.setMinimumSize(300, 300)
-            self.setCursor(Qt.CursorShape.CrossCursor)
-            self.setLayoutDirection(Qt.LayoutDirection.LeftToRight)
+            self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
+            if can_select:
+                self.setCursor(Qt.CursorShape.CrossCursor)
+            self.setLayoutDirection(Qt.LayoutDirection.LeftToRight)  # an image is never mirrored
 
-        def set_pixmap(self, pixmap: QPixmap | None) -> None:
-            self.pixmap, self.selection, self.lines = pixmap, None, []
+        def set_image(self, image) -> None:
+            self.pixmap, self.selection = to_pixmap(image) if image is not None else None, None
+            self.update()
+
+        def select(self, area: QRect) -> None:
+            self.selection = area
             self.update()
             self.selection_changed.emit()
 
         def fit(self) -> tuple[QRect, float]:
             w, h = self.pixmap.width(), self.pixmap.height()
-            scale = min(self.width() / w, self.height() / h)
+            scale = max(0.001, min((self.width() - 24) / w, (self.height() - 24) / h))
             dw, dh = int(w * scale), int(h * scale)
             return QRect((self.width() - dw) // 2, (self.height() - dh) // 2, dw, dh), scale
 
@@ -1120,24 +1744,26 @@ if __name__ == "__main__" or os.environ.get("KETAB_GUI_IMPORT"):
             return QPoint(int(x), int(y))
 
         def paintEvent(self, _):
+            p = QPainter(self)
+            p.fillRect(self.rect(), QColor(color("desk")))
             if self.pixmap is None:
                 return
-            p = QPainter(self)
-            p.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
+            p.setRenderHints(QPainter.RenderHint.SmoothPixmapTransform | QPainter.RenderHint.Antialiasing)
             area, _ = self.fit()
             p.drawPixmap(area, self.pixmap)
-            for line in self.lines:
-                if line.box is not None:
-                    low = line.confidence < LOW_CONFIDENCE
-                    p.setPen(QPen(QColor("#D32F2F" if low else "#B017777D"), 2 if low else 1.5))
-                    p.drawRect(self.to_view(*line.box))
+            for i, line in self.lines:
+                if line.unsure or i == self.current:
+                    p.setPen(QPen(QColor(CHECK_INK), 2.5 if i == self.current else 1))
+                    p.setBrush(QColor(CHECK_MARK))
+                    p.drawRoundedRect(self.to_view(*line.box).adjusted(-2, -2, 2, 2), 2, 2)
             if self.selection is not None:
                 s = self.selection
                 view = self.to_view(s.left(), s.top(), s.right(), s.bottom())
                 p.setClipRegion(QRegion(area).subtracted(QRegion(view)))
                 p.fillRect(area, QColor(0, 0, 0, 100))
                 p.setClipping(False)
-                p.setPen(QPen(QColor("#FFC857"), 2))
+                p.setPen(QPen(QColor(COLORS["accent"][0]), 2))
+                p.setBrush(Qt.BrushStyle.NoBrush)
                 p.drawRect(view)
 
         def mousePressEvent(self, e):
@@ -1145,240 +1771,431 @@ if __name__ == "__main__" or os.environ.get("KETAB_GUI_IMPORT"):
                 self.start = self.to_image(e.position().toPoint())
 
         def mouseMoveEvent(self, e):
-            if self.start is not None:
+            if self.start is not None and self.can_select:
                 self.selection = QRect(self.start, self.to_image(e.position().toPoint())).normalized()
                 self.update()
 
         def mouseReleaseEvent(self, e):
             if self.start is None:
                 return
+            start, self.start = self.start, None
             end = self.to_image(e.position().toPoint())
             _, s = self.fit()
-            if abs(end.x() - self.start.x()) * s < 6 and abs(end.y() - self.start.y()) * s < 6:  # a click
+            if abs(end.x() - start.x()) * s < 6 and abs(end.y() - start.y()) * s < 6:  # a click, not a drag
                 hits = [
-                    ln
-                    for ln in self.lines
-                    if ln.box and ln.box[0] <= end.x() <= ln.box[2] and ln.box[1] <= end.y() <= ln.box[3]
+                    ((x1 - x0) * (y1 - y0), i)
+                    for i, (x0, y0, x1, y1) in ((i, ln.box) for i, ln in self.lines)
+                    if x0 - 4 <= end.x() <= x1 + 4 and y0 - 4 <= end.y() <= y1 + 4
                 ]
+                self.selection = None
                 if hits:
-                    self.line_clicked.emit(min(hits, key=lambda ln: (ln.box[2] - ln.box[0]) * (ln.box[3] - ln.box[1])))
-                else:
-                    self.selection = None
-            else:
-                self.selection = QRect(self.start, end).normalized()
-            self.start = None
+                    self.line_clicked.emit(min(hits)[1])
+            elif self.can_select:
+                self.selection = QRect(start, end).normalized()
             self.update()
             self.selection_changed.emit()
 
-    class ReadTab(QWidget):
+    class PageTiles(QWidget):
+        """The pages of a book as numbered tiles: "waiting", "reading", "read" or "check" (yellow: lines to check)."""
+
+        clicked = Signal(int)
+        W, H, GAP = 50, 34, 8
+
         def __init__(self):
             super().__init__()
-            self.gray = None
-            self.pdf: str | None = None
-            self.name = "text"
-            self.busy = False
-            self.tasks: list[Task] = []
-            self.setAcceptDrops(True)
+            self.tiles: list[tuple[int, str]] = []
+            self.current: int | None = None
 
+        def show_tiles(self, tiles: list[tuple[int, str]], current: int | None = None) -> None:
+            self.tiles, self.current = tiles, current
+            self.arrange()
+            self.update()
+
+        def arrange(self) -> None:
+            rows = -(-len(self.tiles) // self.columns())
+            self.setFixedHeight(max(1, rows * (self.H + self.GAP)))
+
+        def columns(self) -> int:
+            return max(1, (self.width() + self.GAP) // (self.W + self.GAP))
+
+        def resizeEvent(self, _):
+            self.arrange()
+
+        def tile(self, k: int) -> QRect:
+            line, at = divmod(k, self.columns())
+            x = at * (self.W + self.GAP)
+            if self.layoutDirection() == Qt.LayoutDirection.RightToLeft:
+                x = self.width() - x - self.W
+            return QRect(x, line * (self.H + self.GAP), self.W, self.H)
+
+        def paintEvent(self, _):
+            p = QPainter(self)
+            p.setRenderHint(QPainter.RenderHint.Antialiasing)
+            for k, (number, state) in enumerate(self.tiles):
+                strong = number == self.current or state == "reading"
+                fill = CHECK_FILL if state == "check" else color("card" if state == "waiting" else "soft")
+                edge = color("accent") if strong else CHECK_INK if state == "check" else color("line")
+                p.setPen(QPen(QColor(edge), 2 if strong else 1))
+                p.setBrush(QColor(fill))
+                p.drawRoundedRect(self.tile(k).adjusted(1, 1, -1, -1), 6, 6)
+                ink = PAPER_TEXT if state == "check" else color("muted" if state == "waiting" else "accent")
+                p.setPen(QColor(ink))
+                p.drawText(self.tile(k), Qt.AlignmentFlag.AlignCenter, T("number", number))
+
+        def mouseReleaseEvent(self, e):
+            for k, (number, _) in enumerate(self.tiles):
+                if self.tile(k).contains(e.position().toPoint()):
+                    self.clicked.emit(number)
+
+    class Scrolled(QScrollArea):
+        """A scrolled column of cards, at most a comfortable reading width."""
+
+        def __init__(self, width: int = 760):
+            super().__init__()
+            self.setWidgetResizable(True)
+            body = QWidget()
+            body.setMaximumWidth(width)
+            self.box = QVBoxLayout(body)
+            self.box.setContentsMargins(20, 20, 20, 20)
+            self.box.setSpacing(14)
+            outer = QWidget()
+            centre = QHBoxLayout(outer)
+            centre.setContentsMargins(0, 0, 0, 0)
+            centre.addStretch()
+            centre.addWidget(body, 100)
+            centre.addStretch()
+            self.setWidget(outer)
+
+    # the first screen
+
+    class Row(QFrame):
+        """A document or a book in the lists; a click anywhere on it opens it."""
+
+        def __init__(self, name: str, detail: str, check: bool, finished: bool, open_, delete):
+            super().__init__()
+            self.setObjectName("card")
+            self.setCursor(Qt.CursorShape.PointingHandCursor)
+            self.open = open_
+            box = QHBoxLayout(self)
+            box.setContentsMargins(14, 8, 8, 8)
+            texts = column(
+                label(name, bold=True, select=False),
+                label(detail, tone="check" if check else "muted", select=False),
+                spacing=2,
+            )
+            box.addLayout(texts, 1)
+            box.addWidget(button(T("open" if finished else "go_on"), "link", open_))
+            box.addWidget(button(T("delete"), "link", delete))
+
+        def mouseReleaseEvent(self, e):
+            if self.rect().contains(e.position().toPoint()):
+                self.open()
+
+    class HomeView(Scrolled):
+        """Open something, or go on with something."""
+
+        def __init__(self, window: Window, message: str):
+            super().__init__()
+            self.main = window
+            offer = window.app_offer()
+            if offer:
+                self.box.addWidget(offer)
+            hint = label(T("drop_hint"), tone="muted")
+            hint.setWordWrap(False)
+            put(
+                self.box,
+                row(
+                    button(T("choose_image"), "accent", lambda: window.pick(False)),
+                    button(T("open_pdf"), "accent", lambda: window.pick(True)),
+                    button(T("paste"), "", window.paste),
+                    hint,
+                ),
+            )
+            if message:
+                self.box.addWidget(label(T(message), tone="check"))
+            self.lists = column(spacing=10)
+            self.box.addLayout(self.lists)
+            self.box.addStretch()
+            window.bus.changed.connect(self.refresh)
+            self.refresh()
+
+        def refresh(self):
+            clear(self.lists)
+            items = sorted([*self.main.documents.all, *self.main.conversions.all], key=lambda x: x.id, reverse=True)
+            if not items:
+                self.lists.addWidget(label(T("home_empty"), tone="muted"))
+            for finished in (False, True):
+                part = [x for x in items if x.finished == finished]
+                if part:
+                    self.lists.addSpacing(6)
+                    self.lists.addWidget(title(T("finished" if finished else "unfinished")))
+                for x in part:
+                    self.lists.addWidget(self.row(x))
+
+        def row(self, x) -> Row:
+            left = 0 if x.finished else left_in_all(x)
+            if isinstance(x, Document):
+                detail = to_check(left) if left else T("lines_read", len(x.lines)) if x.lines else T("not_read")
+            elif x.finished:
+                detail = ("، " if FA else ", ").join(T(f"book_format_{k}") for k in x.written)
+            else:
+                detail = book_status(x) + (" · " + to_check(left) if left else "")
+            ready = left > 0 and (isinstance(x, Document) or x.state == "read")
+            return Row(x.title, detail, ready, x.finished, lambda: self.main.open(x), lambda: self.delete(x))
+
+        def delete(self, x):
+            (self.main.documents if isinstance(x, Document) else self.main.conversions).delete(x)
+            self.refresh()
+
+    # a PDF just opened
+
+    @dataclass
+    class PdfChoice:
+        """What the user said to read of a PDF, so far."""
+
+        path: str
+        count: int
+        title: str
+        scope: str = "whole"  # whole, some, one
+        pages: str = ""
+        page: int = 1
+
+    class PdfChoiceView(QWidget):
+        def __init__(self, window: Window, choice: PdfChoice):
+            super().__init__()
+            self.main, self.choice = window, choice
+            self.image = None
             self.page = PageView()
-            self.empty = label(T("empty_read"), faint=True)
-            self.empty.setAlignment(Qt.AlignmentFlag.AlignCenter)
-            self.text = QPlainTextEdit()
-            self.text.setPlaceholderText(T("text_hint"))
-            self.text.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
-            option = QTextOption()  # Persian: right to left, on the right in either language
-            option.setTextDirection(Qt.LayoutDirection.RightToLeft)
-            option.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignAbsolute)
-            self.text.document().setDefaultTextOption(option)
-            font = self.text.font()
-            font.setPointSize(font.pointSize() + 3)
-            self.text.setFont(font)
-            self.summary = label("", faint=True)
-            self.warning = label("")
-            self.warning.setStyleSheet("color: #C62828;")
-            self.warning.hide()
-            self.status = label("", faint=True)
-            self.read_sel = button("read_selection", accent=True)
-            self.read_all = button("read_page")
-            self.page_box = QSpinBox()
-            self.page_box.setMinimum(1)
-            self.page_count = QLabel()
-            self.pdf_bar = QWidget()
-            pb = QHBoxLayout(self.pdf_bar)
-            pb.setContentsMargins(0, 0, 0, 0)
-            for w in (QLabel(T("page")), self.page_box, self.page_count):
-                pb.addWidget(w)
-            self.pdf_bar.hide()
+            side = Scrolled()
+            side.setFixedWidth(420)
+            box = QHBoxLayout(self)
+            box.setContentsMargins(0, 0, 0, 0)
+            box.setSpacing(0)
+            put(box, self.page, side)
+            self.radios = {
+                "whole": QRadioButton(T("pdf_whole", choice.count)),
+                "some": QRadioButton(T("pdf_some")),
+                "one": QRadioButton(T("pdf_one")),
+            }
+            group(*self.radios.values())
+            self.pages = QLineEdit(choice.pages)
+            self.pages.setPlaceholderText(T("pdf_pages_hint"))
+            self.wrong = label(T("book_pages_bad", choice.count), tone="check")
+            self.wrong.hide()
+            self.number = QSpinBox()
+            self.number.setRange(1, choice.count)
+            self.number.setValue(choice.page)
+            self.number_row = QWidget()
+            number_box = row(label(T("page")), self.number)
+            number_box.setContentsMargins(28, 0, 28, 0)
+            self.number_row.setLayout(number_box)
+            pages_row = QHBoxLayout()
+            pages_row.setContentsMargins(28, 0, 28, 0)
+            pages_row.addWidget(self.pages)
+            r = self.radios
+            self.name = QLineEdit(choice.title)
+            self.name_label = label(T("book_name"), tone="muted")
+            self.start = button("", "accent", self.go)
+            self.models = BookModelsRows(window)
+            self.models_card = card(self.models)
+            put(
+                side.box,
+                title(T("pdf_title")),
+                card(r["whole"], r["some"], pages_row, self.wrong, r["one"], self.number_row),
+                column(self.name_label, self.name),
+                self.models_card,
+                row(self.start),
+                stretch=True,
+            )
+            r[choice.scope].setChecked(True)
+            for scope, radio in r.items():
+                radio.toggled.connect(lambda on, scope=scope: self.scope(scope) if on else None)
+            self.pages.textChanged.connect(lambda text: setattr(choice, "pages", text))
+            self.name.textChanged.connect(lambda text: setattr(choice, "title", text))
+            self.number.valueChanged.connect(self.show_page)
+            window.book_models.changed.connect(self.refresh)
+            self.refresh()
+            self.show_page(choice.page)
 
-            open_image_b, open_pdf_b, paste_b = button("open_image"), button("open_pdf"), button("paste")
-            open_image_b.clicked.connect(lambda: self.pick(False))
-            open_pdf_b.clicked.connect(lambda: self.pick(True))
-            paste_b.clicked.connect(self.paste)
-            self.read_sel.clicked.connect(lambda: self.read(True))
-            self.read_all.clicked.connect(lambda: self.read(False))
-            self.page_box.valueChanged.connect(self.show_pdf_page)
-            self.page.selection_changed.connect(self.update_state)
-            self.page.line_clicked.connect(lambda ln: self.copy(ln.text, "line_copied"))
-            QShortcut(QKeySequence.StandardKey.Paste, self, self.paste_unless_typing)
+        def scope(self, scope: str):
+            self.choice.scope = scope
+            self.wrong.hide()
+            self.refresh()
 
-            bar = QHBoxLayout()
-            for w in (open_image_b, open_pdf_b, paste_b, self.pdf_bar, self.read_sel, self.read_all):
-                bar.addWidget(w)
-            bar.addWidget(self.status, 1)
+        def refresh(self):
+            one = self.choice.scope == "one"
+            ready = installed(active().book_needs)
+            self.pages.setVisible(self.choice.scope == "some")
+            self.number_row.setVisible(one and self.choice.count > 1)
+            self.name.setVisible(not one)
+            self.name_label.setVisible(not one)
+            self.models_card.setVisible(not one and not ready)
+            self.start.setVisible(one or ready)
+            self.start.setText(T("pdf_open_page" if one else "pdf_start"))
 
-            page_area = QFrame()
-            page_area.setObjectName("card")
-            stack = QVBoxLayout(page_area)
-            stack.addWidget(self.empty)
-            stack.addWidget(self.page)
-            copy_b, save_b = button("copy"), button("save")
-            copy_b.clicked.connect(lambda: self.copy(self.text.toPlainText(), "copied"))
-            save_b.clicked.connect(self.save)
-            right = QWidget()
-            rl = QVBoxLayout(right)
-            rl.setContentsMargins(0, 0, 0, 0)
-            rl.addWidget(self.summary)
-            rl.addWidget(self.warning)
-            rl.addWidget(self.text, 1)
-            actions = QHBoxLayout()
-            actions.addWidget(copy_b)
-            actions.addWidget(save_b)
-            actions.addStretch()
-            rl.addLayout(actions)
-            split = QSplitter()
-            split.addWidget(page_area)
-            split.addWidget(right)
-            split.setSizes([600, 400])
-            layout = QVBoxLayout(self)
-            layout.addLayout(bar)
-            layout.addWidget(split, 1)
-            self.update_state()
+        def show_page(self, number: int):
+            self.choice.page = number
+            self.image = None
 
-        def update_state(self):
-            has = self.gray is not None
-            self.empty.setVisible(not has)
-            self.page.setVisible(has)
-            sel = self.page.selection
-            self.read_sel.setEnabled(not self.busy and has and sel is not None and sel.width() > 4 and sel.height() > 4)
-            self.read_all.setEnabled(not self.busy and has)
+            def show(result):
+                if number == self.choice.page:
+                    self.image = result[0]
+                    self.page.set_image(self.image)
 
-        def pick(self, pdf: bool):
-            kinds = "PDF (*.pdf)" if pdf else "Images (*.png *.jpg *.jpeg *.bmp *.tif *.tiff *.webp)"
-            path, _ = QFileDialog.getOpenFileName(self, "", "", kinds)
-            if path:
-                self.open(path)
+            run_task(self, lambda _: pdf_page(self.choice.path, number), show)
 
-        def open(self, path: str):
-            self.name = Path(path).stem
-            if path.lower().endswith(".pdf"):
-                try:
-                    count = pdf_page_count(path)
-                except Exception:
-                    self.status.setText(T("error_pdf"))
-                    return
-                self.pdf = path
-                self.page_box.blockSignals(True)
-                self.page_box.setMaximum(count)
-                self.page_box.setValue(1)
-                self.page_box.blockSignals(False)
-                self.page_count.setText(T("of", count))
-                self.pdf_bar.show()
-                self.show_pdf_page(1)
+        def go(self):
+            c = self.choice
+            name = c.title.strip() or Path(c.path).stem
+            if c.scope == "one":
+                if self.image is not None:
+                    data = io.BytesIO()
+                    self.image.save(data, "PNG")
+                    self.main.open_image(data.getvalue(), f"{name} · {T('page')} {T('number', c.page)}")
+                return
+            pages = list(range(1, c.count + 1)) if c.scope == "whole" else page_numbers(c.pages, c.count)
+            if not pages:
+                self.wrong.show()
                 return
             try:
-                image, gray = open_image(path)
-            except Exception:
-                self.status.setText(T("error_open"))
+                book = Conversion.new(c.path, name, sorted(set(pages)), self.main.new_folder(name))
+            except OSError:
+                self.main.home("error_pdf")
                 return
-            self.pdf = None
-            self.pdf_bar.hide()
-            self.show(image, gray)
+            self.main.conversions.add(book)
+            self.main.open(book)
 
-        def show_pdf_page(self, number: int):
-            if self.pdf is None:
-                return
-            pdf = self.pdf
-            self.run(lambda _: pdf_page(pdf, number), lambda r: pdf == self.pdf and self.show(*r), "error_pdf")
+    class BookModels(QObject):
+        """The download of the book models: it goes on while the user is elsewhere in the app."""
 
-        def show(self, image, gray):
-            self.gray = gray
-            self.page.set_pixmap(to_pixmap(image))
-            self.text.clear()
-            self.summary.clear()
-            self.warning.hide()
-            self.status.setText(T("select_hint"))
-            self.update_state()
+        changed = Signal()
 
-        def paste_unless_typing(self):
-            if self.text.hasFocus():
-                self.text.paste()
+        def __init__(self):
+            super().__init__()
+            self.task: Task | None = None
+            self.stop = threading.Event()
+            self.progress = (0, 1)
+            self.failed = False
+
+        def download(self):
+            self.stop.clear()
+            self.failed = False
+            m = active()
+            missing = [n for n in m.book_needs if not installed([n])]  # the reader too, if nothing was read yet
+            self.progress = (0, sum(m.files[n][0] for n in missing))
+            self.task = Task(lambda report: download(missing, lambda d, t: report((d, t)), self.stop), self)
+            self.task.progress.connect(self.on_progress)
+            self.task.failed.connect(self.on_failed)
+            self.task.finished.connect(self.on_finished)
+            self.task.start()
+            self.changed.emit()
+
+        def on_progress(self, p):
+            self.progress = p
+            self.changed.emit()
+
+        def on_failed(self, _):
+            self.failed = not self.stop.is_set()
+
+        def on_finished(self):
+            self.task = None
+            self.changed.emit()
+
+    class BookModelsRows(QWidget):
+        """The book models: asked for once, at the first book; then in Settings."""
+
+        def __init__(self, window: Window):
+            super().__init__()
+            self.main = window
+            self.box = QVBoxLayout(self)
+            self.box.setContentsMargins(0, 0, 0, 0)
+            window.book_models.changed.connect(self.refresh)
+            self.refresh()
+
+        def refresh(self):
+            clear(self.box)
+            m, models = active(), self.main.book_models
+            if installed(m.book_needs):
+                delete = button(T("book_models_delete"), "", self.delete)
+                delete.setEnabled(self.main.conversions.running is None)
+                size = sum(m.files[n][0] for n in m.book_files)
+                put(self.box, label(T("book_models_ready", mb(size))), row(delete))
+            elif models.task is not None:
+                done, total = models.progress
+                put(
+                    self.box,
+                    progress_bar(done, total),
+                    label(T("book_models_progress", mb(done), mb(total))),
+                    row(button(T("cancel"), "", models.stop.set)),
+                )
             else:
-                self.paste()
+                if models.failed:
+                    self.box.addWidget(label(T("book_models_failed"), tone="check"))
+                size = sum(m.files[n][0] for n in m.book_needs if not installed([n]))
+                put(
+                    self.box,
+                    label(T("book_models_missing", mb(size))),
+                    row(button(T("book_models_download"), "accent", models.download)),
+                )
 
-        def paste(self):
-            clip = QApplication.clipboard()
-            urls = [u.toLocalFile() for u in clip.mimeData().urls() if u.isLocalFile()]
-            if urls:
-                self.open(urls[0])
+        def delete(self):
+            self.main.conversions.models = None
+            delete_book_models()
+            self.main.book_models.changed.emit()
+
+    # Read
+
+    class DocumentReadView(QWidget):
+        """An image: the whole page, or the part dragged over."""
+
+        def __init__(self, window: Window, d: Document):
+            super().__init__()
+            self.main, self.document = window, d
+            self.page = PageView(d.image, can_select=True)
+            self.status = label(T("reading" if d.busy else "read_hint"), tone="muted")
+            self.status.setAlignment(Qt.AlignmentFlag.AlignCenter)
+            self.read_page = button(T("read_page"), "accent", lambda: self.read(False))
+            self.read_part = button(T("read_selection"), "", lambda: self.read(True))
+            buttons = QHBoxLayout()
+            buttons.addStretch()
+            put(buttons, self.read_page, self.read_part, stretch=True)
+            bar = column(self.status, buttons, spacing=10)
+            bar.setContentsMargins(14, 14, 14, 14)
+            box = QVBoxLayout(self)
+            box.setContentsMargins(0, 0, 0, 0)
+            box.setSpacing(0)
+            box.addWidget(self.page, 1)
+            box.addLayout(bar)
+            self.page.selection_changed.connect(self.refresh)
+            self.refresh()
+
+        def refresh(self):
+            s = self.page.selection
+            self.read_page.setEnabled(not self.document.busy)
+            self.read_part.setEnabled(not self.document.busy and s is not None and s.width() > 4 and s.height() > 4)
+
+        def read(self, part: bool):
+            d, s = self.document, self.page.selection
+            if d.busy:
                 return
-            image = clip.image()
-            if image.isNull():
-                return
-            from PySide6.QtCore import QBuffer
-
-            buffer = QBuffer()
-            buffer.open(QBuffer.OpenModeFlag.ReadWrite)
-            image.save(buffer, "PNG")
-            path = DATA / "screenshot.png"
-            DATA.mkdir(parents=True, exist_ok=True)
-            path.write_bytes(bytes(buffer.data()))
-            self.open(str(path))
-            self.name = "screenshot"
-            self.pdf = None
-
-        def dragEnterEvent(self, e):
-            if e.mimeData().hasUrls():
-                e.acceptProposedAction()
-
-        def dropEvent(self, e):
-            files = [u.toLocalFile() for u in e.mimeData().urls() if u.isLocalFile()]
-            if files:
-                self.open(files[0])
-
-        def run(self, fn, done, error_key: str):
-            task = Task(fn, self)
-            self.tasks.append(task)
-            task.done.connect(done)
-            task.failed.connect(lambda _: self.status.setText(T(error_key)))
-            task.finished.connect(lambda: self.tasks.remove(task))
-            task.start()
-            return task
-
-        def read(self, selection: bool):
-            if self.gray is None or self.busy:
-                return
-            gray = self.gray
-            if selection:
-                s = self.page.selection
-                box = (s.left(), s.top(), s.right() + 1, s.bottom() + 1)
-            else:
-                self.page.selection = None
-                self.page.update()
-            self.busy = True
-            self.update_state()
-            started = time.monotonic()
+            gray = d.gray
+            box = (s.left(), s.top(), s.right() + 1, s.bottom() + 1) if part else None
+            d.busy = True
+            self.refresh()
 
             def work(report):
-                if not installed(active().reader_files):
-                    download(active().reader_files, lambda d, t: report(("download", d, t)))
-                report(("loading",))
-                crash_note("loading the reader model")
-                reader()
-                report(("reading",))
-                crash_note("reading an image")
                 try:
-                    return read_selection(gray, box) if selection else read_page(gray)
+                    if not installed(active().reader_files):
+                        download(active().reader_files, lambda done, total: report(("download", done, total)))
+                    report(("loading",))
+                    crash_note("loading the reader model")
+                    reader()
+                    report(("reading",))
+                    crash_note("reading an image")
+                    started = time.monotonic()
+                    d.set_lines(read_selection(gray, box) if box else read_page(gray), time.monotonic() - started)
                 finally:
+                    d.busy = False
                     crash_note("idle")
 
             def progress(p):
@@ -1387,404 +2204,874 @@ if __name__ == "__main__" or os.environ.get("KETAB_GUI_IMPORT"):
                 else:
                     self.status.setText(T("loading_model" if p[0] == "loading" else "reading"))
 
-            def done(lines: list[Line]):
-                self.busy = False
-                self.update_state()
-                if gray is not self.gray:
-                    return
-                self.page.lines = [ln for ln in lines if ln.box is not None]
-                self.page.update()
-                self.text.setPlainText("\n".join(ln.text for ln in lines))
-                confidence = round(100 * sum(ln.confidence for ln in lines) / len(lines)) if lines else 0
-                self.summary.setText(T("text_summary", len(lines), confidence, time.monotonic() - started))
-                self.warning.setText(T("nothing_found" if not lines else "low_confidence"))
-                self.warning.setVisible(not lines or any(ln.confidence < LOW_CONFIDENCE for ln in lines))
-                self.status.clear()
+            def done(_):
+                self.refresh()
+                if not d.lines:
+                    self.status.setText(T("nothing_found"))
+                elif self.main.item is d and self.main.step == "read":
+                    self.main.go("check" if d.left(0) else "export")
 
             def failed(_):
-                self.busy = False
-                self.update_state()
-                self.status.setText(T("reader_failed"))
+                self.refresh()
+                self.status.setText(T("read_failed" if installed(active().reader_files) else "reader_failed"))
 
-            task = Task(work, self)
-            self.tasks.append(task)
-            task.progress.connect(progress)
-            task.done.connect(done)
-            task.failed.connect(failed)
-            task.finished.connect(lambda: self.tasks.remove(task))
-            task.start()
+            run_task(self, work, done, failed, progress)
 
-        def copy(self, text: str, done_key: str):
-            if text:
-                QApplication.clipboard().setText(text)
-                self.status.setText(T(done_key))
+    def book_status(c: Conversion) -> str:
+        total = len(c.pages)
+        if c.state == "running":
+            left = max(1, round((total - c.done) * c.seconds_per_page / 60))
+            text = T("book_reading", min(total, c.done + 1), total)
+            return text + (" · " + T("book_minutes_left", left) if c.seconds_per_page else "")
+        if c.state == "stopped":
+            return T("book_stopped", c.done, total)
+        return {"waiting": T("book_waiting"), "failed": T("book_failed"), "read": T("book_all_read", total)}[c.state]
+
+    class BookReadView(Scrolled):
+        """A book's pages as they are read."""
+
+        def __init__(self, window: Window, book: Conversion):
+            super().__init__()
+            self.main, self.book = window, book
+            self.top = column(spacing=14)
+            self.legend = label(T("book_legend"), tone="muted")
+            self.tiles = PageTiles()
+            self.models = card(BookModelsRows(window))
+            put(self.box, self.top, self.models, self.legend, self.tiles, stretch=True)
+            window.bus.changed.connect(self.refresh)
+            window.book_models.changed.connect(self.refresh)
+            self.refresh()
+
+        def refresh(self):
+            c, main = self.book, self.main
+            left = left_in_all(c)
+            read, stopped = c.state == "read", c.state in ("stopped", "failed")
+            ready = installed(active().book_needs)
+            buttons = []
+            if read:
+                step = "check" if left else "export"
+                buttons.append(button(to_check(left) if left else T("to_export"), "accent", lambda: main.go(step)))
+            elif left:
+                now = f"{T('book_check_now')} ({T('number', left)})"
+                buttons.append(button(now, "accent", lambda: main.go("check")))
+            if c.reading:
+                buttons.append(button(T("book_stop"), "", lambda: main.conversions.stop_one(c)))
+            if stopped and ready:
+                buttons.append(button(T("book_resume"), "", lambda: main.conversions.start(c)))
+            bar = [] if read else [progress_bar(c.done, len(c.pages))]
+            clear(self.top)
+            self.top.addWidget(card(title(book_status(c)), *bar, row(*buttons), spacing=10))
+            self.models.setVisible(stopped and not ready)
+            self.legend.setVisible(left > 0 and not read)
+            reading = next((n for n in c.pages if not c.is_read(n)), None) if c.state == "running" else None
+            self.tiles.show_tiles(
+                [
+                    (n, "check" if c.left(n) else "read" if c.is_read(n) else "reading" if n == reading else "waiting")
+                    for n in c.pages
+                ]
+            )
+
+    # Check
+
+    class CheckView(QWidget):
+        """The same for an image and a book: one unsure line after another, its print above, the text below, right or
+        corrected. Any other line can be picked on the page."""
+
+        def __init__(self, window: Window, item):
+            super().__init__()
+            self.main, self.item = window, item
+            self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+            self.number: int | None = None  # the page
+            self.line: int | None = None  # the line looked at
+            self.lines: list[tuple[int, Line]] = []
+            self.answered = 0
+            self.page = PageView()
+            self.page.line_clicked.connect(self.look)
+            self.tiles = PageTiles()
+            self.tiles.clicked.connect(self.open_page)
+            self.strip = QScrollArea()
+            self.strip.setWidgetResizable(True)
+            self.strip.setFixedWidth(PageTiles.W + 36)
+            strip_body = QWidget()
+            strip_box = QVBoxLayout(strip_body)
+            strip_box.setContentsMargins(10, 10, 10, 10)
+            put(strip_box, self.tiles, stretch=True)
+            self.strip.setWidget(strip_body)
+            self.strip.setVisible(isinstance(item, Conversion) and len(item.pages) > 1)
+
+            self.question = QWidget()  # shown while a line is looked at
+            q = QVBoxLayout(self.question)
+            q.setContentsMargins(0, 0, 0, 0)
+            q.setSpacing(12)
+            self.count = label("", tone="muted")
+            self.count.setSizePolicy(QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Preferred)
+            self.count.setWordWrap(False)
+            head = QHBoxLayout()
+            head.addWidget(title(T("check_title")), 1)
+            head.addWidget(self.count)
+            self.print = QLabel()
+            self.print.setAlignment(Qt.AlignmentFlag.AlignCenter)
+            self.text = text_edit()
+            self.text.setFixedHeight(self.text.fontMetrics().lineSpacing() * 3 + 24)
+            self.text.setTabChangesFocus(True)
+            self.text.installEventFilter(self)
+            self.text.textChanged.connect(self.name_accept)
+            self.accept = button(T("check_right"), "accent", self.on_accept)
+            moves = [button(sign, "link", lambda by=by: self.move_by(by)) for sign, by in (("‹", -1), ("›", 1))]
+            for b, key in zip(moves, ("check_previous", "check_next"), strict=True):
+                b.setToolTip(T(key))
+                b.setAccessibleName(T(key))
+            buttons = row(self.accept, button(T("check_fix"), "", self.edit))
+            put(buttons, *moves)
+            keys = label(T("check_keys"), tone="muted")
+            put(q, head, self.print, self.text, buttons, keys, row(button(T("check_skip"), "link", self.to_export)))
+
+            self.end = QWidget()  # shown when nothing is left
+            self.end_box = QVBoxLayout(self.end)
+            self.end_box.setContentsMargins(0, 0, 0, 0)
+            self.end_box.setSpacing(12)
+            side = Scrolled()
+            side.setFixedWidth(410)
+            put(side.box, self.question, self.end, stretch=True)
+            box = QHBoxLayout(self)
+            box.setContentsMargins(0, 0, 0, 0)
+            box.setSpacing(0)
+            box.addWidget(self.strip)
+            box.addWidget(self.page, 1)
+            box.addWidget(side)
+            window.bus.changed.connect(self.on_read)
+            QTimer.singleShot(0, self, self.setFocus)
+            self.next()
+
+        def to_export(self):
+            self.main.go("export")
+
+        @property
+        def current(self) -> Line | None:
+            return next((ln for i, ln in self.lines if i == self.line), None)
+
+        def on_read(self):
+            """More of the book was read."""
+            self.show_strip()
+            if self.line is None:
+                self.show_pane()
+
+        # keys: Enter keeps the line, Tab edits it
+
+        def keyPressEvent(self, e):
+            if e.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter) and self.line is not None:
+                self.on_accept()
+            else:
+                super().keyPressEvent(e)
+
+        def focusNextPrevChild(self, forward: bool) -> bool:
+            if forward and self.line is not None and self.hasFocus():
+                self.edit()
+                return True
+            return super().focusNextPrevChild(forward)
+
+        def eventFilter(self, watched, e):
+            if e.type() == QEvent.Type.KeyPress and e.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
+                self.on_accept()
+                return True
+            return super().eventFilter(watched, e)
+
+        def edit(self):
+            self.text.setFocus()
+            self.text.moveCursor(QTextCursor.MoveOperation.End)
+
+        def name_accept(self):
+            line = self.current
+            same = line is None or self.text.toPlainText() == line.text
+            self.accept.setText(T("check_right" if same else "check_save"))
+
+        # showing
+
+        def show_strip(self):
+            pages = self.item.check_pages()
+            self.tiles.show_tiles([(n, "check" if self.item.left(n) else "read") for n in pages], self.number)
+            if self.number in pages:
+                at = self.tiles.tile(pages.index(self.number)).center()
+                QTimer.singleShot(0, self, lambda: self.strip.ensureVisible(at.x(), at.y() + 10, 0, 60))
+
+        def show_pane(self):
+            line = self.current
+            self.question.setVisible(line is not None)
+            self.end.setVisible(line is None)
+            if line is not None:
+                total = self.answered + left_in_all(self.item)
+                self.count.setText(T("check_count", self.answered + 1, total) if line.unsure else "")
+                self.show_print(line)
+                return
+            clear(self.end_box)
+            reading, left = self.item.reading, left_in_all(self.item)
+            self.end_box.addWidget(title(T("check_done" if self.answered or reading else "check_none")))
+            if reading or not self.answered:
+                self.end_box.addWidget(label(T("check_waiting" if reading else "check_none_text"), tone="muted"))
+            onward = (T("check_next"), "accent", self.next) if left else (T("to_export"), "accent", self.to_export)
+            self.end_box.addLayout(row(button(*onward)))
+
+        def show_print(self, line: Line):
+            """The line as it is printed."""
+            if self.page.pixmap is None:
+                self.print.clear()
+                return
+            x0, y0, x1, y1 = line.box
+            pad = (y1 - y0) // 4
+            crop = self.page.pixmap.copy(
+                QRect(QPoint(x0 - pad, y0 - pad), QPoint(x1 + pad, y1 + pad)).intersected(self.page.pixmap.rect())
+            )
+            ratio = self.devicePixelRatioF()
+            size = QSize(int(346 * ratio), int(90 * ratio))
+            crop = crop.scaled(size, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation)
+            crop.setDevicePixelRatio(ratio)
+            self.print.setPixmap(crop)
+            edge = CHECK_INK if line.unsure else "transparent"
+            self.print.setStyleSheet(
+                f"background: white; border: 1px solid {edge}; border-radius: 9px; padding: 8px 4px;"
+            )
+
+        def mark(self):
+            self.page.lines, self.page.current = self.lines, self.line
+            self.page.update()
+
+        def look(self, line: int | None):
+            self.line = line
+            text = self.current.text if self.current else ""
+            set_direction(self.text, text)
+            self.text.setPlainText(text)
+            self.mark()
+            self.show_strip()
+            self.show_pane()
+
+        def load_page(self, number: int):
+            self.lines = self.item.check_lines(number)
+            if self.number == number:
+                return
+            self.number = number
+            self.page.set_image(None)
+
+            def show(image):
+                if self.number == number:
+                    self.page.set_image(image)
+                    self.mark()
+                    self.show_pane()
+
+            if isinstance(self.item, Document):
+                show(self.item.page_image(number))
+            else:
+                run_task(self, lambda _: self.item.page_image(number), show)
+
+        def open_page(self, number: int):
+            self.load_page(number)
+            self.look(next((i for i, ln in self.lines if ln.unsure), None))
+
+        # moving
+
+        def place(self) -> int:
+            return next((k for k, (i, _) in enumerate(self.lines) if i == self.line), -1)
+
+        def next(self):
+            """The next unsure line after this one, on this page or a later one, then from the start."""
+            pages = self.item.check_pages()
+            at = self.place()
+            after = [i for i, ln in self.lines[at + 1 :] if ln.unsure] if at >= 0 else []
+            if after:
+                self.look(after[0])
+                return
+            start = pages.index(self.number) + 1 if self.number in pages else 0
+            for number in pages[start:] + pages[:start]:
+                if self.item.left(number):
+                    self.open_page(number)
+                    return
+            if self.number is None:
+                self.load_page(pages[0])  # nothing to check: the page is there to pick a line
+            self.look(None)
+
+        def move_by(self, by: int):
+            """To the unsure line before or after, without an answer."""
+            if by > 0:
+                self.next()
+                return
+            at = self.place()
+            before = [i for i, ln in self.lines[: at if at >= 0 else None] if ln.unsure]
+            if before:
+                self.look(before[-1])
+                return
+            pages = self.item.check_pages()
+            earlier = [n for n in pages[: pages.index(self.number)] if self.item.left(n)]
+            if earlier:
+                self.load_page(earlier[-1])
+                self.look([i for i, ln in self.lines if ln.unsure][-1])
+
+        def on_accept(self):
+            line, text = self.current, " ".join(self.text.toPlainText().split())
+            if line is None or not text:
+                return
+            self.item.correct(self.number, self.line, text)
+            self.lines = self.item.check_lines(self.number)
+            self.answered += line.unsure
+            self.setFocus()
+            self.next()
+
+    # Export
+
+    class DocumentExportView(QWidget):
+        """An image's text, corrected, to copy or save."""
+
+        def __init__(self, window: Window, d: Document):
+            super().__init__()
+            self.document = d
+            self.page = PageView(d.image)
+            self.page.lines = d.check_lines(0)
+            self.page.line_clicked.connect(self.copy_line)
+            self.text = text_edit()
+            set_direction(self.text, d.text)
+            self.text.setPlainText(d.text)
+            self.text.textChanged.connect(self.changed)
+            self.status = label("", tone="muted")
+            actions = row(
+                button(T("copy"), "accent", self.copy),
+                button(T("save"), "", self.save),
+                self.status,
+            )
+            side = QWidget()
+            side.setFixedWidth(460)
+            box = QVBoxLayout(side)
+            box.setContentsMargins(20, 20, 20, 20)
+            box.setSpacing(10)
+            if d.left(0):
+                box.addWidget(label(T("export_unchecked", d.left(0)), tone="check"))
+            box.addWidget(self.text, 1)
+            put(box, actions, label(d.summary, tone="muted"))
+            whole = QHBoxLayout(self)
+            whole.setContentsMargins(0, 0, 0, 0)
+            whole.setSpacing(0)
+            whole.addWidget(self.page, 1)
+            whole.addWidget(side)
+
+        def changed(self):
+            self.document.text = self.text.toPlainText()
+            self.document.save()
+
+        def exported(self, key: str):
+            self.status.setText(T(key))
+            self.document.exported = True
+            self.document.save()
+
+        def copy(self):
+            QApplication.clipboard().setText(self.document.text)
+            self.exported("copied")
+
+        def copy_line(self, line: int):
+            QApplication.clipboard().setText(self.document.lines[line].text)
+            self.status.setText(T("line_copied"))
 
         def save(self):
-            path, _ = QFileDialog.getSaveFileName(self, "", f"{self.name}.txt", "Text (*.txt)")
+            path, _ = QFileDialog.getSaveFileName(self, "", f"{self.document.title}.txt", "Text (*.txt)")
             if not path:
                 return
             try:
-                Path(path).write_text(self.text.toPlainText(), encoding="utf-8")
-                self.status.setText(T("saved"))
+                Path(path).write_text(self.document.text, encoding="utf-8")
+                self.exported("saved")
             except OSError:
                 self.status.setText(T("save_failed"))
 
-    class Bus(QObject):
-        changed = Signal()
+    class BookExportView(Scrolled):
+        """Which files; made again whenever the user likes."""
 
-    class BooksTab(QScrollArea):
-        def __init__(self, conversions: Conversions, bus: Bus):
+        def __init__(self, window: Window, book: Conversion):
             super().__init__()
-            self.conversions = conversions
-            self.download_task: Task | None = None
-            self.download_stop = threading.Event()
-            self.setWidgetResizable(True)
-            body = QWidget()
-            body.setMaximumWidth(780)
-            self.layout_ = QVBoxLayout(body)
-            self.layout_.addWidget(label(T("book_title"), bold=True, size=15))
-            self.layout_.addWidget(label(T("book_intro")))
-            self.models_card, self.models_box = card()
-            self.layout_.addWidget(self.models_card)
-            row = QHBoxLayout()
-            self.choose = button("book_choose", accent=True)
-            self.choose.clicked.connect(self.pick)
-            self.choose_hint = label("", faint=True)
-            row.addWidget(self.choose)
-            row.addWidget(self.choose_hint, 1)
-            self.layout_.addLayout(row)
-            self.setup_card, self.setup_box = card()
-            self.setup_card.hide()
-            self.layout_.addWidget(self.setup_card)
-            self.layout_.addWidget(label(T("book_conversions"), bold=True, size=15))
-            self.list = QVBoxLayout()
-            self.layout_.addLayout(self.list)
-            self.layout_.addStretch()
-            outer = QWidget()
-            centre = QHBoxLayout(outer)
-            centre.addStretch()
-            centre.addWidget(body, 10)
-            centre.addStretch()
-            self.setWidget(outer)
-            self.progress = (0, 1)
-            self.failed = False
-            bus.changed.connect(self.show_list)
-            self.show_models()
-            self.show_list()
-
-        @staticmethod
-        def clear(box):
-            while box.count():
-                item = box.takeAt(0)
-                if item.widget():
-                    item.widget().hide()  # off the screen now; deleted at the next event loop turn
-                    item.widget().deleteLater()
-                elif item.layout():
-                    BooksTab.clear(item.layout())
-
-        def show_models(self):
-            self.clear(self.models_box)
-            m = active()
-            ready = installed(m.book_needs)
-            size = sum(m.files[n][0] for n in m.book_needs if not installed([n])) or sum(
-                m.files[n][0] for n in m.book_files
+            self.main, self.book = window, book
+            self.checks = {}
+            for key in ("docx", "epub", "pdf", "md", "html"):
+                self.checks[key] = QCheckBox(T(f"book_format_{key}"))
+                self.checks[key].setChecked(key in ("docx", "epub", "pdf"))
+                self.checks[key].toggled.connect(self.refresh)
+            self.make = button("", "accent", lambda: window.conversions.write(book, self.chosen()))
+            self.status = label("", tone="muted")
+            self.unchecked = label("", tone="check")
+            self.note = label("", tone="muted")
+            self.failed = label(T("export_failed"), tone="check")
+            self.made = column()
+            put(
+                self.box,
+                title(T("export_what")),
+                self.unchecked,
+                card(*self.checks.values(), label(T("book_makes"), tone="muted")),
+                row(self.make, self.status),
+                self.note,
+                self.failed,
+                self.made,
+                stretch=True,
             )
-            self.choose.setEnabled(ready)
-            self.choose_hint.setText("" if ready else T("book_need_models"))
-            self.models_box.addWidget(label(T("book_models"), bold=True))
-            row = QHBoxLayout()
-            if ready:
-                self.models_box.addWidget(label(T("book_models_ready", mb(size))))
-                delete = button("book_models_delete")
-                delete.clicked.connect(
-                    lambda: (setattr(self.conversions, "models", None), delete_book_models(), self.show_models())
-                )
-                row.addWidget(delete)
-            elif self.download_task is not None:
-                bar = QProgressBar()
-                bar.setRange(0, 1000)
-                bar.setValue(int(1000 * self.progress[0] / max(1, self.progress[1])))
-                bar.setTextVisible(False)
-                self.models_box.addWidget(bar)
-                self.models_box.addWidget(label(T("book_models_progress", mb(self.progress[0]), mb(self.progress[1]))))
-                cancel = button("cancel")
-                cancel.clicked.connect(self.download_stop.set)
-                row.addWidget(cancel)
-            else:
-                if self.failed:
-                    error = label(T("book_models_failed"))
-                    error.setStyleSheet("color: #C62828;")
-                    self.models_box.addWidget(error)
-                self.models_box.addWidget(label(T("book_models_missing", mb(size))))
-                start = button("book_models_download", accent=True)
-                start.clicked.connect(self.download)
-                row.addWidget(start)
-            row.addStretch()
-            self.models_box.addLayout(row)
+            window.bus.changed.connect(self.refresh)
+            self.refresh()
 
-        def download(self):
-            self.download_stop.clear()
-            self.failed = False
+        def chosen(self) -> list[str]:
+            return [k for k, box in self.checks.items() if box.isChecked()]
+
+        def refresh(self):
+            c, count, left = self.book, len(self.chosen()), left_in_all(self.book)
+            self.make.setText(T("export_make_one") if count == 1 else T("export_make", count))
+            self.make.setEnabled(c.state == "read" and not c.writing and count > 0)
+            self.status.setText(T("book_writing") if c.writing else "")
+            self.unchecked.setText(T("export_unchecked", left))
+            self.unchecked.setVisible(left > 0)
+            self.note.setText(T("export_again" if c.state == "read" else "export_unread"))
+            self.failed.setVisible(c.write_failed)
+            clear(self.made)
+            if c.written and not c.writing:
+                links = [row(button(p.name, "link", lambda p=p: open_file(p))) for p in c.files()]
+                folder = button(T("book_open_folder"), "", lambda: open_file(c.out))
+                folder.setToolTip(c.out)
+                self.made.addWidget(card(label(T("export_done"), bold=True), *links, row(folder)))
+
+    # Settings
+
+    class SettingsView(Scrolled):
+        """Settings, updates, help, credits and licences on one page."""
+
+        def __init__(self, window: Window):
+            super().__init__()
+            self.main = window
+            offer = window.app_offer()
+            languages = {"en": "English", "fa": "فارسی"}
+            themes = {k: T(f"theme_{k}") for k in ("system", "light", "dark")}
+            put(
+                self.box,
+                card(
+                    self.choice("language_title", languages, "fa" if FA else "en", window.set_language),
+                    self.choice("theme", themes, setting("theme", "system"), window.set_theme),
+                    spacing=12,
+                ),
+                *([offer] if offer else []),
+                self.section("app_updates", *self.updates()),
+                self.section("models_title", *self.model_updates()),
+                self.section("book_models", BookModelsRows(window)),
+                card(self.toggle("keep_documents", True), label(T("keep_documents_text"), tone="muted")),
+                self.fold("help", self.help()),
+                self.fold("about", self.about()),
+                self.section("about_privacy_title", label(T("about_privacy"))),
+                stretch=True,
+            )
+
+        def section(self, key: str, *items) -> QFrame:
+            return card(title(T(key)), *items)
+
+        def fold(self, key: str, body: QVBoxLayout) -> QFrame:
+            content = QWidget()
+            body.setContentsMargins(0, 0, 0, 0)
+            content.setLayout(body)
+            content.hide()
+            head = button("", "link")
+
+            def show(on: bool):
+                content.setVisible(on)
+                head.setText(("▾ " if on else "◂ " if FA else "▸ ") + T(key))
+
+            head.setCheckable(True)
+            head.toggled.connect(show)
+            show(False)
+            return card(row(head), content)
+
+        def choice(self, key: str, options: dict, now: str, choose) -> QHBoxLayout:
+            radios = []
+            for value, text in options.items():
+                radio = QRadioButton(text)
+                radio.setChecked(value == now)
+                radio.toggled.connect(lambda on, value=value: choose(value) if on else None)
+                radios.append(radio)
+            group(*radios)
+            box = QHBoxLayout()
+            box.setSpacing(14)
+            box.addWidget(label(T(key)), 1)
+            return put(box, *radios)
+
+        def toggle(self, key: str, default: bool = False) -> QCheckBox:
+            box = QCheckBox(T(key))
+            box.setChecked(setting(key, default))
+            box.toggled.connect(lambda on: settings().setValue(key, on))
+            return box
+
+        def updates(self) -> list:
+            status = label("")
+            status.hide()
+            check = button(T("app_check"), "", lambda: self.main.check_for_app(status))
+            return [
+                label(T("app_version", APP_VERSION)),
+                row(check),
+                status,
+                self.toggle("app_weekly"),
+                label(T("app_privacy"), tone="muted"),
+            ]
+
+        def model_updates(self) -> list:
             m = active()
-            missing = [n for n in m.book_needs if not installed([n])]  # the reader too, if nothing was read yet
-            self.progress = (0, sum(m.files[n][0] for n in missing))
-            task = Task(lambda report: download(missing, lambda d, t: report((d, t)), self.download_stop), self)
-            self.download_task = task
+            status = label("")
+            status.hide()
+            buttons = [button(T("models_check"), "", lambda: self.main.check_for_models(status))]
+            if m is not PINNED:
+                buttons.append(button(T("models_builtin_button"), "", self.main.use_builtin_models))
+            return [
+                label(T("models_builtin" if m is PINNED else "models_updated", m.reader_name, m.tag)),
+                *([label(T("models_back", fell_back))] if fell_back else []),
+                row(*buttons),
+                status,
+                self.toggle("models_weekly"),
+                label(T("models_privacy"), tone="muted"),
+            ]
 
-            def progress(p):
-                self.progress = p
-                self.show_models()
+        def help(self) -> QVBoxLayout:
+            keys = QKeySequence(QKeySequence.StandardKey.Paste).toString(QKeySequence.SequenceFormat.NativeText)
+            manual = button(T("full_manual"), "", lambda: webbrowser.open(MANUAL + ("fa.md" if FA else "en.md")))
+            body = column(
+                label(T("help_1", keys)),
+                *(label(T(f"help_{k}")) for k in (2, 3, 4, 5)),
+                label(T("help_tips_title"), bold=True),
+                *(label(T(f"help_tip_{k}")) for k in (1, 2, 3)),
+                label(T("help_limits_title"), bold=True),
+                label(T("help_limits")),
+                row(manual),
+                label(T("crash_title"), bold=True),
+            )
+            report = CRASH_LOG.read_text(encoding="utf-8", errors="replace") if CRASH_LOG.exists() else ""
+            body.addWidget(label(T("crash_some" if report.strip() else "crash_none")))
+            if report.strip():
+                copy = button(T("crash_copy"))
+                copy.clicked.connect(lambda: (QApplication.clipboard().setText(report), copy.setText(T("copied"))))
+                body.addLayout(row(copy, button(T("crash_folder"), "", lambda: open_file(DATA))))
+            return body
 
-            def finished():
-                self.download_task = None
-                self.show_models()
+        def about(self) -> QVBoxLayout:
+            import PySide6
 
-            task.progress.connect(progress)
-            task.failed.connect(lambda _: setattr(self, "failed", not self.download_stop.is_set()))
-            task.finished.connect(finished)
-            task.start()
-            self.show_models()
+            m = active()
+            models = f"{m.tag} {m.revision[:10]}"
+            python = sys.version.split()[0]
+            versions = (APP_VERSION, KETAB_OCR_VERSION, m.reader_name, models, python, PySide6.__version__)
+            return column(
+                label(T("about_credit_title"), bold=True),
+                label(T("about_credit")),
+                label(T("about_links"), tone="muted"),
+                label(T("about_app")),
+                label(T("about_versions", *versions), tone="muted"),
+                label(T("about_licenses_title"), bold=True),
+                label(T("about_licenses"), tone="muted"),
+            )
 
-        def pick(self):
-            path, _ = QFileDialog.getOpenFileName(self, "", "", "PDF (*.pdf)")
-            if not path:
+    class Window(QMainWindow):
+        """What is open, and the frame around it: the title, the four steps, settings."""
+
+        STEPS = ("open", "read", "check", "export")
+
+        def __init__(self, open_path: str | None = None):
+            super().__init__()
+            self.resize(1280, 820)
+            self.setMinimumSize(900, 560)
+            self.setAcceptDrops(True)
+            self.bus = Bus()
+            self.conversions = Conversions(self.bus.changed.emit)
+            self.documents = Documents()
+            self.book_models = BookModels()
+            self.forget_unkept()  # left by a crash
+            self.item = None  # None: the first screen; else a PdfChoice, a Document or a Conversion
+            self.step = "open"
+            self.in_settings = False
+            self.message = ""  # a text key, shown on the first screen
+            self.offer: AppUpdate | None = None
+            self.view: QWidget | None = None
+            QShortcut(QKeySequence.StandardKey.Paste, self, self.paste_unless_typing)
+            QApplication.styleHints().colorSchemeChanged.connect(self.repaint_theme)
+            self.bus.changed.connect(self.show_steps)  # a book's pages come in: there may be lines to check now
+            self.build()
+            if open_path:
+                self.open_file(open_path)
+            week_ago = time.time() - 7 * 24 * 3600
+            for key, look in (("app", self.check_for_app), ("models", self.check_for_models)):
+                if setting(f"{key}_weekly", False) and setting(f"{key}_checked", 0.0) < week_ago:
+                    QTimer.singleShot(5000, self, lambda look=look: look(None))
+
+        def closeEvent(self, e):
+            self.forget_unkept()
+            super().closeEvent(e)
+
+        def forget_unkept(self):
+            """The user can turn off keeping the images read."""
+            if not setting("keep_documents", True):
+                for d in list(self.documents.all):
+                    self.documents.delete(d)
+
+        # building
+
+        def build(self):
+            """Builds the window again: another place, step, language or model."""
+            QApplication.instance().setLayoutDirection(
+                Qt.LayoutDirection.RightToLeft if FA else Qt.LayoutDirection.LeftToRight
+            )
+            self.setWindowTitle(T("app_name"))
+            item = self.item
+            if self.in_settings:
+                view = SettingsView(self)
+            elif item is None:
+                view = HomeView(self, self.message)
+            elif isinstance(item, PdfChoice):
+                view = PdfChoiceView(self, item)
+            elif self.step == "check":
+                view = CheckView(self, item)
+            elif isinstance(item, Document):
+                view = (DocumentExportView if self.step == "export" else DocumentReadView)(self, item)
+            else:
+                view = (BookExportView if self.step == "export" else BookReadView)(self, item)
+            root = QWidget()
+            box = QVBoxLayout(root)
+            box.setContentsMargins(0, 0, 0, 0)
+            box.setSpacing(0)
+            box.addWidget(self.header())
+            box.addWidget(view, 1)
+            self.view = view
+            old = self.takeCentralWidget()
+            self.setCentralWidget(root)
+            if old is not None:
+                old.deleteLater()
+            root.setFocusPolicy(Qt.FocusPolicy.ClickFocus)
+            root.setFocus()  # not on the Back button
+
+        def header(self) -> QFrame:
+            frame = QFrame()
+            frame.setObjectName("header")
+            box = QHBoxLayout(frame)
+            box.setContentsMargins(12, 6, 12, 6)
+            name = T("settings") if self.in_settings else self.item.title if self.item else T("app_name")
+            text = title("")
+            text.setWordWrap(False)
+            text.setText(text.fontMetrics().elidedText(name, Qt.TextElideMode.ElideRight, 260))
+            text.setToolTip(name)
+            start = QHBoxLayout()
+            if self.item is not None or self.in_settings:
+                start.addWidget(button("‹ " + T("back"), "link", self.home))
+            put(start, text, stretch=True)
+            box.addLayout(start, 1)
+            self.steps = QHBoxLayout()
+            self.steps.setSpacing(4)
+            end = QHBoxLayout()
+            end.addStretch()
+            if not self.in_settings:
+                self.show_steps()
+                box.addLayout(self.steps)
+                end.addWidget(button(T("settings"), "link", self.settings))
+            box.addLayout(end, 1)
+            return frame
+
+        def show_steps(self):
+            if self.in_settings:
                 return
+            clear(self.steps)
+            for k, step in enumerate(self.STEPS):
+                here, past, open_ = step == self.step, k < self.STEPS.index(self.step), self.available(step)
+                b = button(T(f"step_{step}"), "here" if here else "step", lambda step=step: self.go(step))
+                b.setIcon(self.step_icon(k + 1, here, past, open_ or here))
+                b.setIconSize(QSize(22, 22))
+                if here or not open_:
+                    b.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+                    b.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+                self.steps.addWidget(b)
+
+        def step_icon(self, number: int, here: bool, past: bool, clear_: bool) -> QIcon:
+            ratio = self.devicePixelRatioF()
+            icon = QPixmap(int(22 * ratio), int(22 * ratio))
+            icon.setDevicePixelRatio(ratio)
+            icon.fill(Qt.GlobalColor.transparent)
+            p = QPainter(icon)
+            p.setRenderHint(QPainter.RenderHint.Antialiasing)
+            p.setOpacity(1 if clear_ else 0.5)
+            p.setPen(QColor(color("accent" if here else "line")))
+            p.setBrush(QColor(color("accent" if here else "soft" if past else "card")))
+            p.drawEllipse(1, 1, 20, 20)
+            font = self.font()
+            font.setPixelSize(12)
+            font.setBold(True)
+            p.setFont(font)
+            p.setPen(QColor(color("on" if here else "accent" if past else "muted")))
+            p.drawText(QRect(0, 0, 22, 22), Qt.AlignmentFlag.AlignCenter, T("number", number))
+            p.end()
+            return QIcon(icon)
+
+        def available(self, step: str) -> bool:
+            if step == "open":
+                return True
+            if isinstance(self.item, Document):
+                return step == "read" or bool(self.item.lines)
+            if isinstance(self.item, Conversion):
+                return step != "check" or bool(self.item.check_pages())
+            return self.item is not None and step == "read"
+
+        def go(self, step: str):
+            if step == "open":
+                self.home()
+                return
+            self.step = step
+            self.build()
+
+        def show_item(self, item, step: str, message: str = ""):
+            if isinstance(self.item, Document) and item is not self.item and not self.item.busy:
+                self.item.image = self.item.gray = None  # read again from its folder when it is opened
+            self.item, self.step, self.in_settings, self.message = item, step, False, message
+            self.build()
+
+        def home(self, message: str = ""):
+            self.show_item(None, "open", message)
+
+        def settings(self):
+            self.in_settings = True
+            self.build()
+
+        def set_language(self, language: str):
+            global FA
+            FA = language == "fa"
+            settings().setValue("language", language)
+            QTimer.singleShot(0, self, self.build)  # not while its own button is being clicked
+
+        def set_theme(self, theme: str):
+            settings().setValue("theme", theme)
+            self.repaint_theme()
+
+        def repaint_theme(self):
+            paint_app()
+            self.show_steps()
+
+        # opening
+
+        def dragEnterEvent(self, e):
+            if e.mimeData().hasUrls():
+                e.acceptProposedAction()
+
+        def dropEvent(self, e):
+            files = [u.toLocalFile() for u in e.mimeData().urls() if u.isLocalFile()]
+            if files:
+                self.open_file(files[0])
+
+        def pick(self, pdf: bool):
+            kinds = "PDF (*.pdf)" if pdf else "Images (*.png *.jpg *.jpeg *.bmp *.tif *.tiff *.webp)"
+            path, _ = QFileDialog.getOpenFileName(self, "", "", kinds)
+            if path:
+                self.open_file(path)
+
+        def paste_unless_typing(self):
+            typing = QApplication.focusWidget()
+            if isinstance(typing, (QLineEdit, QPlainTextEdit)):
+                typing.paste()
+            else:
+                self.paste()
+
+        def paste(self):
+            clip = QApplication.clipboard()
+            urls = [u.toLocalFile() for u in clip.mimeData().urls() if u.isLocalFile()]
+            if urls:
+                self.open_file(urls[0])
+                return
+            image = clip.image()
+            if not image.isNull():
+                buffer = QBuffer()
+                buffer.open(QBuffer.OpenModeFlag.ReadWrite)
+                image.save(buffer, "PNG")
+                self.open_image(bytes(buffer.data()), T("screenshot"))
+
+        def open_file(self, path: str):
+            """An image or a PDF file."""
+            pdf = path.lower().endswith(".pdf")
             try:
-                count = pdf_page_count(path)
+                if pdf:
+                    self.show_item(PdfChoice(path, pdf_page_count(path), Path(path).stem), "read")
+                else:
+                    self.open_image(Path(path).read_bytes(), Path(path).stem)
             except Exception:
-                self.choose_hint.setText(T("error_pdf"))
+                self.home("error_pdf" if pdf else "error_open")
+
+        def open_image(self, data: bytes, name: str):
+            try:
+                d = Document.create(data, name)
+            except Exception:
+                self.home("error_open")
                 return
-            self.setup(path, count)
+            self.documents.all.insert(0, d)
+            self.open(d)
 
-        def setup(self, path: str, count: int):
-            self.clear(self.setup_box)
-            title = QLineEdit(Path(path).stem)
-            pages = QLineEdit()
-            pages.setPlaceholderText(T("book_all_pages", count))
-            error = label("")
-            error.setStyleSheet("color: #C62828;")
-            error.hide()
-            where = label("", faint=True)
-            checks = {}
-            for key in FORMATS:
-                checks[key] = QCheckBox(T(f"book_format_{key}"))
-                checks[key].setChecked(key in ("pdf", "docx"))
-
-            def show_where():
-                where.setText(T("book_output", self.folder(title.text())))
-
-            title.textChanged.connect(show_where)
-            show_where()
-            start, cancel = button("book_start", accent=True), button("cancel")
-            cancel.clicked.connect(self.setup_card.hide)
-
-            def go():
-                spec = pages.text().strip()
-                chosen = list(range(1, count + 1)) if not spec else page_numbers(spec, count)
-                if not chosen:
-                    error.setText(T("book_pages_bad", count))
-                    error.show()
+        def open(self, x):
+            """Where the user left it: to read, to check, or to export."""
+            if isinstance(x, Document):
+                try:
+                    x.load_image()
+                except Exception:
+                    self.home("error_open")
                     return
-                formats = [k for k, box in checks.items() if box.isChecked()]
-                if not formats:
-                    error.setText(T("book_formats_none"))
-                    error.show()
-                    return
-                name = title.text().strip() or Path(path).stem
-                self.conversions.add(Conversion(path, name, sorted(set(chosen)), str(self.folder(name)), formats))
-                self.setup_card.hide()
+                unread = not x.lines
+            else:
+                unread = x.state != "read"
+            self.show_item(x, "read" if unread else "export" if x.finished else "check" if left_in_all(x) else "export")
 
-            start.clicked.connect(go)
-            self.setup_box.addWidget(label(Path(path).name, bold=True))
-            for w in (
-                label(T("book_name")),
-                title,
-                label(T("book_pages")),
-                pages,
-                label(T("book_make")),
-            ):
-                self.setup_box.addWidget(w)
-            formats_row = QHBoxLayout()
-            for box in checks.values():
-                formats_row.addWidget(box)
-            formats_row.addStretch()
-            self.setup_box.addLayout(formats_row)
-            for w in (label(T("book_makes"), faint=True), error, where):
-                self.setup_box.addWidget(w)
-            row = QHBoxLayout()
-            row.addWidget(start)
-            row.addWidget(cancel)
-            row.addStretch()
-            self.setup_box.addLayout(row)
-            self.setup_card.show()
-
-        def folder(self, title: str) -> Path:
-            safe = "".join("_" if c in '<>:"/\\|?*' else c for c in title).strip() or "book"
+        def new_folder(self, name: str) -> Path:
+            """For a book's files, in the user's Documents."""
+            safe = "".join("_" if c in '<>:"/\\|?*' else c for c in name).strip() or "book"
             taken = {c.out for c in self.conversions.all}
             folder, n = OUTPUT / safe, 2
             while folder.exists() or str(folder) in taken:
                 folder, n = OUTPUT / f"{safe} ({n})", n + 1
             return folder
 
-        def show_list(self):
-            self.clear(self.list)
-            if not self.conversions.all:
-                self.list.addWidget(label(T("book_none")))
-            for c in self.conversions.all:
-                frame, box = card()
-                total = len(c.pages)
-                status = {
-                    "running": T("book_running", min(total, c.done + 1), total)
-                    + (
-                        " · " + T("book_minutes_left", max(1, round((total - c.done) * c.seconds_per_page / 60)))
-                        if c.seconds_per_page
-                        else ""
-                    ),
-                    "writing": T("book_writing"),
-                    "waiting": T("book_waiting"),
-                    "failed": T("book_failed"),
-                    "done": T("book_done", total),
-                }.get(c.state, T("book_stopped", c.done, total))
-                box.addWidget(label(c.title, bold=True))
-                box.addWidget(label(status, faint=True))
-                if c.state != "done":
-                    bar = QProgressBar()
-                    bar.setRange(0, max(1, total))
-                    bar.setValue(c.done)
-                    bar.setTextVisible(False)
-                    box.addWidget(bar)
-                row = QHBoxLayout()
-                if c.state in ("running", "waiting"):
-                    b = button("book_stop")
-                    b.clicked.connect(lambda _=False, c=c: self.conversions.stop_one(c))
-                    row.addWidget(b)
-                if c.state in ("stopped", "failed") and installed(active().book_needs):
-                    b = button("book_resume", accent=True)
-                    b.clicked.connect(lambda _=False, c=c: self.conversions.start(c))
-                    row.addWidget(b)
-                if c.state == "done":
-                    b = button("book_open_folder", accent=True)
-                    b.clicked.connect(lambda _=False, c=c: QDesktopServices.openUrl(QUrl.fromLocalFile(c.out)))
-                    row.addWidget(b)
-                if c.state not in ("running", "writing"):
-                    b = button("delete")
-                    b.clicked.connect(lambda _=False, c=c: self.conversions.delete(c))
-                    row.addWidget(b)
-                row.addStretch()
-                box.addLayout(row)
-                self.list.addWidget(frame)
+        # updates of the app
 
-    class AboutTab(QScrollArea):
-        def __init__(self):
-            super().__init__()
-            self.setWidgetResizable(True)
-            body = QWidget()
-            body.setMaximumWidth(780)
-            box = QVBoxLayout(body)
+        def check_for_app(self, status: QLabel | None) -> None:
+            """Asked from Settings (``status`` shows the answer) or by the weekly check (says something only when
+            there is a newer version)."""
 
-            def title(key):
-                w = label(T(key), bold=True, size=15)
-                w.setContentsMargins(0, 10, 0, 0)
-                box.addWidget(w)
+            def answer(text: str):
+                if status is not None and isValid(status):
+                    status.setText(text)
+                    status.show()
 
-            title("help_title")
-            for k in ("help_1", "help_2", "help_3", "help_4"):
-                box.addWidget(label(T(k)))
-            title("help_tips_title")
-            for k in ("help_tip_1", "help_tip_2", "help_tip_3"):
-                box.addWidget(label(T(k)))
-            title("help_limits_title")
-            box.addWidget(label(T("help_limits")))
-            manual = button("full_manual")
-            manual.clicked.connect(lambda: webbrowser.open(MANUAL + ("fa.md" if FA else "en.md")))
-            row = QHBoxLayout()
-            row.addWidget(manual)
-            row.addStretch()
-            box.addLayout(row)
-            title("crash_title")
-            report = CRASH_LOG.read_text(encoding="utf-8", errors="replace") if CRASH_LOG.exists() else ""
-            box.addWidget(label(T("crash_some" if report.strip() else "crash_none")))
-            if report.strip():
-                copy = button("crash_copy")
-                folder = button("crash_folder")
-                copy.clicked.connect(lambda: (QApplication.clipboard().setText(report), copy.setText(T("copied"))))
-                folder.clicked.connect(lambda: QDesktopServices.openUrl(QUrl.fromLocalFile(str(DATA))))
-                row = QHBoxLayout()
-                row.addWidget(copy)
-                row.addWidget(folder)
-                row.addStretch()
-                box.addLayout(row)
-            title("models_title")
-            m = active()
-            box.addWidget(label(T("models_builtin" if m is PINNED else "models_updated", m.reader_name, m.tag)))
-            if fell_back:
-                box.addWidget(label(T("models_back", fell_back)))
-            box.addWidget(label(T("models_privacy"), faint=True))
-            self.models_status = label("")
-            check = button("models_check")
-            check.clicked.connect(lambda: self.window().check_for_models(self.models_status))
-            weekly = QCheckBox(T("models_weekly"))
-            weekly.setChecked(QSettings("KetabOCR", "KetabOCR").value("models_weekly", False, type=bool))
-            weekly.toggled.connect(lambda on: QSettings("KetabOCR", "KetabOCR").setValue("models_weekly", on))
-            row = QHBoxLayout()
-            row.addWidget(check)
-            if m is not PINNED:
-                builtin = button("models_builtin_button")
-                builtin.clicked.connect(lambda: self.window().use_builtin_models())
-                row.addWidget(builtin)
-            row.addWidget(weekly)
-            row.addStretch()
-            box.addLayout(row)
-            box.addWidget(self.models_status)
-            title("about_credit_title")
-            box.addWidget(label(T("about_credit")))
-            box.addWidget(label(T("about_links")))
-            box.addWidget(label(T("about_app")))
-            import PySide6
+            def found(update):
+                settings().setValue("app_checked", time.time())
+                self.offer = update
+                if update is None:
+                    answer(T("app_current"))
+                elif self.in_settings or self.item is None:  # both show it
+                    self.build()
 
-            m = active()
-            models = f"{m.tag} {m.revision[:10]}"
-            versions = (
-                APP_VERSION,
-                KETAB_OCR_VERSION,
-                m.reader_name,
-                models,
-                sys.version.split()[0],
-                PySide6.__version__,
+            answer(T("app_checking"))
+            run_task(self, lambda _: check_app(), found, lambda _: answer(T("app_no_network")))
+
+        def app_offer(self) -> QFrame | None:
+            """The new version, on the first screen and in Settings, until the user takes it or says later."""
+            u = self.offer
+            if u is None:
+                return None
+
+            def later():
+                self.offer = None
+                self.build()
+
+            news = u.news.get("fa" if FA else "en", "")
+            return card(
+                label(T("app_offer", u.version, max(0.1, u.size / 1e6)), bold=True),
+                *([label(news)] if news else []),
+                label(T("app_offer_note", Path(__file__).name), tone="muted"),
+                row(
+                    button(T("app_get"), "accent", lambda: webbrowser.open(u.url)),
+                    button(T("app_later"), "", later),
+                ),
             )
-            box.addWidget(label(T("about_versions", *versions), faint=True))
-            title("about_privacy_title")
-            box.addWidget(label(T("about_privacy")))
-            title("about_licenses_title")
-            box.addWidget(label(T("about_licenses")))
-            box.addStretch()
-            outer = QWidget()
-            centre = QHBoxLayout(outer)
-            centre.addStretch()
-            centre.addWidget(body, 10)
-            centre.addStretch()
-            self.setWidget(outer)
 
-    class Window(QMainWindow):
-        def __init__(self, open_path: str | None = None):
-            super().__init__()
-            self.resize(1280, 820)
-            self.bus = Bus()
-            self.conversions = Conversions(self.bus.changed.emit)
-            self.build()
-            if open_path:
-                self.read_tab.open(open_path)
-            settings = QSettings("KetabOCR", "KetabOCR")
-            week_ago = time.time() - 7 * 24 * 3600
-            if (
-                settings.value("models_weekly", False, type=bool)
-                and settings.value("models_checked", 0.0, type=float) < week_ago
-            ):
-                QTimer.singleShot(5000, lambda: self.check_for_models(None))
+        # updates of the models
 
         def check_for_models(self, status: QLabel | None) -> None:
-            """Asked from Help (``status`` shows the answer) or by the weekly check (says something only when there is
+            """Asked from Settings (``status`` shows the answer) or by the weekly check (says something only when there is
             a newer model)."""
+
+            def answer(text: str):
+                if status is not None and isValid(status):
+                    status.setText(text)
+                    status.show()
 
             def look(report):
                 try:
@@ -1793,14 +3080,13 @@ if __name__ == "__main__" or os.environ.get("KETAB_GUI_IMPORT"):
                     return "no_network"
 
             def found(result):
-                QSettings("KetabOCR", "KetabOCR").setValue("models_checked", time.time())
+                settings().setValue("models_checked", time.time())
                 if isinstance(result, Offer):
                     self.offer_models(result)
-                elif status is not None:
-                    status.setText(T(f"models_{result}"))
+                else:
+                    answer(T(f"models_{result}"))
 
-            if status is not None:
-                status.setText(T("models_checking"))
+            answer(T("models_checking"))
             self.models_task = Task(look, self)
             self.models_task.done.connect(found)
             self.models_task.start()
@@ -1830,7 +3116,7 @@ if __name__ == "__main__" or os.environ.get("KETAB_GUI_IMPORT"):
                 dialog.done(0)
                 self.conversions.models = None
                 QMessageBox.information(self, T("models_title"), T("models_done", m.reader_name, m.tag))
-                self.build(self.tabs.currentIndex())
+                self.build()
 
             def failed(error):
                 cancelled = stop.is_set()  # closing the dialog below sets it too
@@ -1848,50 +3134,15 @@ if __name__ == "__main__" or os.environ.get("KETAB_GUI_IMPORT"):
         def use_builtin_models(self) -> None:
             use_pinned()
             self.conversions.models = None
-            self.build(self.tabs.currentIndex())
-
-        def build(self, tab: int = 0):
-            global FA
-            QApplication.instance().setLayoutDirection(
-                Qt.LayoutDirection.RightToLeft if FA else Qt.LayoutDirection.LeftToRight
-            )
-            self.setWindowTitle(T("app_name"))
-            root = QWidget()
-            layout = QVBoxLayout(root)
-            header = QHBoxLayout()
-            name = label(T("app_name"), bold=True, size=17)
-            header.addWidget(name)
-            header.addWidget(label(T("tagline"), faint=True), 1)
-            language = QPushButton(T("language"))
-
-            def switch():
-                global FA
-                FA = not FA
-                QSettings("KetabOCR", "KetabOCR").setValue("language", "fa" if FA else "en")
-                self.build(self.tabs.currentIndex())
-
-            language.clicked.connect(switch)
-            header.addWidget(language)
-            layout.addLayout(header)
-            self.tabs = QTabWidget()
-            self.read_tab = ReadTab()
-            self.books_tab = BooksTab(self.conversions, self.bus)
-            self.tabs.addTab(self.read_tab, T("tab_read"))
-            self.tabs.addTab(self.books_tab, T("tab_books"))
-            self.tabs.addTab(AboutTab(), T("tab_about"))
-            self.tabs.setCurrentIndex(tab)
-            layout.addWidget(self.tabs, 1)
-            old = self.centralWidget()
-            self.setCentralWidget(root)
-            if old is not None:
-                old.deleteLater()
+            self.build()
 
     def make_app(argv: list[str]) -> QApplication:
         global FA
         app = QApplication.instance() or QApplication(argv)
         app.setApplicationName("Ketab OCR")
-        app.setStyleSheet(ACCENT + CARD)
-        FA = QSettings("KetabOCR", "KetabOCR").value("language", "en") == "fa"
+        app.setStyle("Fusion")  # the same on every system, and in both themes
+        paint_app()
+        FA = setting("language", "en") == "fa"
         return app
 
     def main() -> None:

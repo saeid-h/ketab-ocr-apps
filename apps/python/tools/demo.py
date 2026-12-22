@@ -1,6 +1,6 @@
 """The manual's demo GIF (docs/manuals/python/images/<lang>/demo.gif), rendered from the real window with no screen
-(Qt's offscreen platform), as screenshots.py does: open a page of the test book, select a paragraph, read it, read the
-whole page. Frames go to a scratch folder; ffmpeg makes the GIF.
+(Qt's offscreen platform), as screenshots.py does: open a worn page, read it, keep one line, correct the other, and
+come to the text. Frames go to a scratch folder; ffmpeg makes the GIF.
 
     KETAB_OCR_DATA=<scratch folder> uv run --project apps/python apps/python/tools/demo.py en   (then fa)
 """
@@ -23,16 +23,15 @@ gui = importlib.util.module_from_spec(spec)
 sys.modules["ketab_gui"] = gui
 spec.loader.exec_module(gui)
 
-from PySide6.QtCore import QRect  # noqa: E402
-from PySide6.QtWidgets import QPushButton  # noqa: E402
-
 FPS = 10
 lang = sys.argv[1] if len(sys.argv) > 1 else "en"
 out = REPO / "docs/manuals/python/images" / lang / "demo.gif"
 frames = Path(tempfile.mkdtemp())
+gui.settings().setValue("theme", "light")
+gui.settings().setValue("language", lang)
 app = gui.make_app(sys.argv)
-gui.FA = lang == "fa"
 window = gui.Window()
+window.resize(1100, 720)
 window.show()
 count = 0
 
@@ -48,25 +47,23 @@ def record(seconds, until=None):
         time.sleep(1 / FPS)
 
 
-def click(key):
-    next(b for b in window.findChildren(QPushButton) if b.text() == gui.T(key) and b.isVisible()).click()
-
-
-read = window.read_tab
 record(1)
-read.open(str(REPO / "samples/pages/golestan_p3.png"))
-record(1)
-x, y, w, h = 78, 235, 1010, 330  # the first paragraph, dragged open from its top-right corner
-for k in range(1, 11):
-    read.page.selection = QRect(x + w - w * k // 10, y, w * k // 10, h * k // 10)
-    read.page.selection_changed.emit()
-    record(0.1)
-record(0.5)
-click("read_selection")
-record(0, lambda: not read.busy and read.text.toPlainText())
+window.open_image((REPO / "samples/pages/golestan_worn.png").read_bytes(), "گلستان" if gui.FA else "Golestan")
+record(1.5)
+window.view.read_page.click()
+record(0, lambda: window.step == "check")
 record(2)
-click("read_page")
-record(0, lambda: not read.busy and len(read.page.lines) > 10)
+check = window.view
+right = ["گناه فاحش ندرد و وظیفهٔ روزی به خطای منکر نبرد.", "دوستان را کجا کنی محروم"]  # as the book has them
+for text in right:
+    check.edit()
+    record(0.5)
+    check.text.setPlainText(text)
+    check.edit()
+    record(1.5)
+    check.on_accept()
+    record(0.8)
+check.to_export()
 record(3)
 # a palette per GIF keeps the text sharp; 900 px wide at most
 scale = "fps=10,scale='min(900,iw)':-1:flags=lanczos"
