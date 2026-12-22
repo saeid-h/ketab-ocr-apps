@@ -7,9 +7,22 @@ import org.json.JSONObject
 import java.io.File
 import java.io.InputStream
 import java.util.UUID
+import io.github.saeidh.ketab.core.book.Line
 
-/** A line as read, in the page image's pixels. */
-data class LineBox(val text: String, val confidence: Float, val left: Int, val top: Int, val right: Int, val bottom: Int)
+/** A line as read, or as the user corrected it, in the page image's pixels. */
+data class LineBox(
+  val text: String,
+  val confidence: Float,
+  val left: Int,
+  val top: Int,
+  val right: Int,
+  val bottom: Int,
+  /** The user looked at it. */
+  val checked: Boolean = false,
+) {
+  /** The user should look at this line. */
+  val unsure get() = !checked && text.isNotEmpty() && confidence < Line.LOW_CONFIDENCE
+}
 
 /** What was read on one page: the text as the user may have edited it, and the lines as read. */
 data class PageText(
@@ -18,7 +31,18 @@ data class PageText(
   val confidence: Float,
   val seconds: Double,
   val edited: Boolean = false,
-)
+) {
+  val left get() = lines.count { it.unsure }
+
+  /** The user looked at line [id]: [correction] is its text, right as it was or corrected. */
+  fun correct(id: Int, correction: String): PageText {
+    // the text may hold the user's own changes: replace this line only
+    val rows = text.split('\n')
+    val new = if (rows.size == lines.size) rows.mapIndexed { i, r -> if (i == id) correction else r }.joinToString("\n")
+    else text.replaceFirst(lines[id].text, correction)
+    return copy(text = new, lines = lines.mapIndexed { i, l -> if (i == id) l.copy(text = correction, checked = true) else l })
+  }
+}
 
 enum class DocKind { IMAGE, PDF }
 
@@ -34,7 +58,13 @@ data class Document(
   val snippet: String,
   /** Not kept under Recent (history off): removed the next time the app starts. */
   val temporary: Boolean,
-)
+  /** Lines left to check on the page read last. */
+  val toCheck: Int = 0,
+  /** Copied, shared or saved: no longer among the unfinished. */
+  val exported: Boolean = false,
+) {
+  val finished get() = snippet.isNotEmpty() && (exported || toCheck == 0)
+}
 
 /**
  * Opened images and PDFs with what was read on them, in the app's private storage (never shared, never uploaded):
@@ -58,6 +88,7 @@ class DocumentStore(private val root: File) {
     Document(
       id, DocKind.valueOf(j.getString("kind")), j.getString("title"), j.getLong("created"), j.getLong("updated"),
       j.getInt("pages"), j.optInt("lastPage"), j.optString("snippet"), j.optBoolean("temporary"),
+      j.optInt("toCheck"), j.optBoolean("exported"),
     )
   } catch (e: Exception) {
     null
@@ -67,6 +98,7 @@ class DocumentStore(private val root: File) {
     val j = JSONObject()
       .put("kind", doc.kind.name).put("title", doc.title).put("created", doc.created).put("updated", doc.updated)
       .put("pages", doc.pages).put("lastPage", doc.lastPage).put("snippet", doc.snippet).put("temporary", doc.temporary)
+      .put("toCheck", doc.toCheck).put("exported", doc.exported)
     dir(doc.id).mkdirs()
     File(dir(doc.id), "meta.json").writeText(j.toString())
   }
@@ -111,7 +143,7 @@ class DocumentStore(private val root: File) {
       j.getString("text"),
       List(lines.length()) { i ->
         val l = lines.getJSONObject(i)
-        LineBox(l.getString("text"), l.getDouble("confidence").toFloat(), l.getInt("left"), l.getInt("top"), l.getInt("right"), l.getInt("bottom"))
+        LineBox(l.getString("text"), l.getDouble("confidence").toFloat(), l.getInt("left"), l.getInt("top"), l.getInt("right"), l.getInt("bottom"), l.optBoolean("checked"))
       },
       j.getDouble("confidence").toFloat(), j.getDouble("seconds"), j.optBoolean("edited"),
     )
@@ -124,7 +156,7 @@ class DocumentStore(private val root: File) {
     for (l in text.lines) {
       lines.put(
         JSONObject().put("text", l.text).put("confidence", l.confidence.toDouble())
-          .put("left", l.left).put("top", l.top).put("right", l.right).put("bottom", l.bottom),
+          .put("left", l.left).put("top", l.top).put("right", l.right).put("bottom", l.bottom).put("checked", l.checked),
       )
     }
     val j = JSONObject().put("text", text.text).put("lines", lines).put("confidence", text.confidence.toDouble())

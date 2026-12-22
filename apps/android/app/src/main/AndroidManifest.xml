@@ -2,8 +2,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
   xmlns:tools="http://schemas.android.com/tools">
 
-  <!-- Only to download the book models, when the user asks (docs/decisions/0006) -->
+  <!-- Only when the user asks: to download the book models, and to look for and fetch updates (docs/decisions/0006,
+       0011, 0013) -->
   <uses-permission android:name="android.permission.INTERNET" />
+  <!-- To hand a new version of this app, downloaded with the user's consent, to Android's own installer, which asks again -->
+  <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
   <!-- A book conversion takes minutes: it runs in the background with a progress notification -->
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />

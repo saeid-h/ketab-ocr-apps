@@ -36,6 +36,9 @@ class BookJob(val dir: File, private val stem: String = "book") {
     PdfPages.render(page, PdfPages.pageSize(page.width, page.height, boxes ?: emptyList()))
   }
 
+  /** Page [index] as it was read: the lines' boxes are pixels of this picture. */
+  fun image(renderer: PdfRenderer, index: Int): Bitmap = render(renderer, index).first
+
   private val pagesDir = File(dir, "pages")
   private val assetsDir = File(dir, "assets")
 

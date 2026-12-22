@@ -19,7 +19,7 @@ val bundledModels = listOf("models/v10.onnx", "book/lines.onnx")
 val packFiles = (lock["files"] as Map<String, Map<String, Any>>).filterValues { it["pack"] == "book" }
   .mapValues { (_, spec) -> mapOf("size" to spec["size"], "sha256" to spec["sha256"]) }
 val packName = "ketab-book-models-${(lock["revision"] as String).take(10)}.zip"
-val appVersion = "0.2.0"
+val appVersion = "0.3.0"
 // The pack is attached to every combined release: release builds get their tag (-PreleaseTag=release-…), other builds
 // use the latest release. -PbookPackUrl=http://localhost:8000/<pack> (with `adb reverse tcp:8000 tcp:8000`) tests the
 // download before a release.
@@ -85,7 +85,7 @@ android {
     applicationId = "io.github.saeidh.ketab"
     minSdk = libs.versions.minSdk.get().toInt()
     targetSdk = libs.versions.targetSdk.get().toInt()
-    versionCode = 2
+    versionCode = 3
     versionName = appVersion
     buildConfigField("String", "MODEL_VERSION", "\"v10\"")
     buildConfigField("String", "UPSTREAM_VERSION", "\"${lock["upstream_tag"]}\"")
@@ -104,6 +104,9 @@ android {
   }
 
   buildTypes {
+    debug {
+      applicationIdSuffix = ".debug"  // a test build sits beside the released app and leaves its data alone
+    }
     release {
       isMinifyEnabled = true
       isShrinkResources = true

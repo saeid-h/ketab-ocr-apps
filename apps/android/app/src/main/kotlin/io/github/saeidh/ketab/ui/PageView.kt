@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.asImageBitmap
@@ -34,15 +35,15 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import io.github.saeidh.ketab.LineBox
-import io.github.saeidh.ketab.OcrViewModel
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 
 /**
  * A page that fills the space it is given. One finger draws a selection (from the exact point it touched), or moves a
- * corner of the current one; two fingers zoom and pan. A tap on a line that was read picks it ([onLine]); a tap
- * elsewhere clears the selection. [selection], [lines] and [onSelect] are in image pixels.
+ * corner of the current one, unless [onSelect] is null; two fingers zoom and pan. The lines to check are yellow, the
+ * [picked] one is outlined. A tap on a line picks it ([onLine]); a tap elsewhere clears the selection. [selection],
+ * [lines] and [onSelect] are in image pixels.
  */
 @Composable
 fun PageView(
@@ -50,13 +51,14 @@ fun PageView(
   selection: Rect?,
   lines: List<LineBox>,
   picked: Int?,
-  onSelect: (Rect?) -> Unit,
-  onLine: (Int?) -> Unit,
+  onSelect: ((Rect?) -> Unit)?,
+  onLine: (Int) -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val bitmap = remember(image) { image.asImageBitmap() }
   val colors = MaterialTheme.colorScheme
-  val select by rememberUpdatedState(onSelect)
+  val select by rememberUpdatedState(onSelect ?: {})
+  val selecting = onSelect != null
   val pick by rememberUpdatedState(onLine)
   val currentSelection by rememberUpdatedState(selection)
   val currentLines by rememberUpdatedState(lines)
@@ -89,7 +91,7 @@ fun PageView(
     Canvas(
       Modifier
         .matchParentSize()
-        .pointerInput(image, w, h) {
+        .pointerInput(image, w, h, selecting) {
           awaitEachGesture {
             val down = awaitFirstDown()
             val before = currentSelection
@@ -129,7 +131,7 @@ fun PageView(
               if (twoFingers) continue  // one finger left after a pinch: wait for it to lift
               val change = pressed.first()
               if (!moved && (change.position - down.position).getDistance() > slop) moved = true
-              if (moved) {
+              if (moved && selecting) {
                 change.consume()
                 select(rectOf(start, toImage(change.position)))
               }
@@ -138,10 +140,7 @@ fun PageView(
               // a tap: the line under it, or clear the selection
               val p = toImage(down.position)
               val hit = currentLines.indexOfFirst { p.x >= it.left && p.x <= it.right && p.y >= it.top && p.y <= it.bottom }
-              if (hit >= 0) pick(hit) else {
-                pick(null)
-                select(null)
-              }
+              if (hit >= 0) pick(hit) else select(null)
             }
           }
         },
@@ -154,16 +153,12 @@ fun PageView(
         dstSize = IntSize((bottomRight.x - topLeft.x).roundToInt(), (bottomRight.y - topLeft.y).roundToInt()),
         filterQuality = FilterQuality.Medium,
       )
-      // the lines read on this page; lines to check in the error colour
       lines.forEachIndexed { i, line ->
         val a = toScreen(line.left.toFloat(), line.top.toFloat())
         val b = toScreen(line.right.toFloat(), line.bottom.toFloat())
-        val low = line.confidence < OcrViewModel.LOW_CONFIDENCE
-        val tint = if (low) colors.error else colors.primary
-        val alpha = if (i == picked) 0.32f else 0.12f
-        drawRoundRect(tint.copy(alpha = alpha), a, Size(b.x - a.x, b.y - a.y), CornerRadius(6f))
-        if (low || i == picked) {
-          drawRoundRect(tint, a, Size(b.x - a.x, b.y - a.y), CornerRadius(6f), style = Stroke(width = 2.5f))
+        if (line.unsure || i == picked) {
+          drawRoundRect(CheckFill, a, Size(b.x - a.x, b.y - a.y), CornerRadius(6f), blendMode = BlendMode.Multiply)
+          drawRoundRect(CheckInk, a, Size(b.x - a.x, b.y - a.y), CornerRadius(6f), style = Stroke(width = (if (i == picked) 2.5f else 1f).dp.toPx()))
         }
       }
       selection?.let { s ->
